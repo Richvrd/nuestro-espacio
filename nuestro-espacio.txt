@@ -1,21 +1,29 @@
 # NUESTRO ESPACIO — Proyecto completo
 
 Web app privada de pareja (Sarai ♥ Ricardo). Todo el UI en español.
-Creada con Next.js 16.2.6 + React 19.2.4 + Supabase + CSS personalizado + Tailwind v4 (no usado en templates).
+Creada con Next.js 16.2.6 (App Router) + React 19.2.4 + Supabase + CSS personalizado (Tailwind v4 instalado pero **no usado**).
+
+> **Nota**: la documentación detallada de estilos/visualización vive en
+> `estilos-nuestro-espacio.md`. Este archivo es la referencia general del proyecto
+> (arquitectura, módulos, datos, configuraciones).
 
 ---
 
 ## 1. IDEA GENERAL
 
 Aplicación web privada para una pareja, con:
-- **Galería de fotos/álbumes** — subir fotos, crear álbumes, lightbox
-- **Cartas de amor** — escribir, leer, editar, eliminar cartas
-- **Lista de reproducción musical** — compartir canciones (scaffold)
-- **Juego de memoria** — juego de parejas con temática propia (scaffold)
-- **Cápsula del tiempo** — mensajes sellados hasta una fecha futura (scaffold)
-- **Contador de tiempo juntos** — años:meses:días · horas:min:seg desde el inicio de la relación
 
-Autenticación con Supabase (email + OAuth). Diseño dark-mode con paleta dorada/rosada.
+- **Galería de fotos/álbumes** — subir fotos, crear álbumes, lightbox, marcar "especiales"
+- **Cartas de amor** — escribir, leer, editar, eliminar cartas (layout master-detail, estados de ánimo)
+- **Cápsula del tiempo** — mensajes sellados hasta una fecha futura, cifrados (AES-GCM), con opción de "enviar al espacio"
+- **Línea de tiempo** — momentos con categorías e intensidad, línea temporal planetaria
+- **Películas** — catálogo con búsqueda TMDB, calificación SSS/F, notas
+- **Música** — reproductor de audio con playlist desde `public/audio/` (sidebar)
+- **Juegos** — scaffold "próximamente"
+- **Contador de tiempo juntos** — años:meses:días · horas:min:seg desde el inicio de la relación
+- **Evento de aniversario mensual** — supernova, lluvia de estrellas y corazones al cumplir cada mes
+
+Autenticación con Supabase (email + contraseña, cookie-based). Diseño dark-mode con paleta dorada/rosada.
 
 ---
 
@@ -23,185 +31,115 @@ Autenticación con Supabase (email + OAuth). Diseño dark-mode con paleta dorada
 
 | Capa | Tecnología |
 |------|-----------|
-| Framework | Next.js 16.2.6 (App Router) |
+| Framework | Next.js 16.2.6 (App Router, Turbopack en dev) |
 | UI | React 19.2.4 |
-| Estilos | CSS personalizado en `app/globals.css` + Tailwind CSS v4 (instalado pero NO usado en componentes) |
-| Base de datos | Supabase (PostgreSQL) |
+| Estilos | CSS personalizado en `app/globals.css` (~6.580 líneas) + Tailwind CSS v4 (instalado pero NO usado en templates) |
+| Base de datos | Supabase (PostgreSQL) con RLS activo |
 | Auth | @supabase/ssr (cookie-based) |
+| Cifrado cápsulas | Web Crypto API AES-GCM (`lib/crypto.ts`, key en `CAPSULE_SECRET_KEY`) |
+| Búsqueda películas | TMDB API (route handlers `app/api/movies/*`) |
+| Audio | HTML `<audio>` + route handler `app/api/audios` que lista `public/audio/` |
 | Tipografía | Playfair Display (serif), Lora (body), IBM Plex Mono (mono) — Google Fonts |
+| Extras UI | `nextjs-toploader` (barra de progreso gold) |
 | Path alias | `@/*` → raíz del proyecto |
-| Transpilación | TypeScript 5, ES2017 target, bundler moduleResolution |
+| Lenguaje | TypeScript 5, ESLint 9 flat config (`next/core-web-vitals`) |
 
 ---
 
-## 3. ESTRUCTURA DE ARCHIVOS
+## 3. ESTRUCTURA DE ARCHIVOS (real)
 
 ```
 nuestro-espacio/
 ├── app/
-│   ├── layout.tsx              # Layout raíz: HTML lang=es, Google Fonts, globals.css
-│   ├── page.tsx                # Redirige a /inicio
-│   ├── globals.css             # ÚNICO archivo de estilos (~1517 líneas)
+│   ├── layout.tsx              # Raíz: lang=es, Google Fonts, globals.css, NextTopLoader,
+│   │                           #   ToastProvider > LoadingProvider > children + ToastContainer + LoadingOverlay
+│   ├── page.tsx                # redirect('/inicio')
+│   ├── globals.css             # ÚNICO archivo de estilos (~6.580 líneas)
+│   ├── error.tsx               # Página de error global (estilo error-page)
+│   ├── not-found.tsx           # 404 estilizado
 │   ├── (app)/                  # Grupo protegido (requiere auth)
-│   │   ├── layout.tsx          # Sidebar + StarField + ShootingStars + ToastProvider
-│   │   ├── inicio/page.tsx     # Hero con OrbitCanvas + HeroCounter (stats comentadas)
-│   │   ├── galeria/page.tsx    # Galería completa con fotos y álbumes
-│   │   ├── cartas/page.tsx     # Lista de cartas
-│   │   ├── musica/page.tsx     # Scaffold "próximamente"
-│   │   ├── juegos/page.tsx     # Scaffold "próximamente"
-│   │   └── capsula/page.tsx    # Scaffold "próximamente"
-│   └── auth/                   # Rutas públicas (login + callback OAuth)
-│       ├── login/page.tsx
-│       └── callback/route.ts
+│   │   ├── layout.tsx          # StarField + ShootingStars + SessionTimer + Sidebar + #main
+│   │   ├── inicio/             # Dashboard scroll-snap (page.tsx, InicioSections.tsx, skeletons.tsx)
+│   │   ├── galeria/            # Galería (page.tsx, loading.tsx, error.tsx)
+│   │   ├── cartas/             # Cartas master-detail (page.tsx, error.tsx)
+│   │   ├── linea-de-tiempo/    # Timeline (page.tsx, loading.tsx)
+│   │   ├── capsula/            # Cápsulas (page.tsx, loading.tsx)
+│   │   ├── peliculas/          # Películas (page.tsx, error.tsx)
+│   │   ├── musica/             # Landing con vinilo animado (scaffold)
+│   │   └── juegos/             # EmptyState "próximamente" (scaffold)
+│   ├── (auth)/                 # Rutas públicas
+│   │   ├── layout.tsx          # StarField + ShootingStars
+│   │   └── login/              # page.tsx, LoginForm.tsx, actions.ts
+│   └── api/
+│       ├── audios/route.ts     # GET lista de MP3 en public/audio/
+│       └── movies/
+│           ├── search/route.ts # GET búsqueda TMDB
+│           └── detail/route.ts # GET detalle TMDB (+credits para director)
 ├── modules/
-│   ├── galeria/                # COMPLETO
-│   │   ├── types.ts, actions.ts
-│   │   ├── hooks/useFotos.ts
-│   │   └── components/ (GaleriaGrid, FotoCard, AlbumCard, FotoModal, AlbumModal, UploadModal, Lightbox)
-│   ├── cartas/                 # COMPLETO
-│   │   ├── types.ts, actions.ts
-│   │   └── components/ (CartasApp, LetterReaderModal, WriteLetterModal)
-│   ├── inicio/                 # Componentes sueltos (falta hook/actions/types)
-│   │   └── components/ (OrbitCanvas, HeroCounter, CounterDisplay, StatCard, WishButton)
-│   ├── capsula/                # SCAFFOLD (vacíos)
-│   ├── juegos/                 # SCAFFOLD
-│   └── musica/                 # SCAFFOLD
+│   ├── galeria/    # COMPLETO (actions, types, useFotos, 8 componentes)
+│   ├── cartas/     # COMPLETO (actions, types, 6 componentes)
+│   ├── capsula/    # COMPLETO (actions, types, useCapsulas, index, 7 componentes)
+│   ├── timeline/   # COMPLETO (actions, types, useMoments, index, 9 componentes)
+│   ├── peliculas/  # COMPLETO (actions, types, index, 5 componentes)
+│   ├── inicio/     # Componentes sueltos + actions/anniversaryActions.ts
+│   ├── musica/     # NO existe como módulo (la página vive en app/(app)/musica)
+│   └── juegos/     # Solo carpetas vacías (scaffold)
 ├── components/
-│   ├── layout/ (Sidebar, ThemeToggle)
-│   ├── shared/ (StarField, ShootingStars)
-│   └── ui/ (Button, Card, EmptyState, Toast)
-├── hooks/useCounter.ts         # Contador global en tiempo real
+│   ├── layout/     # Sidebar, AudioPlayer
+│   ├── shared/     # StarField, ShootingStars, SessionTimer
+│   └── ui/         # Button, Card, EmptyState, Toast, ToastContainer, ToastItem, LoadingOverlay
+├── contexts/       # ToastContext.tsx, LoadingContext.tsx
+├── hooks/          # useCounter, useToast, useLoading, useScrollReveal
 ├── lib/
-│   ├── constants.ts            # COUPLE (nombres, startDate), formatDate, getMonthYear
+│   ├── constants.ts            # COUPLE, SESSION_*, USER_EMAIL_MAP, formatDate, getMonthYear
 │   ├── compressImage.ts        # Compresión WebP vía Canvas API
-│   └── supabase/ (client.ts, server.ts)
+│   ├── crypto.ts               # encryptMessage/decryptMessage AES-GCM
+│   ├── accesoInfo.ts           # IP/país/ciudad/user-agent desde headers
+│   └── supabase/ (client.ts, server.ts, middleware.ts)
+├── middleware.ts               # updateSession (refresco cookie + timeout inactividad + protección)
+├── public/
+│   ├── audio/                  # MP3 del reproductor
+│   └── *.svg                   # favicons boilerplate
 ├── next.config.ts
 ├── package.json
 ├── tsconfig.json
-└── styles/tokens.css           # DUPLICADO de variables CSS (no usado; todo en globals.css)
+├── eslint.config.mjs
+├── estructura.txt              # Arquitectura objetivo (parcialmente desfasada)
+├── nuestro-espacio.txt         # Este documento
+├── estilos-nuestro-espacio.md  # Documentación de estilos
+├── pendientes.md               # Seguimiento del grafo graphify
+└── pendientes_implementar.md   # PRIORITARIO: lista de implementaciones pendientes
 ```
 
 ---
 
-## 4. ESTILOS GLOBALES (app/globals.css)
+## 4. ESTILOS Y VISUALIZACIÓN
 
-### 4.1 Variables CSS (Custom Properties)
+Ver **`estilos-nuestro-espacio.md`** — documentación completa y detallada de:
+- Design tokens (variables CSS: colores, fuentes, radios, easing, transiciones)
+- Tipografía (serif/mono/body y patrones de tamaño)
+- Componentes base (botones, cards, modales, forms, toasts)
+- Estilos por módulo (inicio, galería, cápsulas, cartas, timeline, películas, música, login)
+- Animaciones (keyframes) y responsive (<768px, <480px)
 
-```css
-:root {
-  --bg:        #0c0b10;
-  --surface:   #131219;
-  --card:      #1a1924;
-  --card-high: #201f2e;
-  --border:    rgba(255,255,255,0.07);
-  --border-hi: rgba(201,169,110,0.25);
-  --text:      #f0ece0;
-  --muted:     #7a7585;
-  --dimmed:    #3e3a4a;
-  --gold:      #c9a96e;
-  --gold-dim:  #7a6035;
-  --rose:      #b8756a;
-  --rose-dim:  #6b3d38;
-  --teal:      #5a9ba5;
-  --serif:     'Playfair Display', Georgia, serif;
-  --body:      'Lora', Georgia, serif;
-  --mono:      'IBM Plex Mono', monospace;
-  --sidebar:   220px;
-  --radius:    10px;
-  --ease:      cubic-bezier(0.25, 0, 0, 1);
-  --trans-fast: 0.15s var(--ease);
-  --trans-med:  0.3s var(--ease);
-  --trans-slow: 0.6s var(--ease);
-}
-```
-
-**Modo claro**: clase `.light-mode` en body — sobreescribe surface/card/text/muted/dimmed/border.
-
-### 4.2 Estructura de Layout
-
-- **`#sidebar`**: 220px fijo, flex column con .sidebar-top (nombres, "desde", subtítulo), nav (nav-items con secciones), .sidebar-bottom (ThemeToggle, status dot).
-- **`#app`**: flex row, height 100vh, z-index 1.
-- **`#main`**: flex: 1, overflow-y: auto, contiene `.page` (display:none / .active display:block, min-height 100vh, animación page-in).
-- **`#page-home`**: padding 0, contiene `.home-hero` (100vh, flex center, overflow:hidden).
-
-### 4.3 Hero (Home)
-
-- `.home-hero`: height 100vh, flex center, overflow hidden.
-- `.home-title`: serif, clamp(2.5rem,5vw,4.5rem), nombre1 `<em>&</em>` nombre2.
-- `.home-tagline`: mono, 0.65rem, letter-spacing 0.45em, uppercase, "nuestro espacio · siempre".
-- `.hero-counter`: flex column, gap 0.6rem, margin-top 5rem (separado del título).
-  - `.hero-counter-units`: flex row, gap 1.2rem.
-  - `.hcu-val`: serif, gold, clamp(2.8rem,6vw,4.5rem), text-shadow glow.
-  - `.hcu-label`: mono, 0.5rem, uppercase, muted.
-  - `.hcu-sep`: serif, dimmed, align-self center, margin-top 0.25rem, clamp(1.4rem,3vw,2rem).
-  - `.hero-counter-sub`: flex, opacity 0.7, hour:min:seg más pequeños.
-  - `.hero-counter-since`: mono, 0.55rem, gold, letter-spacing 0.15em.
-
-### 4.4 Componentes UI
-
-- `.btn`: inline-flex, border 1px, border-radius var(--radius), padding 0.6rem 1.4rem, mono, gold text.
-  - `.btn-primary`: gold bg, dark text.
-  - `.btn-ghost`: transparente con hover border-hi.
-- `.card`: bg var(--card), border 1px var(--border), border-radius var(--radius), padding 1.5rem, hover border-hi.
-- `.modal-backdrop`: fixed inset 0, bg rgba(0,0,0,0.6), backdrop-blur-sm, z-index 1000, flex center.
-- `.modal-box`: bg var(--card), border 1px var(--border), border-radius var(--radius), max-width 600px, width 90vw, padding 2rem.
-- `.modal-header`: flex between, align center, margin-bottom 1.5rem; title serif + close button.
-
-### 4.5 Módulo Galería
-
-- `.gallery-grid`: CSS grid, repeat(auto-fill, minmax(180px, 1fr)), gap 1rem.
-- `.photo-card`: aspect-ratio 1, overflow hidden, border-radius, img cover, overlay en hover (caption), stagger rotate aleatorio.
-- `.album-stack`: cards superpuestos (front/back) con rotate.
-- `.upload-zone`: dashed border 2px gold-dim, padding 3rem, hover border gold.
-- `.foto-modal-box`: flex row (img 60% + sidebar 40%), max-height 85vh.
-- `.album-modal-box`: width 640px, photos grid interno.
-- `.lightbox-overlay`: fixed inset 0, z-index 1100, bg negro, flex center; img max 90vw/90vh.
-
-### 4.6 Módulo Cartas
-
-- `.letter-card`: card grid con subject/from/date, cursor pointer.
-- `.letter-menu-below`: position absolute, top 100%, right 0, flex column, bg card-high, border, z-index 10.
-- `.letter-modal-box`: max-width 680px, width 90vw, padding 2.5rem.
-- `.letter-reader-subject`: serif, font-size 1.8rem, gold.
-- `.letter-reader-from`: mono, 0.7rem, muted.
-- `.letter-reader-body`: body font, line-height 1.8, whitespace pre-line.
-- `.write-modal-box`: max-width 580px.
-- `.write-form`: flex column, gap 1.5rem.
-- `.form-group`: label mono + select/input border-bottom gold.
-- `.write-form-divider`: hr con gold/transparent gradient.
-- `.letter-textarea`: 100%, min-height 250px, bg transparent, border-bottom gold.
-
-### 4.7 Elementos Decorativos
-
-- **Noise overlay**: `body::before` con SVG fractal noise, opacity 0.04, z-index 9998, pointer-events none.
-- **StarField**: fixed inset 0, z-index 0, positiona estrellas aleatorias con animación twinkle (`@keyframes tw`).
-- **ShootingStars**: divs fijos z-index 1, animación `@keyframes shoot` (3 etapas), se autodestruyen tras 2200ms. Lanzados por 3 cadenas setTimeout independientes.
-
-### 4.8 Responsive (max-width: 768px)
-
-- Sidebar → bottom nav bar fija (50px, z-index 50).
-- Nav items → flex row, icon + label column.
-- `.sidebar-top`, `.sidebar-bottom`, `.nav-section` → display none.
-- `#main` → padding-bottom 70px, height calc(100vh - 70px).
-- `.page` → padding 1.5rem.
-- `.home-grid` → 1 column.
-- `.gallery-grid` → minmax(140px, 1fr), gap 0.8rem.
-- Modals (foto, album, carta, write) → width 96vw, overflow-y auto.
-- `.foto-modal-box` → column layout.
-- `.letter-reader-subject` → 1.3rem.
-- `.letter-textarea` → min-height 200px.
+Resumen ejecutivo:
+- **Dark mode** todo el sitio: fondo `#0c0b10`, texto `#f0ece0`, superficies `#131219`/`#1a1924`
+- **Acentos**: dorado `#c9a96e` (principal), rosa `#b8756a` (secundario), teal `#5a9ba5` (cápsulas/cosmos/viaje)
+- **Tipos**: Playfair Display (títulos), Lora (cuerpo), IBM Plex Mono (labels/metadatos con letter-spacing amplio)
+- Único breakpoint principal: `@media (max-width: 768px)` (sidebar → bottom nav, grids → 1 columna, modales → 96vw)
+- Decorativos globales: textura noise SVG, starfield, estrellas fugaces
 
 ---
 
 ## 5. MÓDULO GALERÍA (completo)
 
-### 5.1 types.ts
-
+### types.ts
 ```typescript
 export interface Photo {
   id: string; url: string | null; title: string; caption: string;
   date: string; uploaded_by: string; album_id: string | null;
   created_at: string; emoji?: string; bg_gradient?: string;
+  is_special: boolean;
 }
 export interface Album {
   id: string; title: string; caption: string; created_at: string;
@@ -212,183 +150,293 @@ export type GaleriaItem =
   | { type: 'album'; data: Album };
 ```
 
-### 5.2 actions.ts (server actions)
+### actions.ts (server actions)
+- `getGaleriaItems()` → `{ photos, albums }` (fotos sin album_id + álbumes con `photos(*)`)
+- `insertPhoto(url, title, caption)` → inserta foto (recibe URL ya subida por el cliente)
+- `insertAlbum(title, caption, photoUrls)` → crea álbum + fotos; si falla el insert de fotos, elimina el álbum
+- `updatePhoto(id, title, caption)` / `updateAlbum(id, title, caption)`
+- `deletePhoto(id)` → borra de Storage + DB; si el álbum queda vacío lo elimina
+- `deleteAlbum(id)` → borra álbum + todas sus fotos (Storage + DB)
+- `toggleSpecialMomento(photoId, current)` → marca foto como "especial" (`is_special`)
 
-- `getGaleriaItems()` → Promise<GaleriaItem[]> — fetches photos (sin album_id) + albums (con sus photos).
-- `insertPhoto(url, title, caption)` → inserta foto en Supabase.
-- `insertAlbum(title, caption, photoUrls)` → crea album + fotos en transacción.
-- `updatePhoto(id, title, caption)` → update.
-- `updateAlbum(id, title, caption)` → update.
-- `deletePhoto(id)` → elimina de Storage + DB; si album queda vacío lo borra automáticamente.
-- `deleteAlbum(id)` → elimina album + todas sus fotos (Storage + DB).
+### useFotos.ts (hook)
+Estado `{ items: GaleriaItem[], loading, uploading }`. Sube imágenes comprimidas (WebP), operaciones optimistas con rollback, `refresh()`.
 
-### 5.3 useFotos.ts (hook)
-
-Estado: `{ items: GaleriaItem[], loading, uploading }`
-
-- `uploadFoto(file, title, caption)` → comprime con compressImage, sube a Supabase Storage, inserta DB, refresh.
-- `uploadAlbum(title, caption, files)` → comprime todas (quality 0.78), sube en paralelo, crea album + fotos, refresh.
-- `editFoto(id, title, caption)` / `editAlbum(id, title, caption)` → optimista + server action.
-- `deleteFoto(id)` / `deleteAlbum(id)` → optimista + server action.
-- `refresh()` → refetch getGaleriaItems().
-
-### 5.4 Componentes
-
-| Componente | Props | Función |
-|-----------|-------|---------|
-| GaleriaGrid | items, onRefresh | Grid principal con modales y UploadModal |
-| FotoCard | photo, onClick | Thumbnail con overlay, placeholder emoji+gradient |
-| AlbumCard | album, onClick | Stack visual con primeras 2 fotos |
-| FotoModal | photo, onClose, onEdit, onDelete | Modal detalle con sidebar, tres-puntos, edición inline |
-| AlbumModal | album, onClose, onEdit, onDelete | Grid de fotos + expand view + editar/eliminar |
-| UploadModal | onClose, onUpload | Wizard: seleccionar modo (foto/álbum) + formulario + drop files |
-| Lightbox | photos, index, onClose | Fullscreen con prev/next, teclado (Escape, flechas) |
+### Componentes (8)
+| Componente | Función |
+|---|---|
+| GaleriaGrid | Grid principal: fotos + álbumes + modales + UploadModal |
+| FotoCard | Thumbnail con rotación leve y overlay en hover |
+| AlbumCard | Stack visual tipo naipes (2 capas superpuestas) |
+| FotoModal | Detalle con sidebar, menú tres-puntos, edición inline |
+| AlbumModal | Grid de fotos + vista expandida + editar/eliminar |
+| UploadModal | Wizard: modo foto/álbum + formulario + drop de archivos |
+| Lightbox | Fullscreen con prev/next y navegación por teclado |
+| TimelineView | Vista de línea de tiempo de la galería (fotos por mes, destacadas, especiales) |
 
 ---
 
 ## 6. MÓDULO CARTAS (completo)
 
-### 6.1 types.ts
-
+### types.ts
 ```typescript
 export interface Letter {
   id: string; from_name: string; to_name: string;
   subject: string; body: string; unread: boolean | null;
-  created_at: string;
+  mood: string | null; created_at: string;
+}
+export type Mood = 'amor' | 'nostalgia' | 'gratitud' | 'alegría' | 'melancolía';
+export const MOODS: { value: Mood; label: string; emoji: string; color: string }[] = [ ... ];
+```
+
+### actions.ts (server actions)
+- `getLetters()` → todas ordenadas por `created_at DESC`
+- `insertLetter(from, to, subject, body, mood)` → insert con `unread: true`
+- `updateLetter(id, subject, body, mood)`
+- `deleteLetter(id)`
+- `markLetterRead(id)` → marca como leída
+
+### Layout: master-detail
+`.cartas-layout` (grid `340px 1fr`): sidebar de lista (búsqueda, tabs, mood dots, no-leídos) + reader a la derecha. En móvil alterna entre ambos (`.letter-open`). Composer en overlay.
+
+### Componentes (6)
+| Componente | Función |
+|---|---|
+| CartasApp | Estado local optimista, orquesta lista/reader/composer |
+| CartasSidebar | Lista con búsqueda, tabs (recibidas/enviadas), indicadores |
+| CartasReader | Vista de detalle con mood pill, acciones, marcado de leído |
+| CartasComposer | Overlay de escritura/edición con mood selector y contador |
+| LetterReaderModal | Modal de lectura (legacy) |
+| WriteLetterModal | Modal de escritura (legacy) |
+
+---
+
+## 7. MÓDULO INICIO (dashboard scroll-snap)
+
+`app/(app)/inicio/page.tsx` es un **server component** que:
+- Obtiene stats (`photos`, `letters`, `capsules`, `moments`), último momento, últimas fotos/cartas/cápsulas.
+- Determina el nombre del usuario actual (`USER_EMAIL_MAP`).
+- Renderiza `InicioSections` (client) con: **hero** (OrbitCanvas + HeroCounter + tagline) + **4 paneles scroll-snap**:
+  1. "nuestra historia" → último momento (MomentPanel)
+  2. "lo que hemos visto" → galería (GaleriaPanel)
+  3. "palabras que quedan" → cartas (CartasPanel)
+  4. "el tiempo guarda" → cápsulas + WishButton (CapsulasPanel)
+- Cada panel usa `<Suspense>` con skeletons (`skeletons.tsx`).
+
+### InicioSections.tsx (client)
+- Scroll-snap (`scroll-snap-type: y mandatory`), `IntersectionObserver` para detectar panel activo y disparar reveals escalonados.
+- Dot navigation lateral.
+- Verifica evento de aniversario (`checkAndClaimAnniversaryEvent`) y dispara `AnniversaryEvent`.
+
+### Componentes del módulo
+| Componente | Función |
+|---|---|
+| OrbitCanvas | Canvas: 2 estrellas orbitando (gold/rose) + glow central |
+| HeroCounter | Contador años:meses:días · h:min:seg (useCounter, 1s) |
+| CounterDisplay | Versión card del contador (no usada actualmente) |
+| StatCard | Card simple icono + valor + label |
+| WishButton | Botón "te amo" con corazón y onda (wave) |
+| AnniversaryEvent | Supernova + shockwaves + lluvia de estrellas + corazones |
+
+### AnniversaryEvent / anniversaryActions
+- `checkAndClaimAnniversaryEvent(userName)`: calcula meses desde `COUPLE.startDate`, upsert en `anniversary_events` (unique por `month_number`, ventana de 5 días, `seen_by` para no repetir). Si aplica → `{ shouldFire: true, monthNumber }`.
+- Al disparar: flash supernova, 3 ondas de choque, estrellas brillantes (`event-bright`), tormenta de estrellas (custom event `celebracion:storm-start`), modo corazón en órbita (`celebracion:heart-mode`), partículas de corazón.
+
+---
+
+## 8. MÓDULO CÁPSULA (completo)
+
+### types.ts
+```typescript
+export interface Capsule {
+  id: string; subject: string; to_name: string; open_date: string;
+  body: string | null; visible: boolean; created_at: string;
+  decryptedBody?: string;
+}
+export type CapsuleStatus = 'sealed' | 'open';
+export function getCapsuleStatus(c: Capsule): CapsuleStatus {
+  return new Date(c.open_date) <= new Date() ? 'open' : 'sealed';
 }
 ```
 
-### 6.2 actions.ts (server actions)
+### actions.ts (server actions)
+- `getCapsulas()` → visibles (`visible = true`), descifra `body` cuando la cápsula está abierta (`decryptMessage`)
+- `getCapsulasEspacio()` → ocultas (`visible = false`)
+- `insertCapsula(subject, to_name, body, open_date)` → cifra el body (`encryptMessage`) antes de insertar
+- `sendToSpace(id)` → `visible = false` ("enviar al espacio")
+- `restoreCapsula(id)` → `visible = true`
 
-- `getLetters()` → Promise<Letter[]> — todas ordenadas por created_at DESC.
-- `insertLetter(from_name, to_name, subject, body)` → insert + `.select().single()` (retorna la letter).
-- `updateLetter(id, subject, body)` → update + `.select().single()`.
-- `deleteLetter(id)` → delete por id.
-
-Todas llaman `revalidatePath('/cartas')`.
-
-### 6.3 Componentes
-
-| Componente | Props | Función |
-|-----------|-------|---------|
-| CartasApp | initialLetters | Grid + empty state + modales + estado local optimista |
-| LetterReaderModal | letter, onClose, onEdit, onDelete | Modal con contenido + menú tres-puntos (editar/eliminar) |
-| WriteLetterModal | onClose, onSaved, editLetter? | Modal formulario crear/editar: Para (select), Asunto (input), Carta (textarea) |
-
-**CartasApp** mantiene estado local de letters (useState). Operaciones optimistas:
-- Al crear: insertLetter → respuesta con letter → setLetters([newLetter, ...letters])
-- Al eliminar: setLetters optimista + deleteLetter en servidor
-- Al editar: abre WriteLetterModal en modo edición
-
-**WriteLetterModal**:
-- Select "Para" con opciones Sarai / Ricardo (de COUPLE.name1/name2)
-- Input "Asunto" 100% width
-- Textarea "Carta" 100% width, min-height 250px
-- Botones: Cancelar / Enviar (o Guardar si edición)
-- Layout: .form-group > label + .form-value > input/select, .write-form-divider (hr gradiente)
-
-**LetterReaderModal**:
-- Subject grande serif gold
-- "de [nombre]" mono muted
-- Cuerpo con párrafos separados por blank line
-- Fecha abajo en mono dimmed
-- Botón tres-puntos (⋮) abre menú flotante .letter-menu-below con Editar/Eliminar
-- Solo se cierra con X button (backdrop no-cerrar)
+### Componentes (7)
+| Componente | Función |
+|---|---|
+| CapsulasApp | Orquesta lista + estados |
+| CapsulaCard | Card con estado sellada/abierta, countdown |
+| NuevaCapsulaModal | Creación (asunto, para, mensaje, fecha de apertura) |
+| ConfirmModal | Confirmación de acciones destructivas |
+| SealedModal | Vista de cápsula sellada con countdown grande |
+| ReaderModal | Lectura del contenido descifrado |
+| CosmosModal | "Enviadas al espacio" — lista con acento teal |
 
 ---
 
-## 7. MÓDULO INICIO (componentes sueltos)
+## 9. MÓDULO TIMELINE (completo)
 
-### 7.1 HeroCounter.tsx (cliente)
+### types.ts
+```typescript
+export type MomentIntensity = 'normal' | 'high' | 'vhigh';
+export type MomentCategory  = 'primer-vez' | 'viaje' | 'celebracion' | 'cotidiano' | 'hito';
 
-Hook `useCounter()` retorna años/meses/semanas/días/horas/min/seg desde COUPLE.startDate. Se actualiza cada 1s.
-
-Display:
-- Línea 1: años : meses : días (grande, gold, serif)
-- Línea 2: horas : min : seg (pequeño, opaco)
-- Línea 3: fecha de inicio formateada en Chile timezone
-
-Los días mostrados son `weeks * 7 + days` (total días después de meses).
-
-### 7.2 OrbitCanvas.tsx (cliente)
-
-Canvas animado con requestAnimationFrame:
-- 3 elipses orbitales concéntricas (rx=ry=Math.min(W,H)*0.2 → círculos perfectos)
-- 2 estrellas orbitando (una gold #c9a96e, una rose #b8756a) con estela y glow radial
-- Punto central con glow y pulso
-
-### 7.3 CounterDisplay.tsx (cliente)
-
-Versión Card del contador con años·meses·semanas·días·horas·min·seg (no se usa actualmente en página de inicio).
-
-### 7.4 StatCard.tsx
-
-Card simple: icono + valor grande (serif) + label (mono).
-
-### 7.5 WishButton.tsx
-
-Botón "te amo" con corazón animado (wave) y contador de wishes. Muestra "yo también..." feedback.
-
----
-
-## 8. COMPONENTES COMPARTIDOS
-
-### 8.1 Sidebar
-
-```tsx
-- .sidebar-top: COUPLE.name1 <em>&</em> COUPLE.name2, "desde [fecha]", "Nuestro Espacio"
-- nav: navItems con icono, label, badge, secciones
-- .sidebar-bottom: ThemeToggle, status dot "espacio privado"
+export interface Moment {
+  id: string; title: string;
+  description: string | null; private_note: string | null;
+  date: string; intensity: MomentIntensity;
+  category: MomentCategory; emoji: string; created_at: string;
+}
+export const CATEGORY_META: Record<MomentCategory, { label; cssClass }>;
+export const INTENSITY_META: Record<MomentIntensity, { badgeLabel; badgeCssClass }>;
 ```
 
-### 8.2 StarField
+### actions.ts (server actions)
+- `getMoments()` → ordenados por `date ASC`
+- `insertMoment(payload)` / `updateMoment(id, payload)` / `deleteMoment(id)`
 
-Canvas con estrellas: posición aleatoria, tamaño (1-3px), opacidad (0.3-0.9), duplicación (2-7s), delay (-20s a 0). `@keyframes tw` con opacidad variable.
+### Componentes (9)
+| Componente | Función |
+|---|---|
+| TimelineApp | Orquesta vista + filtros + modales |
+| TimelineView | Línea central con items alternados izq/der |
+| YearFilter | Filtro por año con "planetas" + anillo |
+| YearSeparator | Planeta sobre la línea que separa años |
+| MomentCard | Card con categoría, emoji, intensidad, acciones |
+| MomentNode | Nodo visual según intensidad (normal/high/vhigh) |
+| AddBetweenButton | Botón "agregar momento aquí" entre dos |
+| MomentModal | Crear/editar con selector de intensidad y emojis |
+| DeleteConfirmModal | Confirmación de borrado |
 
-### 8.3 ShootingStars
-
-3 cadenas setTimeout independientes (desincronizadas). Cada ~1.5-5s lanza una estrella:
-- `--len`: 80-220px (largo)
-- `--angle`: -10° a -30°
-- `--dur`: 1.0-1.8s
-- `--y`: 0-100% (toda la pantalla, z-index 1)
-La estrella se elimina del DOM tras 2200ms.
-
-### 8.4 ToastProvider + useToast
-
-Sistema de notificaciones. Provider envuelve app. useToast() retorna showToast(message, type). No hay toasts implementados en los módulos actuales.
-
-### 8.5 ThemeToggle
-
-Cambia clase `.light-mode` en body. Guarda preferencia en localStorage('theme').
-
-### 8.6 EmptyState
-
-Props: icon, title, subtitle. Centrado con icon grande + título serif + subtítulo muted.
+Características: vista compacta/expandida animada, particulas flotantes en el eje, categorías con colores propios.
 
 ---
 
-## 9. SUPABASE
+## 10. MÓDULO PELÍCULAS (completo)
 
-### 9.1 Clientes
+### types.ts
+```typescript
+export interface Movie {
+  id: string; tmdb_id: number; title: string;
+  year: string | null; poster_url: string | null; overview: string | null;
+  genres: string[] | null; runtime: number | null; director: string | null;
+  vote_avg: number | null;
+  rating: 'SSS' | 'S' | 'A' | 'B' | 'C' | 'D' | 'F' | null;
+  notes: string | null; watched_at: string | null;
+  added_by: string; created_at: string;
+}
+export const RATINGS = ['SSS', 'S', 'A', 'B', 'C', 'D', 'F'] as const;
+export const RATING_COLORS: Record<string, string>; // SSS/S gold, A verde, B teal, C muted, D naranja, F rose
+```
 
-- `lib/supabase/client.ts`: `createBrowserClient` de `@supabase/ssr` (browser).
-- `lib/supabase/server.ts`: `createServerClient` con cookies desde `next/headers` (server components + server actions).
+### actions.ts (server actions)
+- `getMovies()` → ordenadas por `watched_at DESC`
+- `addMovie(data)` → rechaza duplicados por `tmdb_id`
+- `updateMovie(id, { rating, notes, watched_at })` / `deleteMovie(id)`
 
-### 9.2 Tablas (inferidas del código)
+### API routes (TMDB)
+- `app/api/movies/search/route.ts` → `GET /api/movies/search?q=` (primeros 8 resultados, `language=es-ES`, cache 1h)
+- `app/api/movies/detail/route.ts` → `GET /api/movies/detail?id=` (detalle + director vía `credits`, cache 24h)
 
-- `photos`: id(uuid), url(text?), title(text), caption(text), date(text), uploaded_by(text), album_id(uuid?), created_at(timestamptz), emoji(text?), bg_gradient(text?)
-- `albums`: id(uuid), title(text), caption(text), created_at(timestamptz)
-- `letters`: id(uuid), from_name(text), to_name(text), subject(text), body(text), unread(bool?), created_at(timestamptz)
-- `capsules`: id(uuid), subject(text), to_name(text), open_date(timestamptz), created_at(timestamptz)
-
-### 9.3 Supabase Storage
-
-Bucket para fotos. Las URLs se almacenan en la columna `url` de la tabla `photos`.
+### Componentes (5)
+| Componente | Función |
+|---|---|
+| PeliculasApp | Orquesta listado + estado |
+| PeliculasContent | Header, stats, filtros, toggle grid/lista |
+| PeliculaModal | Detalle con rating pill grande, notas, edición |
+| PeliculasSearchOverlay | Búsqueda TMDB + formulario de alta detallado |
+| PeliculasSkeleton | Placeholder de carga |
 
 ---
 
-## 10. CONSTANTES (lib/constants.ts)
+## 11. MÓDULO MÚSICA y JUEGOS (scaffolds)
+
+- **Música**: `app/(app)/musica/page.tsx` — landing con vinilo animado (`.vinyl-disc` girando) + "la banda sonora de nuestro amor está por comenzar...". El reproductor **real** está en el sidebar (`components/layout/AudioPlayer.tsx`). **No existe** `modules/musica/`.
+- **Juegos**: `app/(app)/juegos/page.tsx` — EmptyState "próximamente podrás jugar together". `modules/juegos/` tiene solo carpetas vacías (`components/`, `hooks/`).
+
+---
+
+## 12. COMPONENTES COMPARTIDOS
+
+### layout/
+| Componente | Descripción |
+|---|---|
+| Sidebar | Nav por secciones (principal / nuestro espacio / extras), badge, logout, móvil con toggle + popup secundario. Items: Inicio, Galería, Cartas, Línea de Tiempo, Cápsula, Peliculas |
+| AudioPlayer | `<audio>` con playlist de `public/audio/` (API `/api/audios`), shuffle, seek, volumen, marquee del título, panel móvil bottom-sheet |
+
+### shared/
+| Componente | Descripción |
+|---|---|
+| StarField | 140 estrellas DOM con twinkle (`--d`, `--lo`, `--hi`) |
+| ShootingStars | 3 cadenas setTimeout, estrellas fugaces (`--len/--angle/--dur/--y`), tormenta vía `celebracion:storm-start` |
+| SessionTimer | Cierre por inactividad: escucha eventos de actividad, modal de advertencia a `SESSION_WARNING_MS` antes de `SESSION_TIMEOUT_MS`, `signOut()` + redirect |
+
+### ui/
+| Componente | Descripción |
+|---|---|
+| Button | wrapper `.btn` + variantes primary/ghost |
+| Card | wrapper `.card` |
+| EmptyState | icon + título serif + subtítulo |
+| Toast | **Legacy** (simple, `showToast`, 3s) — no usado; el sistema real es ToastContext |
+| ToastContainer | Portal a `document.body`, renderiza `.toast-item` |
+| ToastItem | Toast con acento, icono, mensaje, dismiss y barra de progreso |
+| LoadingOverlay | Portal con órbita animada (gold/rose) + mensaje |
+
+---
+
+## 13. CONTEXTS
+
+| Context | Descripción |
+|---|---|
+| `ToastContext` | `toast.success/error/warning/dismiss`, máx 4 toasts, animación de salida 350ms, duración default 4000ms |
+| `LoadingContext` | `loading.show(message)/hide()`, `isLoading`, `loadingMessage` |
+
+Ambos providers montados en `app/layout.tsx`; los consumers `ToastContainer` y `LoadingOverlay` usan `createPortal`.
+
+---
+
+## 14. HOOKS
+
+| Hook | Descripción |
+|---|---|
+| `useCounter` | Tiempo desde `COUPLE.startDate` → `{ years, months, weeks, days, hours, minutes, seconds }`, actualiza cada 1s |
+| `useToast` | `useContext(ToastContext)` → `toast` API |
+| `useLoading` | `useContext(LoadingContext)` → `loading` API |
+| `useScrollReveal` | Reveal por scroll del `#main` con easing `EASE_OUT`, `styleFor(idx)` |
+
+---
+
+## 15. SUPABASE
+
+### Clientes
+- `lib/supabase/client.ts`: `createBrowserClient` (`@supabase/ssr`) — browser.
+- `lib/supabase/server.ts`: `createServerClient` con cookies desde `next/headers` — server components + server actions.
+- `lib/supabase/middleware.ts` + `middleware.ts` raíz: `updateSession(request)` — refresco de cookie, protección de rutas, **timeout por inactividad** (cookie `ne_last_activity` httpOnly 1 año; si `now - last >= SESSION_TIMEOUT_MS` borra cookies `sb-*` y redirige a `/login`).
+
+### Tablas (todas con RLS habilitado)
+| Tabla | Columnas |
+|---|---|
+| `photos` | id, url?, title, caption, date?, uploaded_by?, emoji?, bg_gradient?, created_at, album_id?, is_special (FK → albums) |
+| `albums` | id, title, caption (default ''), created_at |
+| `letters` | id, from_name, to_name, subject, body, unread (default true), mood?, created_at |
+| `capsules` | id, to_name, subject, body, open_date, visible (default true), created_at |
+| `moments` | id, title, description?, private_note?, date, intensity (check normal/high/vhigh), category (check primer-vez/viaje/celebracion/cotidiano/hito), emoji (default 🌟), created_at |
+| `movies` | id, tmdb_id, title, year?, poster_url?, overview?, genres?, runtime?, director?, vote_avg?, rating? (check SSS/S/A/B/C/D/F), notes?, watched_at?, added_by, created_at |
+| `wishes` | id, count (default 0) — contador del WishButton |
+| `anniversary_events` | id, month_number (unique), triggered_at, expires_at, seen_by (text[]), created_at |
+| `accesos` | id, created_at, ip?, email?, exito?, user_agent?, pais?, ciudad?, ruta? |
+
+### Storage
+- Bucket `photos` para imágenes de la galería. Las URLs se guardan en `photos.url`. Eliminación limpia el archivo del bucket.
+
+---
+
+## 16. CONSTANTES (lib/constants.ts)
 
 ```typescript
 export const COUPLE = {
@@ -396,6 +444,15 @@ export const COUPLE = {
   name2: 'Ricardo',
   startDate: new Date(Date.UTC(2026, 1, 7, 19, 45, 0)), // 7 feb 2026 16:45 Chile (UTC-3)
 } as const;
+
+export const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 min (MODO PRUEBAS: 2 min → cambiar a 30)
+export const SESSION_WARNING_MS = 30 * 1000;      // aviso 30 s antes
+export const INACTIVITY_COOKIE = 'ne_last_activity';
+
+export const USER_EMAIL_MAP: Record<string, string> = {
+  'ricardoskypoblete@gmail.com': 'Ricardo',
+  'saraijara3768@gmail.com': 'Sarai',
+};
 ```
 
 - `formatDate(date)` → "7 de febrero de 2026" (es-ES)
@@ -403,134 +460,106 @@ export const COUPLE = {
 
 ---
 
-## 11. COMPRESIÓN DE IMÁGENES (lib/compressImage.ts)
+## 17. LOGIN Y REGISTRO DE ACCESOS
 
-- Canvas API nativa del browser
-- WebP, max 1920px, calidad 0.82 (~200-400KB output)
-- Si original < 200KB, no comprime
-- Si falla, retorna original
-- `compressImages(files, options?)` para batches
-
----
-
-## 12. HOOKS
-
-### useCounter.ts
-
-```typescript
-function useCounter(): {
-  years: number; months: number; weeks: number; days: number;
-  hours: number; minutes: number; seconds: number;
-}
-```
-
-Calcula tiempo desde COUPLE.startDate hasta ahora. Se actualiza cada 1s con setInterval. Usa fechas calendario para años/meses exactos, luego resto para semanas/días/horas/min/seg.
+- `app/(auth)/login/page.tsx`: server component que registra visita (`logAcceso(null, null, '/login')`).
+- `LoginForm.tsx`: cliente, email/password con toggle de visibilidad, spinner, errores en español.
+- `actions.ts`:
+  - `logAcceso(email, exito, ruta)` → inserta en `accesos` con IP/país/ciudad/user-agent (`lib/accesoInfo.ts`), fallo silencioso.
+  - `loginAction(email, password)` → `signInWithPassword`, registra éxito/fracaso, `redirect('/inicio')`. Patrón oficial de Supabase (sin roundtrip del cliente).
 
 ---
 
-## 13. CONFIGURACIONES
+## 18. COMPRESIÓN DE IMÁGENES (lib/compressImage.ts)
+
+- Canvas API nativa (browser), sin dependencias.
+- WebP (o JPEG), máx 1920px, calidad 0.82 (~200–400KB).
+- Si el archivo es < 200KB no comprime. Si falla, devuelve el original.
+- `compressImages(files, options?)` para batches (álbumes).
+
+---
+
+## 19. CIFRADO DE CÁPSULAS (lib/crypto.ts)
+
+- AES-GCM con Web Crypto API.
+- `encryptMessage(plaintext)` → `ivBase64:cipherBase64`.
+- `decryptMessage(ciphertext)` → plaintext.
+- Key: `CAPSULE_SECRET_KEY` (hex) desde env.
+
+---
+
+## 20. CONFIGURACIONES
 
 ### next.config.ts
-
 ```typescript
 allowedDevOrigins: ['192.168.0.12', '*'],
 experimental: { serverActions: { bodySizeLimit: '10mb' } },
 ```
 
 ### package.json scripts
-
-- `dev` → `next dev`
-- `build` → `next build`
-- `start` → `next start`
-- `lint` → `eslint` (flat config, next/core-web-vitals + TypeScript)
+- `dev` → `next dev` · `build` → `next build` · `start` → `next start` · `lint` → `eslint`
 
 ### ESLint
-
-`eslint.config.mjs`: flat config con `eslint-config-next/core-web-vitals` + TypeScript presets.
-
----
-
-## 14. DISEÑO VISUAL
-
-- **Dark mode**: fondo #0c0b10, texto #f0ece0, tarjetas #1a1924
-- **Acentos**: dorado (#c9a96e), rosado (#b8756a), teal (#5a9ba5)
-- **Tipografía**: serif para títulos y números grandes, body para texto, mono para etiquetas/estadísticas
-- **Efectos**: noise overlay sutíl, estrellas parpadeantes, estrellas fugaces, glow radial en elementos dorados
-- **Animaciones**: page-in (fade+slide), twinkle (estrellas), shoot (estrellas fugaces), botón wish wave
-- **Transiciones**: cubic-bezier(0.25, 0, 0, 1) — rápida (0.15s), media (0.3s), lenta (0.6s)
+`eslint.config.mjs`: flat config con `eslint-config-next/core-web-vitals` + TypeScript.
 
 ---
 
-## 15. PATRONES DE CÓDIGO
+## 21. VARIABLES DE ENTORNO (.env.local)
 
-- **Server Actions**: cada módulo con CRUD (`'use server'`), usa `createClient()` de supabase/server, llama `revalidatePath()`.
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+CAPSULE_SECRET_KEY=
+TMDB_API_KEY=
+TMDB_BASE_URL=
+TMDB_IMAGE_URL=
+```
+
+---
+
+## 22. PATRONES DE CÓDIGO
+
+- **Server Actions**: cada módulo con CRUD (`'use server'`), usa `createClient()` de `lib/supabase/server`, llama `revalidatePath()`.
 - **Client Components**: `'use client'` para interactividad, hooks, modales.
-- **Estado local**: useState + Server Actions con revalidación; operaciones optimistas con rollback en error.
-- **Modales**: backdrop fijo + box centrado + botón X. Escape cierra, backdrop NO cierra (a menos que se especifique).
-- **Body scroll lock**: cuando un modal está abierto.
-- **Modularización por módulos**: cada feature en `modules/<name>/` con types, actions, components, hooks.
+- **Estado local**: useState + Server Actions con revalidación; operaciones optimistas con rollback.
+- **Data fetching**: server components + `<Suspense>` con skeletons.
+- **Layout raíz**: providers globales (Toast, Loading) + top loader. Layout `(app)`: ambiente protegido. Layout `(auth)`: público.
+- **Modales**: backdrop fijo + box centrado + botón X. Escape cierra; backdrop normalmente NO cierra.
+- **Rutas API** (`app/api/*`) para integraciones externas (TMDB) y recursos del filesystem (audio).
+- **Responsive obligatorio**: toda modificación visual debe tener contraparte en `@media (max-width: 768px)`.
 
 ---
 
-## 16. REGLA IMPORTANTE
+## 23. GAPS / PENDIENTES ACTUALES
 
-Cada vez que se haga una modificación visual en la aplicación web, también debe hacerse responsive.
-- Breakpoint: max-width 768px
-- Sidebar → bottom nav
-- Grids → 1 columna
-- Modales → 96vw
-- Ajustar padding, gap, font-sizes
-- Las reglas responsive van en `@media (max-width: 768px)` en `app/globals.css`
+Estado según `estructura.txt` (arquitectura objetivo) vs realidad:
 
----
-
-## 17. GAPS vs ESTRUCTURA IDEAL (estructura.txt)
-
-| Archivo faltante | Ruta |
-|-----------------|------|
-| middleware.ts (protección de rutas) | raíz |
-| lib/supabase/middleware.ts | lib/supabase/ |
-| lib/utils.ts | lib/ |
-| types/database.types.ts | types/ |
-| types/index.ts | types/ |
-| hooks/useTheme.ts | hooks/ |
-| components/ui/Modal.tsx | components/ui/ |
-| modules/*/index.ts | cada módulo |
-| modules/cartas/hooks/useCartas.ts | modules/cartas/ |
-| modules/inicio/hooks/, actions.ts, types.ts | modules/inicio/ |
-| modules/capsula/* | (todo vacío) |
-| modules/juegos/* | (todo vacío) |
-| modules/musica/* | (todo vacío) |
-| styles/animations.css | styles/ |
-| app/auth/login/page.tsx | auth/ |
-| app/auth/callback/route.ts | auth/ |
+| Item | Estado |
+|---|---|
+| `middleware.ts` + `lib/supabase/middleware.ts` | ✅ Existen |
+| `app/(auth)/login/` | ✅ Existe (page + LoginForm + actions) |
+| `app/(auth)/callback/route.ts` | ❌ No existe (no se usa OAuth en producción actual) |
+| `lib/utils.ts` | ❌ No existe |
+| `types/database.types.ts` / `types/` | ❌ No existe |
+| `styles/tokens.css` | ⚠️ Existe pero es duplicado obsoleto de `:root` de globals.css |
+| `styles/animations.css` | ❌ No existe (keyframes viven en globals.css) |
+| `hooks/useTheme.ts` / ThemeToggle / light-mode | ❌ No existe (solo dark mode) |
+| `components/ui/Modal.tsx` | ❌ No existe (modales inline por módulo) |
+| `modules/musica` | ❌ No existe como directorio; la página de música vive en `app/(app)/musica` |
+| `modules/juegos` | ⚠️ Solo carpetas vacías; página con EmptyState |
+| `modules/*/index.ts` | ⚠️ Existen en capsula, timeline, peliculas; NO en galeria, cartas, inicio, musica, juegos |
 
 ---
 
-## 18. VARIABLES DE ENTORNO (.env.local)
+## 24. GRAFO DEL PROYECTO (graphify)
 
-```
-NEXT_PUBLIC_SUPABASE_URL=https://xcrzztzqbatblxwxsqpn.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_ZoYoW25-SlWYTYoso6F8SQ_t3D3l58G
-```
-
----
-
-## 19. GRAFO DEL PROYECTO (graphify)
-
-El proyecto fue analizado con graphify. El grafo completo tiene 178 nodos, 259 aristas, 22 comunidades.
-Comunidades principales:
-- Gallery Data Operations (19 nodos)
-- Project Dependencies (23 nodos)
-- Gallery Components (16 nodos)
-- Home Dashboard
-- Counter & Layout
-- App Layout & Shared UI
-- App Pages (Cápsula, Cartas, etc.)
-- Root Layout & Metadata
-
-Exportado a `graphify-out/graph.html` (visualización interactiva) y `graphify-out/GRAPH_REPORT.md` (reporte completo).
+El proyecto fue analizado con graphify (spec 0.9.32). Estado actual (rebuild 2026-08-16 + update 2026-08-29):
+- **527 nodos · 1052 edges · 49 comunidades**.
+- God nodes clave: `createClient` (45), `useToast` (19), `COUPLE`/`Letter`/`Photo`/`Capsule`/`Moment`/`Album`/`Movie` (11–14).
+- `.graphifyignore` excluye `.agents/` y `public/`. `graphify-out/` no se versiona (gitignore).
+- Exportado a `graphify-out/graph.html` y `graphify-out/GRAPH_REPORT.md`.
 
 ---
 
-*Documento generado el 29 de mayo de 2026 para permitir a cualquier IA entender el proyecto sin acceso directo a los archivos.*
+*Documento reescrito el 30 de agosto de 2026 con la estructura real del proyecto.
+Para estilos y visualización, ver `estilos-nuestro-espacio.md`.*
