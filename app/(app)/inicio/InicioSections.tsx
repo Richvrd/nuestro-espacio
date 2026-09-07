@@ -112,7 +112,11 @@ export function InicioSections({ hero, panels, currentUserName }: InicioSections
         {/* Panel 1 — Hero */}
         <div className="inicio-panel" data-panel-idx={0} ref={el => { panelRefs.current[0] = el; }}>
           {hero}
-          <div className={`inicio-scroll-cue ${activeIdx === 0 ? '' : 'hidden'}`}>
+          <div
+            className={`inicio-scroll-cue ${activeIdx === 0 ? '' : 'hidden'}`}
+            aria-hidden={activeIdx !== 0}
+            aria-label="Desplázate para explorar nuestros capítulos"
+          >
             <span className="inicio-scroll-cue-label">desplázate</span>
             <div className="inicio-scroll-cue-line" />
           </div>

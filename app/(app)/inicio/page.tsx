@@ -351,6 +351,7 @@ export default async function InicioPage() {
         <div className="inicio-wish-wrap">
           <p className="inicio-wish-text">Siempre hay un espacio para ti aquí 💗</p>
           <WishButton />
+          <Link href="/linea-de-tiempo" className="inicio-card-link">seguir escribiendo nuestra historia →</Link>
         </div>
       ),
     },
