@@ -21,10 +21,9 @@ export function AlbumModal({ album, onClose, onEditAlbum, onDeletePhoto, onDelet
 
   // Sincronizar expanded cuando el álbum cambia (ej: después de borrar una foto)
   useEffect(() => {
-    if (expanded) {
-      const updated = album.photos.find(p => p.id === expanded.id);
-      if (!updated) setExpanded(null); // la foto ya no existe
-    }
+    if (!expanded || album.photos.some(p => p.id === expanded.id)) return;
+    const frame = window.requestAnimationFrame(() => setExpanded(null));
+    return () => window.cancelAnimationFrame(frame);
   }, [album.photos, expanded]);
 
   const handleKey = useCallback((e: KeyboardEvent) => {

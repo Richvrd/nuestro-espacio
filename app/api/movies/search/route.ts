@@ -1,3 +1,16 @@
+interface TmdbSearchMovie {
+  id: number;
+  title: string;
+  release_date?: string | null;
+  poster_path?: string | null;
+  overview?: string | null;
+  vote_average?: number | null;
+}
+
+interface TmdbSearchResponse {
+  results?: TmdbSearchMovie[];
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const q = searchParams.get('q')?.trim();
@@ -8,9 +21,9 @@ export async function GET(request: Request) {
   const res = await fetch(url, { next: { revalidate: 3600 } });
   if (!res.ok) return Response.json({ results: [] }, { status: 502 });
 
-  const data = await res.json();
+  const data = await res.json() as TmdbSearchResponse;
 
-  const results = (data.results ?? []).slice(0, 8).map((m: any) => ({
+  const results = (data.results ?? []).slice(0, 8).map((m) => ({
     tmdb_id:    m.id,
     title:      m.title,
     year:       m.release_date ? m.release_date.slice(0, 4) : null,

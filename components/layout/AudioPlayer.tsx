@@ -46,6 +46,12 @@ export function AudioPlayer() {
 
   const currentSrc = playlist.length > 0 ? `/audio/${playlist[currentIdx]}` : null;
 
+  const next = useCallback(() => {
+    if (playlist.length === 0) return;
+    setCurrentIdx(i => (i + 1) % playlist.length);
+    setPlaying(true);
+  }, [playlist]);
+
   useEffect(() => {
     fetch('/api/audios')
       .then(r => r.json())
@@ -74,13 +80,13 @@ export function AudioPlayer() {
       el.removeEventListener('loadedmetadata', onMeta);
       el.removeEventListener('ended', onEnd);
     };
-  }, [currentIdx, playlist]);
+  }, [currentIdx, playlist, next]);
 
   useEffect(() => {
     if (playing && audioRef.current) {
       audioRef.current.play().catch(() => {});
     }
-  }, [currentIdx]);
+  }, [currentIdx, playing]);
 
   useEffect(() => {
     const el = labelRef.current;
@@ -105,7 +111,7 @@ export function AudioPlayer() {
     const PAUSE_E = 3000;
     const SCROLL_B = 3000;
 
-    let start = performance.now();
+    const start = performance.now();
     let id: number;
 
     function ease(t: number): number {
@@ -143,14 +149,9 @@ export function AudioPlayer() {
   }, []);
 
   const toggle = useCallback(() => {
-    playing ? pause() : play();
+    if (playing) pause();
+    else play();
   }, [playing, play, pause]);
-
-  const next = useCallback(() => {
-    if (playlist.length === 0) return;
-    setCurrentIdx(i => (i + 1) % playlist.length);
-    setPlaying(true);
-  }, [playlist]);
 
   const prev = useCallback(() => {
     if (playlist.length === 0) return;

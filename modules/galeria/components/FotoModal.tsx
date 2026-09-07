@@ -19,10 +19,12 @@ export function FotoModal({ photo, onClose, onEdit, onDelete }: FotoModalProps) 
 
   // Sincronizar inputs si la foto cambia externamente
   useEffect(() => {
-    if (!editing) {
+    if (editing) return;
+    const frame = window.requestAnimationFrame(() => {
       setEditTitle(photo.title || photo.caption);
       setEditCaption(photo.caption);
-    }
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [photo.title, photo.caption, editing]);
 
   const handleKey = useCallback((e: KeyboardEvent) => {

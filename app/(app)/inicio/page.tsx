@@ -8,7 +8,48 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import type { ReactNode } from 'react';
 
-async function getStats() {
+interface Stats {
+  photos: number;
+  letters: number;
+  capsules: number;
+  moments: number;
+}
+
+interface MomentSummary {
+  id: string;
+  title: string;
+  emoji: string;
+  date: string;
+}
+
+interface PhotoSummary {
+  id: string;
+  url: string | null;
+  caption: string | null;
+  title: string | null;
+  is_special: boolean | null;
+  bg_gradient: string | null;
+  emoji: string | null;
+  date: string | null;
+}
+
+interface LetterSummary {
+  id: string;
+  subject: string;
+  from_name: string;
+  created_at: string;
+  body: string;
+}
+
+interface CapsuleSummary {
+  id: string;
+  subject: string;
+  to_name: string;
+  from_name: string | null;
+  open_date: string;
+}
+
+async function getStats(): Promise<Stats> {
   const supabase = await createClient();
   const [photosCount, lettersCount, capsulesCount, momentsCount] = await Promise.all([
     supabase.from('photos').select('id', { count: 'exact', head: true }),
@@ -24,7 +65,7 @@ async function getStats() {
   };
 }
 
-async function getLatestMoment() {
+async function getLatestMoment(): Promise<MomentSummary | null> {
   const supabase = await createClient();
   const { data } = await supabase
     .from('moments')
@@ -32,37 +73,37 @@ async function getLatestMoment() {
     .order('date', { ascending: false })
     .limit(1)
     .maybeSingle();
-  return data;
+  return data as MomentSummary | null;
 }
 
-async function getPhotos(limit = 7) {
+async function getPhotos(limit = 7): Promise<PhotoSummary[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from('photos')
     .select('id, url, caption, title, is_special, bg_gradient, emoji, date')
     .order('created_at', { ascending: false })
     .limit(limit);
-  return data || [];
+  return (data || []) as PhotoSummary[];
 }
 
-async function getRecentLetters(limit = 3) {
+async function getRecentLetters(limit = 3): Promise<LetterSummary[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from('letters')
     .select('id, subject, from_name, created_at, body')
     .order('created_at', { ascending: false })
     .limit(limit);
-  return data || [];
+  return (data || []) as LetterSummary[];
 }
 
-async function getRecentCapsules(limit = 2) {
+async function getRecentCapsules(limit = 2): Promise<CapsuleSummary[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from('capsules')
     .select('id, subject, to_name, open_date')
     .order('created_at', { ascending: false })
     .limit(limit);
-  return data || [];
+  return (data || []) as CapsuleSummary[];
 }
 
 function formatDate(dateStr: string) {
@@ -70,7 +111,7 @@ function formatDate(dateStr: string) {
   return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 }
 
-function MomentContent({ moment }: { moment: { emoji: string; title: string; date: string } | null }) {
+function MomentContent({ moment }: { moment: MomentSummary | null }) {
   if (!moment) {
     return (
       <div className="inicio-empty-card">
@@ -96,7 +137,7 @@ function MomentContent({ moment }: { moment: { emoji: string; title: string; dat
   );
 }
 
-function GaleriaContent({ photos, stats }: { photos: any[]; stats: { photos: number; moments: number } }) {
+function GaleriaContent({ photos }: { photos: PhotoSummary[] }) {
   if (photos.length === 0) {
     return (
       <div className="inicio-empty-card">
@@ -138,8 +179,7 @@ function GaleriaContent({ photos, stats }: { photos: any[]; stats: { photos: num
   return <div className="inicio-galeria-grid">{cells}</div>;
 }
 
-function getGaleriaStats(photos: any[], stats: { photos: number; moments: number }) {
-  const specialCount = photos.filter(p => p.is_special).length;
+function getGaleriaStats(stats: Stats) {
   return (
     <div className="galeria-stats-row">
       <span style={{ fontFamily: 'var(--serif)', fontSize: '1.1rem', color: 'var(--gold)' }}>{stats.photos}</span>
@@ -150,7 +190,7 @@ function getGaleriaStats(photos: any[], stats: { photos: number; moments: number
   );
 }
 
-function CartasContent({ letters }: { letters: any[] }) {
+function CartasContent({ letters }: { letters: LetterSummary[] }) {
   if (letters.length === 0) {
     return (
       <div className="inicio-empty-card">
@@ -193,7 +233,7 @@ function CartasContent({ letters }: { letters: any[] }) {
   return <div className="inicio-letters-stack">{items}</div>;
 }
 
-function CapsulasContent({ capsules }: { capsules: any[] }) {
+function CapsulasContent({ capsules }: { capsules: CapsuleSummary[] }) {
   if (capsules.length === 0) {
     const items = [
       { ornament: '🔒', title: 'Una carta para dentro de un año', sub: 'Cuéntale a tu yo futuro cómo te sientes hoy' },
@@ -240,8 +280,8 @@ async function GaleriaPanel() {
   ]);
   return (
     <>
-      {getGaleriaStats(photos.slice(0, 3), stats)}
-      <GaleriaContent photos={photos} stats={stats} />
+      {getGaleriaStats(stats)}
+      <GaleriaContent photos={photos} />
     </>
   );
 }

@@ -1,3 +1,24 @@
+interface TmdbGenre {
+  name: string;
+}
+
+interface TmdbCrewMember {
+  job: string;
+  name: string;
+}
+
+interface TmdbMovieDetail {
+  id: number;
+  title: string;
+  release_date?: string | null;
+  poster_path?: string | null;
+  overview?: string | null;
+  genres?: TmdbGenre[];
+  runtime?: number | null;
+  credits?: { crew?: TmdbCrewMember[] };
+  vote_average?: number | null;
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const id = searchParams.get('id');
@@ -7,7 +28,7 @@ export async function GET(request: Request) {
   const res = await fetch(url, { next: { revalidate: 86400 } });
   if (!res.ok) return Response.json({}, { status: 502 });
 
-  const m = await res.json();
+  const m = await res.json() as TmdbMovieDetail;
 
   return Response.json({
     tmdb_id:    m.id,
@@ -15,9 +36,9 @@ export async function GET(request: Request) {
     year:       m.release_date ? m.release_date.slice(0, 4) : null,
     poster_url: m.poster_path ? `${process.env.TMDB_IMAGE_URL}${m.poster_path}` : null,
     overview:   m.overview ?? null,
-    genres:     (m.genres ?? []).map((g: any) => g.name),
+    genres:     (m.genres ?? []).map((g) => g.name),
     runtime:    m.runtime ?? null,
-    director:   m.credits?.crew?.find((c: any) => c.job === 'Director')?.name ?? null,
+    director:   m.credits?.crew?.find((c) => c.job === 'Director')?.name ?? null,
     vote_avg:   m.vote_average ?? null,
   });
 }

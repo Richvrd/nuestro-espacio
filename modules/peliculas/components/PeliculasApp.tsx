@@ -11,9 +11,9 @@ interface PeliculasAppProps {
   currentUserName: string;
 }
 
-function sortValue(rating: string | null): number {
+function sortValue(rating: Movie['rating']): number {
   if (!rating) return 99;
-  const idx = RATINGS.indexOf(rating as any);
+  const idx = RATINGS.indexOf(rating);
   return idx >= 0 ? idx : 99;
 }
 
