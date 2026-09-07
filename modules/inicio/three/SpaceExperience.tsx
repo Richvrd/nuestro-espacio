@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { OrbitCanvas } from '@/modules/inicio/components/OrbitCanvas';
 import { ExperienceScene } from './ExperienceScene';
 import { StoryScrollProvider, useStoryScroll } from './StoryScrollProvider';
+import { usePageVisibility } from './hooks/usePageVisibility';
 import type { ExperienceMetrics } from './types';
 
 interface SpaceExperienceProps {
@@ -94,6 +95,7 @@ function DebugOverlay() {
 
 function ExperienceViewport() {
   const { effectsDisabled, settings } = useStoryScroll();
+  const visible = usePageVisibility();
   const [canvasElement, setCanvasElement] = useState<HTMLCanvasElement | null>(null);
   const [canvasAvailable, setCanvasAvailable] = useState(true);
 
@@ -120,7 +122,7 @@ function ExperienceViewport() {
               shadows={settings.enableShadows}
               camera={{ position: [0, 0.15, 9], fov: 40, near: 0.1, far: 30 }}
               gl={{ antialias: settings.enableBloom, alpha: true, powerPreference: 'high-performance' }}
-              frameloop="always"
+              frameloop={visible ? 'always' : 'never'}
               fallback={fallback}
               onCreated={({ gl }) => {
                 gl.outputColorSpace = THREE.SRGBColorSpace;

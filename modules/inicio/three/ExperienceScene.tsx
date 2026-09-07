@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef } from 'react';
+import { Suspense, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor as DreiPerformanceMonitor } from '@react-three/drei';
+import { Environment, PerformanceMonitor as DreiPerformanceMonitor } from '@react-three/drei';
 import { ConstellationScene } from './scenes/ConstellationScene';
 import { FutureCapsuleScene } from './scenes/FutureCapsuleScene';
 import { LettersScene } from './scenes/LettersScene';
@@ -13,7 +13,6 @@ import { StarField3D } from './objects/StarField3D';
 import { SceneLights } from './SceneLights';
 import { ScenePostprocessing } from './ScenePostprocessing';
 import { StoryRig } from './StoryRig';
-import { usePageVisibility } from './hooks/usePageVisibility';
 import { useStoryScroll } from './StoryScrollProvider';
 
 function MetricsReporter() {
@@ -41,8 +40,7 @@ function MetricsReporter() {
 }
 
 export function ExperienceScene() {
-  const { degradeQuality } = useStoryScroll();
-  const visible = usePageVisibility();
+  const { degradeQuality, settings } = useStoryScroll();
 
   return (
     <DreiPerformanceMonitor
@@ -55,6 +53,15 @@ export function ExperienceScene() {
     >
       <color attach="background" args={['#0c0b10']} />
       <fog attach="fog" args={['#0c0b10', 11, 23]} />
+      {settings.enableHdri && (
+        <Suspense fallback={null}>
+          <Environment
+            files="/three/hdri/kloppenheim_02_1k.hdr"
+            background={false}
+            environmentIntensity={0.32}
+          />
+        </Suspense>
+      )}
       <SceneLights />
       <Nebula />
       <StarField3D />
@@ -65,7 +72,7 @@ export function ExperienceScene() {
       <FutureCapsuleScene />
       <StoryRig />
       <MetricsReporter />
-      {visible && <ScenePostprocessing />}
+      <ScenePostprocessing />
     </DreiPerformanceMonitor>
   );
 }
