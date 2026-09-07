@@ -1,8 +1,14 @@
 'use client';
 
 import { ReactNode, useRef, useEffect, useState, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import AnniversaryEvent, { type AnniversaryEventHandle } from '@/modules/inicio/components/AnniversaryEvent';
 import { checkAndClaimAnniversaryEvent } from '@/modules/inicio/actions/anniversaryActions';
+
+const ExperienceClient = dynamic(() => import('@/modules/inicio/three/ExperienceClient'), {
+  ssr: false,
+  loading: () => <div className="experience-loading" aria-hidden="true" />,
+});
 
 interface PanelData {
   tag: string;
@@ -25,6 +31,7 @@ export function InicioSections({ hero, panels, currentUserName }: InicioSections
   const [activeIdx, setActiveIdx] = useState(0);
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
   const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const panelRatios = useRef(new Map<number, number>());
   const anniversaryRef = useRef<AnniversaryEventHandle>(null);
 
   useEffect(() => {
@@ -40,7 +47,10 @@ export function InicioSections({ hero, panels, currentUserName }: InicioSections
 
   const scrollTo = useCallback((idx: number) => {
     const el = panelRefs.current[idx];
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (el) {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    }
   }, []);
 
   useEffect(() => {
@@ -49,15 +59,18 @@ export function InicioSections({ hero, panels, currentUserName }: InicioSections
 
     const observer = new IntersectionObserver(
       entries => {
-        let maxRatio = 0;
-        let maxIdx = -1;
         for (const entry of entries) {
           const idx = Number((entry.target as HTMLElement).dataset.panelIdx);
-          if (entry.intersectionRatio > maxRatio) {
-            maxRatio = entry.intersectionRatio;
+          panelRatios.current.set(idx, entry.intersectionRatio);
+        }
+        let maxRatio = 0;
+        let maxIdx = -1;
+        panelRatios.current.forEach((ratio, idx) => {
+          if (ratio > maxRatio) {
+            maxRatio = ratio;
             maxIdx = idx;
           }
-        }
+        });
         if (maxIdx >= 0) {
           setActiveIdx(maxIdx);
           setRevealed(prev => {
@@ -78,10 +91,24 @@ export function InicioSections({ hero, panels, currentUserName }: InicioSections
     return () => observer.disconnect();
   }, [allPanels]);
 
+  const dispatchExperienceFocus = (target: string | null) => {
+    if (target) {
+      window.dispatchEvent(new CustomEvent('experience:focus', { detail: { target } }));
+    } else {
+      window.dispatchEvent(new CustomEvent('experience:blur'));
+    }
+  };
+
+  const chapterLabels = ['Apertura', ...panels.map(panel => panel.tag)];
+
   return (
     <>
       <AnniversaryEvent ref={anniversaryRef} />
-      <div className="inicio-scroll-wrap" ref={wrapRef}>
+      <div className="inicio-story-stage">
+        <div className="inicio-experience-layer">
+          <ExperienceClient scrollerRef={wrapRef} />
+        </div>
+        <div className="inicio-scroll-wrap" ref={wrapRef}>
         {/* Panel 1 — Hero */}
         <div className="inicio-panel" data-panel-idx={0} ref={el => { panelRefs.current[0] = el; }}>
           {hero}
@@ -112,10 +139,14 @@ export function InicioSections({ hero, panels, currentUserName }: InicioSections
                   {p.link && (
                     <a href={p.link.href}
                       className={`inicio-reveal ${isRevealed ? 'visible' : ''}`}
-                      style={{ fontFamily: 'var(--mono)', fontSize: '0.55rem', letterSpacing: '0.1em',
-                        color: 'var(--gold)', marginTop: '0.5rem' }}>
-                      {p.link.text} →
-                    </a>
+                       style={{ fontFamily: 'var(--mono)', fontSize: '0.55rem', letterSpacing: '0.1em',
+                         color: 'var(--gold)', marginTop: '0.5rem' }}
+                       onMouseEnter={() => dispatchExperienceFocus(idx === 1 ? 'constellation' : idx === 2 ? 'moon' : idx === 3 ? 'letters' : 'future')}
+                       onMouseLeave={() => dispatchExperienceFocus(null)}
+                       onFocus={() => dispatchExperienceFocus(idx === 1 ? 'constellation' : idx === 2 ? 'moon' : idx === 3 ? 'letters' : 'future')}
+                       onBlur={() => dispatchExperienceFocus(null)}>
+                       {p.link.text} →
+                     </a>
                   )}
                   {p.leftExtra && (
                     <div className={`inicio-reveal ${isRevealed ? 'visible' : ''}`}
@@ -133,16 +164,24 @@ export function InicioSections({ hero, panels, currentUserName }: InicioSections
             </div>
           );
         })}
-      </div>
+        </div>
 
       {/* Dot navigation */}
-      <nav className="inicio-dot-nav">
+      <nav className="inicio-dot-nav" aria-label="Capítulos de nuestro espacio">
         {[0, ...panels.map((_, i) => i + 1)].map(idx => (
-          <button key={idx} className={`inicio-dot ${activeIdx === idx ? 'active' : ''}`}
-            onClick={() => scrollTo(idx)} aria-label={`Panel ${idx + 1}`} />
+          <button
+            key={idx}
+            type="button"
+            className={`inicio-dot ${activeIdx === idx ? 'active' : ''}`}
+            onClick={() => scrollTo(idx)}
+            aria-label={`Ir a ${chapterLabels[idx]}`}
+            aria-current={activeIdx === idx ? 'step' : undefined}
+          >
+            <span className="inicio-dot-label">{chapterLabels[idx]}</span>
+          </button>
         ))}
       </nav>
-
+      </div>
 
     </>
   );

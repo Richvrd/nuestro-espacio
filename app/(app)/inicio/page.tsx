@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
 import { COUPLE, USER_EMAIL_MAP } from '@/lib/constants';
-import { OrbitCanvas } from '@/modules/inicio/components/OrbitCanvas';
 import { HeroCounter } from '@/modules/inicio/components/HeroCounter';
 import { WishButton } from '@/modules/inicio/components/WishButton';
 import { InicioSections } from './InicioSections';
@@ -266,7 +265,6 @@ export default async function InicioPage() {
 
   const hero = (
     <div className="home-hero">
-      <OrbitCanvas />
       <div className="home-hero-content">
         <h1 className="home-title">
           {COUPLE.name1} <em>&</em> {COUPLE.name2}

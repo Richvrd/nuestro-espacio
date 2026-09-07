@@ -13,11 +13,11 @@ interface Star {
   opacityHigh: string;
 }
 
-export function StarField() {
+export function StarField({ count = 140 }: { count?: number }) {
   const [stars, setStars] = useState<Star[]>([]);
 
   useEffect(() => {
-    const generatedStars: Star[] = Array.from({ length: 140 }, (_, i) => {
+    const generatedStars: Star[] = Array.from({ length: count }, () => {
       const isLarge = Math.random() < 0.2;
       const highOpacity = 0.1 + Math.random() * 0.5;
       
@@ -33,8 +33,10 @@ export function StarField() {
       };
     });
     
-    setStars(generatedStars);
-  }, []);
+    const frame = window.requestAnimationFrame(() => setStars(generatedStars));
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [count]);
 
   return (
     <div id="starfield">

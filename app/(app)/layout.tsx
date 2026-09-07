@@ -1,14 +1,12 @@
 import { ReactNode } from 'react';
 import { Sidebar } from '@/components/layout/Sidebar';
-import { StarField } from '@/components/shared/StarField';
-import { ShootingStars } from '@/components/shared/ShootingStars';
+import { BackgroundLayers } from '@/components/shared/BackgroundLayers';
 import { SessionTimer } from '@/components/shared/SessionTimer';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <StarField />
-      <ShootingStars />
+      <BackgroundLayers />
       <SessionTimer />
       <div id="app">
         <Sidebar />
