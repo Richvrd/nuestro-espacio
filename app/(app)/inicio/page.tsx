@@ -284,7 +284,7 @@ export default async function InicioPage() {
       label: 'Último momento',
       message: '"Cada momento contigo es un latido que el universo guarda."',
       content: <Suspense fallback={<MomentSkeleton />}><MomentPanel /></Suspense>,
-      link: { href: '/momentos', text: 'registrar un momento' },
+      link: { href: '/linea-de-tiempo', text: 'registrar un momento' },
     },
     {
       tag: 'lo que hemos visto',

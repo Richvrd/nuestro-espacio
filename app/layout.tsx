@@ -8,7 +8,7 @@ import { LoadingOverlay } from "@/components/ui/LoadingOverlay";
 
 export const metadata: Metadata = {
   title: "Nuestro Espacio ✦",
-  description: "Un espacio especial para nostros",
+  description: "Un espacio especial para nosotros",
 };
 
 export default function RootLayout({
