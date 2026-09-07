@@ -69,3 +69,19 @@ npx tsc --noEmit
 npm run build
 npm ls three @types/three @react-three/fiber @react-three/drei @react-three/postprocessing postprocessing gsap @gsap/react
 ```
+
+## Registro de verificacion
+
+Fecha: 2026-09-07. El entorno de trabajo no tiene Chromium, Playwright ni Lighthouse, por lo que no se inventan capturas, FPS o draw calls de hardware real.
+
+| Metrica | Antes | Rama 3D | Nota |
+| --- | --- | --- | --- |
+| Lint | 29 errores preexistentes | 0 errores, 32 warnings | `npm run lint` |
+| TypeScript | pasa | pasa | `npx tsc --noEmit` |
+| Build | pasa | pasa | `npm run build` |
+| Assets locales | 0 | 2.2 MB | HDRI 1.7 MB + luna 448 KB |
+| Chunks compilados | no capturado en baseline | 2.4 MB agregado | no equivale al chunk exclusivo de `/inicio` |
+| FPS/draw calls/triangulos | no medido | debug runtime incluido | requiere navegador WebGL |
+| Lighthouse/capturas | no capturado | pendiente de CI visual | requiere navegador |
+
+Smoke test de produccion ejecutado con `curl`: `/login` responde `200`, `/inicio` y `/galeria` redirigen a `/login` sin sesion, y ambos assets 3D locales responden `200`. La rama se valido en Linux con Node 24.15.0 y npm 11.12.1.
