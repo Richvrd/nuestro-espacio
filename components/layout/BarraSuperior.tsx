@@ -63,7 +63,7 @@ export function BarraSuperior() {
 
       <div className="barra-acciones">
         <AudioPlayer />
-        <button type="button" className="barra-salir" onClick={salir}>Salir</button>
+        <button type="button" className="barra-salir" onClick={salir}>Volver a la Tierra</button>
         <button type="button" className="barra-menu" ref={botonRef} aria-expanded={abierto} aria-controls="menu-paginas"
           aria-label={abierto ? 'Cerrar el menú' : 'Abrir el menú'} onClick={() => setAbierto(a => !a)}>
           <i /><i />
@@ -72,7 +72,7 @@ export function BarraSuperior() {
 
       <div id="menu-paginas" className="menu-paginas" ref={menuRef} inert={!abierto}>
         <nav aria-label="Páginas">{enlaces}</nav>
-        <button type="button" onClick={salir}>Salir</button>
+        <button type="button" onClick={salir}>Volver a la Tierra</button>
       </div>
     </header>
   );
