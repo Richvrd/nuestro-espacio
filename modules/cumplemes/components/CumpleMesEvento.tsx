@@ -6,6 +6,7 @@ import { useEstadoCielo } from '@/modules/cielo/estado';
 import { bloquearRecorrido } from '@/modules/cielo/recorrido';
 import { marcarCumpleMesVisto, obtenerCumpleMes } from '../actions';
 import type { Etapa } from '../guion';
+import { sonido } from '../sonido';
 import type { CumpleMes } from '../types';
 import { CumpleMesQuieto } from './CumpleMesQuieto';
 
@@ -31,6 +32,7 @@ export function CumpleMesEvento({ listo, enNosotros, alEmpezar, alTerminar }: Cu
   const [datos, setDatos] = useState<CumpleMes | null>(null);
   const [modo, setModo] = useState<Modo>('nada');
   const [etapa, setEtapa] = useState<Etapa>({ nombre: 'cielo' });
+  const [suena, setSuena] = useState(false);
   const empezoRef = useRef(false);
   const esperaRef = useRef(0);
   const salirRef = useRef<HTMLButtonElement>(null);
@@ -44,6 +46,7 @@ export function CumpleMesEvento({ listo, enNosotros, alEmpezar, alTerminar }: Cu
   const terminar = useCallback(() => {
     window.clearTimeout(esperaRef.current);
     bloquearRecorrido(false);
+    sonido.parar();
     empezoRef.current = false;
     setModo('nada');
     alTerminar();
@@ -61,19 +64,21 @@ export function CumpleMesEvento({ listo, enNosotros, alEmpezar, alTerminar }: Cu
     empezoRef.current = true;
     alEmpezar();
     bloquearRecorrido(true);
+    // Antes de cualquier espera: el iPhone solo permite sonido en el mismo toque.
+    sonido.empezar(datos.fotos.length, setSuena);
     const quieto = estado === 'respaldo' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const motor = quieto ? null : await import('../escena').catch(() => null);
     // Mientras se descargaba, la persona pudo haber salido de Inicio.
     if (!empezoRef.current) return;
     setEtapa({ nombre: 'cielo' });
-    if (!motor) { marcarVisto(); setModo('quieto'); return; }
+    if (!motor) { sonido.irAlMensaje(); marcarVisto(); setModo('quieto'); return; }
     const alCambiar = (nueva: Etapa) => {
       if (nueva.nombre === 'fin') { terminar(); return; }
       if (nueva.nombre === 'mensaje') marcarVisto();
       setEtapa(nueva);
     };
     const familia = getComputedStyle(document.documentElement).getPropertyValue('--fuente-firma').trim() || 'cursive';
-    celebracion.crear = prestado => motor.crearCumpleMes(prestado, { fotos: datos.fotos, familia, alCambiar });
+    celebracion.crear = prestado => motor.crearCumpleMes(prestado, { fotos: datos.fotos, familia, alCambiar, desfase: sonido.desfase });
     setModo('cielo');
   }, [datos, estado, alEmpezar, marcarVisto, terminar]);
 
@@ -81,6 +86,7 @@ export function CumpleMesEvento({ listo, enNosotros, alEmpezar, alTerminar }: Cu
   const pendiente = !!datos?.toca && listo && enNosotros && modo === 'nada' && estado !== 'cargando';
   useEffect(() => {
     if (!pendiente) return;
+    sonido.preparar();
     let desde = performance.now();
     const id = window.setInterval(() => {
       if (document.hidden || document.querySelector('dialog[open], .fusion, .barra.abierta')) desde = performance.now();
@@ -92,6 +98,7 @@ export function CumpleMesEvento({ listo, enNosotros, alEmpezar, alTerminar }: Cu
   const salir = useCallback(() => {
     window.clearTimeout(esperaRef.current);
     marcarVisto();
+    sonido.parar();
     setModo('cerrando');
     esperaRef.current = window.setTimeout(terminar, VELO);
   }, [terminar, marcarVisto]);
@@ -109,6 +116,7 @@ export function CumpleMesEvento({ listo, enNosotros, alEmpezar, alTerminar }: Cu
     window.clearTimeout(esperaRef.current);
     empezoRef.current = false;
     celebracion.crear = null;
+    sonido.parar();
     bloquearRecorrido(false);
   }, []);
 
@@ -146,7 +154,12 @@ export function CumpleMesEvento({ listo, enNosotros, alEmpezar, alTerminar }: Cu
               {etapa.nombre === 'faroles' && <p className="cumple-oculto">Y todos los que vienen</p>}
             </div>
           )}
-          {abierto && <button type="button" ref={salirRef} className="enlace-inicio cumple-salir" onClick={salir}>Volver a Inicio</button>}
+          {abierto && (
+            <div className="cumple-acciones">
+              <button type="button" className="enlace-inicio" onClick={sonido.alternar}>{suena ? 'Quitar sonido' : 'Activar sonido'}</button>
+              <button type="button" ref={salirRef} className="enlace-inicio cumple-salir" onClick={salir}>Volver a Inicio</button>
+            </div>
+          )}
         </div>
       )}
       <div className={`cumple-velo${modo === 'cerrando' ? ' cubre' : ''}`} aria-hidden="true" />

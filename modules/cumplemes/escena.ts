@@ -44,10 +44,12 @@ interface Opciones {
   familia: string;
   /** Avisa una vez al entrar en cada momento. */
   alCambiar: (etapa: Etapa) => void;
+  /** Segundos que la música va adelante (o atrás, en negativo) de la animación. */
+  desfase?: (t: number) => number;
 }
 
 /** El evento de cumple mes. Todo depende solo del tiempo "t", así que se puede dibujar cualquier instante. */
-export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficies }: Prestado, { fotos, familia, alCambiar }: Opciones) {
+export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficies }: Prestado, { fotos, familia, alCambiar, desfase }: Opciones) {
   const guion = crearGuion(fotos.length);
   const escena = new Scene();
   const camara = new PerspectiveCamera(CAMPO, 1, 0.05, 200);
@@ -600,7 +602,8 @@ export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficie
     ajustar,
     dibujar(dt: number, pintarCielo: () => void) {
       if (!comp) return;
-      t += dt;
+      // La imagen sigue a la música: corregir el sonido dejaría cortes.
+      t += dt + Math.min(0.15, Math.max(-dt / 2, (desfase?.(t) ?? 0) * 0.25));
       subirUna();
       anunciar();
       // La nebulosa se apaga al caer las estrellas y acompaña el resto sin competir.

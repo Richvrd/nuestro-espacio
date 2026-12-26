@@ -3608,8 +3608,9 @@ body::before {
 .cumple-mensaje p { font-style: italic; font-size: max(22px, calc(34 * var(--u))); line-height: 1.25; }
 .cumple-mensaje small { font-size: max(17px, calc(22 * var(--u))); }
 /* Arriba a la derecha y con fondo propio: abajo choca con las fotos y con sus textos. */
-.cumple-salir { position: absolute; right: max(1rem, env(safe-area-inset-right)); top: max(1rem, env(safe-area-inset-top)); padding: 0 1rem; border-radius: 999px; background: rgba(12,11,16,0.72); animation: cumple-salir 1.2s ease 2.5s backwards; }
-@keyframes cumple-salir { from { opacity: 0; } }
+.cumple-acciones { position: absolute; right: max(1rem, env(safe-area-inset-right)); top: max(1rem, env(safe-area-inset-top)); display: flex; gap: 0.5rem; animation: cumple-acciones 1.2s ease 1.5s backwards; }
+.cumple-acciones button { padding: 0 1rem; border-radius: 999px; background: rgba(12,11,16,0.72); white-space: nowrap; }
+@keyframes cumple-acciones { from { opacity: 0; } }
 .cumple-velo { position: absolute; inset: 0; z-index: 4; background: #0c0b10; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
 .cumple-velo.cubre { opacity: 1; transition-duration: 0.7s; }
 .cumple-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
