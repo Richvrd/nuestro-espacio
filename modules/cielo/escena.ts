@@ -20,7 +20,7 @@ interface Opciones {
 
 /** Segundos de la animación de entrada. Igual que --entrada en app/globals.css. */
 const ENTRADA = 4.4;
-const SELECTOR_VENTANA = '.modal-backdrop, .pelicula-search-overlay, .cartas-composer-overlay, #lightbox';
+const SELECTOR_VENTANA = '.modal-backdrop, .pelicula-search-overlay, .cartas-composer-overlay, #lightbox, .musica-vista';
 
 /* Nubes de cada escena, en fracciones de pantalla: centro y radios de la
    principal; centro y radio de la segunda (en fracción del lado mayor); fuerza. */
