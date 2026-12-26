@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, useEffect, useCallback } from 'react';
+import { musica } from './musica';
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -132,6 +133,16 @@ export function AudioPlayer() {
     id = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(id); if (el) el.style.transform = ''; };
   }, [scrollDist]);
+
+  useEffect(() => {
+    let callada: HTMLAudioElement | null = null;
+    musica.callar = () => {
+      const el = audioRef.current;
+      if (el && !el.paused) { el.pause(); callada = el; }
+    };
+    musica.volver = () => { callada?.play().catch(() => {}); callada = null; };
+    return () => { musica.callar = musica.volver = () => {}; };
+  }, []);
 
   useEffect(() => {
     if (!panelAbierto) return;

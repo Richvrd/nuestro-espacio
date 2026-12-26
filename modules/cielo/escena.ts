@@ -1,6 +1,7 @@
 import { Camera, LineSegments, Mesh, Points, Scene, Vector2, WebGLRenderer } from 'three';
 import { COUPLE } from '@/lib/constants';
 import { crearAstros, suave } from './astros';
+import { celebracion, llamado, type Celebracion } from './celebracion';
 import { componer, type Composicion } from './composicion';
 import { crearFondo } from './fondo';
 import { ESCENAS, distancia, recorrido } from './recorrido';
@@ -67,8 +68,8 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
   let desvioActual = 0;
   let avance = 0;
   const puntero = new Vector2();
-  let brilloHasta = 0;
-  let lluviaHasta = 0;
+  /** El evento en curso, si hay uno. */
+  let fiesta: Celebracion | null = null;
   let cuadro = 0;
   let ultimo = 0;
   let contador = 0;
@@ -87,6 +88,7 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
     fondo.ajustar(ancho, alto);
     comp = componer(ancho, alto);
     astros.ajustar(comp);
+    fiesta?.ajustar(comp, densidad);
     if (movimientoReducido) dibujar(0);
   }
 
@@ -102,18 +104,29 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
     fondo.uFoco.value.set(cx * ancho, cy * alto, rx * ancho, ry * alto);
     fondo.uFoco2.value.set(dx * ancho, dy * alto, dr * Math.max(ancho, alto));
     // En las demás páginas la nebulosa se atenúa para que el texto se lea.
-    const meta = enInicio ? fuerza * (0.4 + 0.6 * suave(entrada ?? 0, 0.1, 0.8)) : 0.3;
+    const meta = fiesta ? fiesta.fuerza : enInicio ? fuerza * (0.4 + 0.6 * suave(entrada ?? 0, 0.1, 0.8)) : 0.3;
     fondo.uFuerza.value += (meta - fondo.uFuerza.value) * suaviza;
   }
 
+  function atenderFiesta() {
+    const { crear } = celebracion;
+    if (!!crear === !!fiesta) return;
+    if (crear) {
+      fiesta = crear({ renderer, movil, nebulosa: fondo.mapa, planetas: astros.mapas });
+      if (comp) fiesta.ajustar(comp, densidad);
+    } else {
+      fiesta?.destruir();
+      fiesta = null;
+    }
+  }
+
   function dibujar(dt: number) {
+    atenderFiesta();
     const hacia = (ritmo: number) => (movimientoReducido ? 1 : 1 - Math.exp(-dt * ritmo));
     const ahora = performance.now();
     desvioActual += (desvioRuta - desvioActual) * hacia(2.5);
     astros.uPuntero.value.lerp(puntero, hacia(4));
     const { x, y } = astros.uPuntero.value;
-    fondo.uBrillo.value += ((ahora < brilloHasta ? 0.8 : 0) - fondo.uBrillo.value) * hacia(4);
-    fondo.uLluvia.value = ahora < lluviaHasta ? 1 : 0;
 
     const t = (astros.uTiempo.value = fondo.uTiempo.value);
     if (enInicio) avance = recorrido.posicion;
@@ -122,16 +135,22 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
       -avance * 0.55 + y * 0.02,
     );
     iluminar(hacia(3));
-    if (comp) fondo.ondular(comp.senal.corazon.x, comp.senal.corazon.y, leerFusion(ahora, movimientoReducido).ondas);
+    if (comp) {
+      const { corazon } = comp.senal, { orbita } = comp;
+      if (llamado.toque) fondo.ondular(orbita.x, orbita.y, [(ahora - llamado.toque) / 1000, -1, -1]);
+      else fondo.ondular(corazon.x, corazon.y, leerFusion(ahora, movimientoReducido).ondas);
+    }
 
-    astros.grupo.visible = enInicio && entrada !== null;
+    astros.grupo.visible = enInicio && entrada !== null && fiesta?.conPlanetas !== false;
     if (enInicio && entrada !== null) {
       // Si la persona sigue de largo, la entrada termina antes.
       const prisa = Math.abs(distancia(avance, 0, ESCENAS)) > 0.04 ? 5 : 1;
       entrada = Math.min(1, entrada + (dt * prisa) / ENTRADA);
       astros.actualizar(entrada, dt);
     }
-    renderer.render(escena, camara);
+    const pintar = () => renderer.render(escena, camara);
+    if (fiesta) fiesta.dibujar(dt, pintar);
+    else pintar();
   }
 
   function animar(ahora: number) {
@@ -181,10 +200,6 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
     });
     if (movimientoReducido) dibujar(0);
   }
-  function alCambiarCorazon(e: Event) {
-    if ((e as CustomEvent).detail?.active && !movimientoReducido) brilloHasta = performance.now() + 2800;
-  }
-  function alLlover() { lluviaHasta = performance.now() + 5000; }
   function alAvanzar() { if (movimientoReducido) dibujar(0); }
   function alPerder(e: Event) {
     e.preventDefault();
@@ -196,8 +211,6 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
   window.addEventListener('pointermove', alMover, { passive: true });
   window.addEventListener('inicio:entrar', alEntrar);
   document.addEventListener('visibilitychange', reanudar);
-  window.addEventListener('celebracion:heart-mode', alCambiarCorazon);
-  window.addEventListener('celebracion:storm-start', alLlover);
   window.addEventListener('inicio:avance', alAvanzar);
   lienzo.addEventListener('webglcontextlost', alPerder);
 
@@ -216,12 +229,11 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
     destruir() {
       destruida = true;
       cancelAnimationFrame(cuadro);
+      fiesta?.destruir();
       observador.disconnect();
       window.removeEventListener('pointermove', alMover);
       window.removeEventListener('inicio:entrar', alEntrar);
       document.removeEventListener('visibilitychange', reanudar);
-      window.removeEventListener('celebracion:heart-mode', alCambiarCorazon);
-      window.removeEventListener('celebracion:storm-start', alLlover);
       window.removeEventListener('inicio:avance', alAvanzar);
       lienzo.removeEventListener('webglcontextlost', alPerder);
       escena.traverse(o => {

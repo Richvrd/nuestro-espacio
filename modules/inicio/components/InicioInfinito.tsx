@@ -2,15 +2,15 @@
 
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { componer, type Composicion } from '@/modules/cielo/composicion';
+import { celebracion } from '@/modules/cielo/celebracion';
 import { useEstadoCielo } from '@/modules/cielo/estado';
 import { cambiarPareja } from '@/modules/cielo/pareja';
 import { distancia, iniciarRecorrido } from '@/modules/cielo/recorrido';
-import AnniversaryEvent, { type AnniversaryEventHandle } from './AnniversaryEvent';
+import { CumpleMesEvento } from '@/modules/cumplemes/components/CumpleMesEvento';
 import { ComposicionContext } from './ComposicionContext';
 import { Contador } from './Contador';
 import { Luna } from './Luna';
 import { Pareja } from './Pareja';
-import { checkAndClaimAnniversaryEvent } from '../actions/anniversaryActions';
 
 export interface EscenaInicio {
   id: string;
@@ -21,18 +21,16 @@ export interface EscenaInicio {
 
 interface InicioInfinitoProps {
   escenas: EscenaInicio[];
-  currentUserName?: string;
 }
 
 /* La luna crece, se llena y mengua mientras se da la vuelta a Inicio. */
 const FASES = [0.12, 0.27, 0.5, 0.66, 0.77, 0.88];
 
 /** Inicio como recorrido infinito que empieza y termina en los dos planetas. */
-export function InicioInfinito({ escenas, currentUserName }: InicioInfinitoProps) {
+export function InicioInfinito({ escenas }: InicioInfinitoProps) {
   const escenarioRef = useRef<HTMLDivElement>(null);
   const escenasRef = useRef<(HTMLElement | null)[]>([]);
   const controlRef = useRef<ReturnType<typeof iniciarRecorrido> | null>(null);
-  const aniversarioRef = useRef<AnniversaryEventHandle>(null);
   const [activa, setActiva] = useState(0);
   const [entro, setEntro] = useState(false);
   const [juntos, setJuntos] = useState(false);
@@ -40,18 +38,12 @@ export function InicioInfinito({ escenas, currentUserName }: InicioInfinitoProps
   const estado = useEstadoCielo();
   const total = escenas.length + 1;
 
-  useEffect(() => {
-    if (!currentUserName) return;
-    checkAndClaimAnniversaryEvent(currentUserName).then(({ shouldFire }) => {
-      if (shouldFire) setTimeout(() => aniversarioRef.current?.trigger(), 5200);
-    });
-  }, [currentUserName]);
-
   // Los nombres esperan al cielo para escribirse juntos; si tarda demasiado, aparecen igual.
   useEffect(() => {
     if (entro) return;
     const entrar = () => {
       setEntro(true);
+      celebracion.crear = null; // si termina el cumple mes, los planetas vuelven con su entrada
       window.dispatchEvent(new Event('inicio:entrar'));
     };
     const id = window.setTimeout(entrar, estado === 'cargando' ? 6000 : 60);
@@ -105,14 +97,18 @@ export function InicioInfinito({ escenas, currentUserName }: InicioInfinitoProps
   }, []);
 
   useEffect(() => {
-    const alCelebrar = (e: Event) => juntar((e as CustomEvent).detail?.active ? 60_000 : 0);
-    window.addEventListener('celebracion:heart-mode', alCelebrar);
     return () => {
-      window.removeEventListener('celebracion:heart-mode', alCelebrar);
       window.clearTimeout(encuentroRef.current);
       cambiarPareja({ juntos: false });
     };
-  }, [juntar]);
+  }, []);
+
+  /* El cumple mes empieza en los dos planetas y, al terminar, Inicio vuelve a entrar. */
+  const prepararCumpleMes = useCallback(() => {
+    juntar(0);
+    controlRef.current?.irA(0, total);
+  }, [juntar, total]);
+  const volverDelCumpleMes = useCallback(() => setEntro(false), []);
 
   const nombres = ['Nosotros', ...escenas.map(e => e.nombre)];
   const medidas = composicion && {
@@ -122,7 +118,6 @@ export function InicioInfinito({ escenas, currentUserName }: InicioInfinitoProps
 
   return (
     <div className={clases} ref={escenarioRef} style={medidas || undefined}>
-      <AnniversaryEvent ref={aniversarioRef} />
       <ComposicionContext value={composicion}>
         <section className="escena escena-nosotros" ref={el => { escenasRef.current[0] = el; }}
           inert={activa !== 0} aria-label="Nosotros">
@@ -137,6 +132,8 @@ export function InicioInfinito({ escenas, currentUserName }: InicioInfinitoProps
           </section>
         ))}
       </ComposicionContext>
+
+      <CumpleMesEvento listo={entro} enNosotros={activa === 0 && !juntos} composicion={composicion} alEmpezar={prepararCumpleMes} alTerminar={volverDelCumpleMes} />
 
       <div className="lunas" role="group" aria-label="Escenas de Inicio">
         {nombres.map((nombre, i) => (
