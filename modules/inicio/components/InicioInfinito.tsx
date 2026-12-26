@@ -133,7 +133,7 @@ export function InicioInfinito({ escenas }: InicioInfinitoProps) {
         ))}
       </ComposicionContext>
 
-      <CumpleMesEvento listo={entro} enNosotros={activa === 0} alEmpezar={prepararCumpleMes} alTerminar={volverDelCumpleMes} />
+      <CumpleMesEvento listo={entro} enNosotros={activa === 0 && !juntos} composicion={composicion} alEmpezar={prepararCumpleMes} alTerminar={volverDelCumpleMes} />
 
       <div className="lunas" role="group" aria-label="Escenas de Inicio">
         {nombres.map((nombre, i) => (

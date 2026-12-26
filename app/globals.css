@@ -3573,7 +3573,7 @@ body::before {
 }
 /* Ventanas muy bajas: los rótulos ya no caben junto a las lunas */
 @media (max-height: 520px) and (min-aspect-ratio: 19/20) {
-  .lunas button span, .pista, .escena .entradilla { display: none; }
+  .lunas button span, .pista, .cumple-pista, .escena .entradilla { display: none; }
   .escena .fila:nth-child(n+3) { display: none; }
   .senal-mensaje { --lineas: 3; top: calc(var(--oy) + 390 * var(--u)); }
   .senal-mensaje blockquote, .senal-mensaje blockquote.largo { font-size: 1.05em; min-height: 0; }
@@ -3600,6 +3600,14 @@ body::before {
 .escenario:has(.cumple) .escena { opacity: 0; visibility: hidden !important; transition: opacity 0.9s, visibility 0.9s; }
 :root:has(.cumple) :is(.barra, .lunas) { opacity: 0; visibility: hidden; }
 .cumple { position: absolute; inset: 0; z-index: 3; text-align: center; color: var(--claro); text-shadow: 0 0 14px #0c0b10, 0 0 6px #0c0b10, 0 1px 3px #0c0b10; }
+/* La estrella que lo empieza: el anillo y los pulsos los dibuja el cielo. */
+.cumple-estrella { position: absolute; z-index: 2; left: var(--x); top: var(--y); width: max(72px, calc(var(--r) * 2.5)); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; cursor: pointer; }
+.cumple-pista { position: absolute; left: 0; right: 0; top: calc(var(--oy) + 712 * var(--u)); text-align: center; font-style: italic; font-size: 1.15em; color: #eccf98; pointer-events: none; animation: aparecer 1.4s ease 2.6s both; }
+.escenario:has(.cumple-estrella) .pista { visibility: hidden; }
+.nombre-0 { transition: left 1.4s var(--ease), top 1.4s var(--ease), scale 1.4s var(--ease), translate 1.8s var(--ease); }
+/* En vertical, el primer nombre se corre para dejarle lugar al anillo. */
+@media (max-aspect-ratio: 19/20) { .escenario:has(.cumple-estrella) .nombre-0 { translate: calc(-26 * var(--u)) calc(-22 * var(--u)); } }
+.cielo-respaldo .cumple-estrella { background: radial-gradient(circle, #fff6e6 5%, rgba(236,207,152,0.45) 14%, transparent 42%); border: 1.5px solid rgba(236,207,152,0.8); box-shadow: 0 0 22px rgba(236,207,152,0.45); animation: latir 2.8s ease-in-out infinite; }
 .cumple small { font-size: 1em; font-style: italic; color: #fbdcd0; }
 .cumple-foto { position: absolute; left: 1.5rem; right: 1.5rem; top: calc(var(--pie) + 20 * var(--u)); animation: aparecer 0.8s ease both; }
 .cumple-foto span { display: block; font-family: var(--firma); font-size: max(34px, calc(58 * var(--u))); line-height: 1.05; color: #fdebd6; text-wrap: balance; }
@@ -3624,6 +3632,7 @@ body::before {
 .cumple-album-texto p { font-style: italic; font-size: 1.4em; line-height: 1.3; }
 @media (max-width: 768px) {
   .cumple-album-fotos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; width: min(100%, 62vh); }
+  .cumple-pista { top: calc(var(--oy) + 736 * var(--u)); }
   .cumple-prueba { left: auto; right: 24px; top: 74px; bottom: auto; text-align: right; }
 }
 @media (max-height: 480px) and (orientation: landscape) {

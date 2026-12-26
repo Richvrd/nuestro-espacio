@@ -1,4 +1,6 @@
 /** Momentos del evento, en segundos. La duración del vuelo depende de cuántas fotos se acercan. */
+/** Lo que dura la onda de la estrella antes de que empiece la animación. La pista de sonido la incluye. */
+export const PREVIA = 1.6;
 export const ESTALLA = 6.4;
 export const GALAXIA = ESTALLA + 2.6;
 export const ZAMBULLE = 16.5;

@@ -97,6 +97,7 @@ marcarla como ✅ Completada.
 ### 17. Evento de cumple mes
 - Estado: 🔎 Construido en la rama `claude/project-thread-66yta9`; falta que ricardo lo pruebe
 - Reemplaza a `AnniversaryEvent`: las estrellas se juntan, estallan en una galaxia con las fotos del mes, se vuela entre ellas, aparece «Feliz cumple mes» y termina con faroles sobre los dos planetas.
+- Se empieza tocando la estrella central, rodeada por la órbita convertida en anillo (2026-12-26).
 - Con música y efectos propios en una sola pista (2026-12-26), a pedido de ricardo tras aprobar la animación.
 - **Antes de pasar a `main`:** quitar el botón «Repetir cumple mes» y las fotos de prueba (lista exacta en `docs/cielo-e-inicio.md`).
 - Pendiente: fluidez en celulares reales y Safari.

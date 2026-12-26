@@ -1,11 +1,12 @@
 'use client';
 
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
-import { celebracion } from '@/modules/cielo/celebracion';
+import { celebracion, llamado } from '@/modules/cielo/celebracion';
+import type { Composicion } from '@/modules/cielo/composicion';
 import { useEstadoCielo } from '@/modules/cielo/estado';
 import { bloquearRecorrido } from '@/modules/cielo/recorrido';
 import { marcarCumpleMesVisto, obtenerCumpleMes } from '../actions';
-import type { Etapa } from '../guion';
+import { PREVIA, type Etapa } from '../guion';
 import { sonido } from '../sonido';
 import type { CumpleMes } from '../types';
 import { CumpleMesQuieto } from './CumpleMesQuieto';
@@ -13,33 +14,40 @@ import { CumpleMesQuieto } from './CumpleMesQuieto';
 interface CumpleMesEventoProps {
   /** Inicio ya hizo su entrada. */
   listo: boolean;
-  /** Se están viendo los dos planetas. */
+  /** Se están viendo los dos planetas, cada uno en su órbita. */
   enNosotros: boolean;
+  composicion: Composicion | null;
   alEmpezar: () => void;
   alTerminar: () => void;
 }
 
-/** Espera a que termine la entrada de Inicio antes de empezar solo. */
-const ESPERA = 5200;
+/** Milisegundos hasta que terminan las animaciones de entrada de Inicio. */
+const ESPERA = 5600;
 /** Lo que tarda en cubrirse la pantalla al salir antes del final. Igual que en app/globals.css. */
 const VELO = 700;
 
-type Modo = 'nada' | 'cielo' | 'quieto' | 'cerrando';
+/** "onda": ya se tocó la estrella y la onda está cruzando la página. */
+type Modo = 'nada' | 'onda' | 'cielo' | 'quieto' | 'cerrando';
 
-/** El evento de cumple mes: decide cuándo empieza y muestra los textos sobre el cielo 3D. */
-export function CumpleMesEvento({ listo, enNosotros, alEmpezar, alTerminar }: CumpleMesEventoProps) {
+/** El evento de cumple mes: invita a tocar la estrella central, lo empieza y muestra los textos sobre el cielo 3D. */
+export function CumpleMesEvento({ listo, enNosotros, composicion, alEmpezar, alTerminar }: CumpleMesEventoProps) {
   const estado = useEstadoCielo();
   const [datos, setDatos] = useState<CumpleMes | null>(null);
   const [modo, setModo] = useState<Modo>('nada');
   const [etapa, setEtapa] = useState<Etapa>({ nombre: 'cielo' });
   const [suena, setSuena] = useState(false);
+  /** Hay un cumple mes por ver. */
+  const [porVer, setPorVer] = useState(false);
+  /** La órbita se recogió alrededor de la estrella. */
+  const [invita, setInvita] = useState(false);
   const empezoRef = useRef(false);
   const esperaRef = useRef(0);
+  const repiteRef = useRef(false);
   const salirRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let vigente = true;
-    obtenerCumpleMes().then(d => { if (vigente) setDatos(d); }).catch(() => {});
+    obtenerCumpleMes().then(d => { if (vigente) { setDatos(d); setPorVer(!!d); } }).catch(() => {});
     return () => { vigente = false; };
   }, []);
 
@@ -48,11 +56,12 @@ export function CumpleMesEvento({ listo, enNosotros, alEmpezar, alTerminar }: Cu
     bloquearRecorrido(false);
     sonido.parar();
     empezoRef.current = false;
+    llamado.toque = 0;
     setModo('nada');
     alTerminar();
   }, [alTerminar]);
 
-  // Desde aquí ya cuenta como visto y no vuelve a empezar solo.
+  // Desde aquí ya cuenta como visto y la estrella no vuelve a invitar.
   const marcarVisto = useCallback(() => {
     if (!datos?.toca) return;
     setDatos({ ...datos, toca: false });
@@ -62,13 +71,19 @@ export function CumpleMesEvento({ listo, enNosotros, alEmpezar, alTerminar }: Cu
   const empezar = useCallback(async () => {
     if (!datos || empezoRef.current) return;
     empezoRef.current = true;
+    setPorVer(false);
+    setInvita(false);
     alEmpezar();
     bloquearRecorrido(true);
-    // Antes de cualquier espera: el iPhone solo permite sonido en el mismo toque.
+    // Antes de cualquier espera: los navegadores solo permiten sonido en el mismo toque.
     sonido.empezar(datos.fotos.length, setSuena);
     const quieto = estado === 'respaldo' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const motor = quieto ? null : await import('../escena').catch(() => null);
-    // Mientras se descargaba, la persona pudo haber salido de Inicio.
+    if (!quieto) { llamado.toque = performance.now(); setModo('onda'); }
+    const [motor] = quieto ? [null] : await Promise.all([
+      import('../escena').catch(() => null),
+      new Promise(seguir => { esperaRef.current = window.setTimeout(seguir, PREVIA * 1000); }),
+    ]);
+    // Mientras tanto, la persona pudo haber salido de Inicio.
     if (!empezoRef.current) return;
     setEtapa({ nombre: 'cielo' });
     if (!motor) { sonido.irAlMensaje(); marcarVisto(); setModo('quieto'); return; }
@@ -82,18 +97,28 @@ export function CumpleMesEvento({ listo, enNosotros, alEmpezar, alTerminar }: Cu
     setModo('cielo');
   }, [datos, estado, alEmpezar, marcarVisto, terminar]);
 
-  // El día del cumple mes empieza solo, cuando no haya nada abierto encima.
-  const pendiente = !!datos?.toca && listo && enNosotros && modo === 'nada' && estado !== 'cargando';
+  // Terminadas las animaciones de entrada, la estrella invita a tocarla. No empieza sola: el sonido necesita un toque.
+  const puedeInvitar = porVer && listo && modo === 'nada' && estado !== 'cargando';
   useEffect(() => {
-    if (!pendiente) return;
-    sonido.preparar();
-    let desde = performance.now();
-    const id = window.setInterval(() => {
-      if (document.hidden || document.querySelector('dialog[open], .fusion, .barra.abierta')) desde = performance.now();
-      else if (performance.now() - desde > ESPERA) { window.clearInterval(id); empezar(); }
-    }, 400);
-    return () => window.clearInterval(id);
-  }, [pendiente, empezar]);
+    if (!puedeInvitar || invita) return;
+    const id = window.setTimeout(() => {
+      setInvita(true);
+      // Se adelanta la descarga para que todo responda al instante.
+      sonido.preparar();
+      import('../escena').catch(() => {});
+    }, repiteRef.current ? 0 : ESPERA);
+    return () => window.clearTimeout(id);
+  }, [puedeInvitar, invita]);
+
+  useEffect(() => {
+    llamado.activo = invita;
+    window.dispatchEvent(new Event('inicio:avance'));
+  }, [invita]);
+
+  const repetir = useCallback(() => {
+    repiteRef.current = true;
+    setPorVer(true);
+  }, []);
 
   const salir = useCallback(() => {
     window.clearTimeout(esperaRef.current);
@@ -116,6 +141,8 @@ export function CumpleMesEvento({ listo, enNosotros, alEmpezar, alTerminar }: Cu
     window.clearTimeout(esperaRef.current);
     empezoRef.current = false;
     celebracion.crear = null;
+    llamado.activo = false;
+    llamado.toque = 0;
     sonido.parar();
     bloquearRecorrido(false);
   }, []);
@@ -127,10 +154,17 @@ export function CumpleMesEvento({ listo, enNosotros, alEmpezar, alTerminar }: Cu
 
   return (
     <>
-      {datos.prueba && modo === 'nada' && enNosotros && listo && (
+      {invita && enNosotros && composicion && (
+        <>
+          <button type="button" className="cumple-estrella" onClick={empezar} aria-label={`Feliz cumple mes: ${datos.frase}. Tocar para empezar`}
+            style={{ '--x': `${composicion.orbita.x}px`, '--y': `${composicion.orbita.y}px`, '--r': `${composicion.anillo}px` } as CSSProperties} />
+          <p className="cumple-pista" aria-hidden="true">Toca la estrella</p>
+        </>
+      )}
+      {datos.prueba && modo === 'nada' && !porVer && enNosotros && listo && (
         <div className="cumple-prueba">
           <p>Solo para pruebas</p>
-          <button type="button" className="enlace-inicio" onClick={empezar}>Repetir cumple mes</button>
+          <button type="button" className="enlace-inicio" onClick={repetir}>Repetir cumple mes</button>
         </div>
       )}
       {modo !== 'nada' && (

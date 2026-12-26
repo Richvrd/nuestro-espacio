@@ -1,9 +1,9 @@
 import { musica } from '@/components/layout/musica';
-import { DESTACADAS, VUELO, crearGuion } from './guion';
+import { DESTACADAS, PREVIA, VUELO, crearGuion } from './guion';
 
 /** Música y efectos en una sola pista, con los tiempos de guion.ts para tres fotos destacadas. */
 const PISTA = '/cumple-mes/evento.mp3';
-const MENSAJE = crearGuion(DESTACADAS).mensaje;
+const MENSAJE = PREVIA + crearGuion(DESTACADAS).mensaje;
 /** Diferencia que no se nota, en segundos. */
 const TOLERANCIA = 0.08;
 const DESVANECE = 600;
@@ -26,15 +26,12 @@ export const sonido = {
   /** Empieza a descargar para que suene a tiempo. */
   preparar() { preparar(); },
 
-  /** Si el navegador no permite sonido todavía, empieza con el primer toque o tecla. */
+  /** Hay que llamarla dentro del toque que empieza el evento: si no, el navegador no permite sonido. */
   empezar(fotos: number, alCambiar: (suena: boolean) => void) {
     sonido.parar();
     const el = preparar();
-    salto = MENSAJE - crearGuion(fotos).mensaje;
+    salto = MENSAJE - PREVIA - crearGuion(fotos).mensaje;
     const avisar = () => alCambiar(!el.paused && !el.muted);
-    const alTocar = (e: Event) => {
-      if (el.paused && !el.ended && (e as KeyboardEvent).key !== 'Escape' && !(e.target as Element).closest?.('button')) reproducir();
-    };
     let oculta = false;
     const alOcultar = () => {
       if (document.hidden) { oculta = !el.paused; el.pause(); }
@@ -42,13 +39,9 @@ export const sonido = {
     };
     const eventos = ['play', 'pause', 'volumechange'] as const;
     eventos.forEach(n => el.addEventListener(n, avisar));
-    window.addEventListener('click', alTocar);
-    window.addEventListener('keydown', alTocar);
     document.addEventListener('visibilitychange', alOcultar);
     soltar = () => {
       eventos.forEach(n => el.removeEventListener(n, avisar));
-      window.removeEventListener('click', alTocar);
-      window.removeEventListener('keydown', alTocar);
       document.removeEventListener('visibilitychange', alOcultar);
     };
     musica.callar();
@@ -62,7 +55,7 @@ export const sonido = {
   /** Cuánto va adelante la pista del instante "t" de la animación. Si se alejó mucho, la acomoda. */
   desfase(t: number) {
     if (!pista || pista.paused || pista.seeking || pista.readyState < 3) return 0;
-    const debe = t + (t >= VUELO ? salto : 0), va = pista.currentTime - debe;
+    const debe = PREVIA + t + (t >= VUELO ? salto : 0), va = pista.currentTime - debe;
     if (Math.abs(va) > 1) { pista.currentTime = debe; return 0; }
     return Math.sign(va) * Math.max(0, Math.abs(va) - TOLERANCIA);
   },

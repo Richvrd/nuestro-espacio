@@ -1,6 +1,8 @@
 import { Group, LineSegments, Mesh, Object3D, Points, Texture, Vector2, Vector3, Vector4, WebGLRenderer } from 'three';
 import { PLANO, cuerpo, geometria, hornear, luz } from './base';
+import { llamado } from './celebracion';
 import { type Circulo, type Composicion } from './composicion';
+import { leerOnda } from './fondo';
 import { puntosDeLetras } from './letras';
 import { pareja } from './pareja';
 import { ESCENAS, SENAL, distancia, recorrido } from './recorrido';
@@ -14,6 +16,8 @@ import {
 /** Reparto de la entrada: los nombres se escriben entre estos dos momentos (de 0 a 1). */
 const ESCRIBE = [0.18, 0.62];
 const TRAMOS = 48;
+/** Segundos que tarda la órbita en recogerse alrededor de la estrella. */
+const RECOGE = 3.4;
 
 type Trio = [number, number, number];
 interface Pose extends Circulo { luz: Trio; brillo: number; giro: number; anillo: number }
@@ -134,6 +138,7 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
     uRosa: { value: new Vector3() }, uEclipse: { value: new Vector3() }, uAnillos: { value: new Vector4() },
     uGiroAnillos: { value: 0 }, uHilo: { value: 1 },
     uMia: { value: new Vector3() }, uSuya: { value: new Vector3() }, uCurva: uCometa.uCurva, uSenal: { value: new Vector2() }, uFundido: { value: new Vector3() },
+    uRonda: { value: new Vector4(1, 0, 1, 0) },
   };
   // Una pasada detrás de los planetas y otra delante.
   for (const cara of [-1, 1]) {
@@ -147,6 +152,7 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
   /** Recorrido de la luz que escribe: x y altura media de cada tramo. */
   let puntas: [number, number][][] = [[], []];
   let union = 0;
+  let ronda = 0, vueltas = 0;
   let recarga = senal.recarga;
   const trio = (v: { value: Vector3 }, c: Circulo) => v.value.set(c.x, c.y, c.r);
 
@@ -218,6 +224,22 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
       const latido = reducido ? 0 : Math.max(0, Math.sin(t * 4.2)) ** 10;
       const enciende = suave(entrada, 0.5, 0.92);
 
+      /* Llamado: la órbita se recoge en un anillo que late alrededor de la estrella y, al tocarla, se abre con la onda. */
+      const { orbita: cruce, anillo } = comp;
+      const tocada = llamado.toque ? (performance.now() - llamado.toque) / 1000 : -1;
+      if (entrada < 0.5 && !llamado.toque) ronda = vueltas = 0;
+      else ronda = Math.max(0, Math.min(1, ronda + (llamado.activo || tocada >= 0 ? 1 : -1) * (reducido ? 1 : dt / RECOGE)));
+      const recogida = suave(ronda) * (1 - suave(union));
+      vueltas += dt * 0.22 * recogida;
+      // Un pulso doble y suave, como un corazón tranquilo.
+      const compas = (t % 2.8) / 2.8;
+      const llama = reducido || tocada >= 0 ? 0 : suave(ronda, 0.85, 1) * (Math.exp(-(((compas - 0.2) * 13) ** 2)) + 0.6 * Math.exp(-(((compas - 0.38) * 13) ** 2)));
+      const [radioOnda, fuerzaOnda] = leerOnda(cruce.x, cruce.y, comp.ancho, comp.alto, tocada);
+      uPolvo.uRonda.value.set(
+        Math.max(anillo * (1 + llama * 0.09), radioOnda), recogida,
+        tocada < 0 ? 1 + recogida * 0.35 + llama * 0.8 : 1.6 * fuerzaOnda, suave(ronda) * Math.PI + vueltas,
+      );
+
       /* Señal: el planeta propio se carga, se vacía al enviar y se llena como una luna. */
       const enSenal = peso(SENAL);
       const { mia, suya, curva: codo, corazon } = comp.senal;
@@ -270,7 +292,9 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
         const otro = pareja.encendido >= 0 && pareja.encendido !== i;
         const meta = pareja.encendido === i ? 1.22 : otro ? 0.5 : 1;
         p.luz += (mezclar(1, meta, enInicio) - p.luz) * hacia(4);
-        p.u.uBrillo.value = mezclar(x.brillo, y.brillo, f) * p.luz * (0.12 * suave(entrada, 0.2, 0.5) + 0.88 * enciende);
+        // La onda los ilumina al pasar.
+        const roce = fuerzaOnda * Math.exp(-(((radioOnda - Math.hypot(px - cruce.x, py - cruce.y)) / (r + 1)) ** 2));
+        p.u.uBrillo.value = mezclar(x.brillo, y.brillo, f) * p.luz * (0.12 * suave(entrada, 0.2, 0.5) + 0.88 * enciende) * (1 + roce * 0.9);
         p.u.uAlfa.value = suave(entrada, 0.2, 0.55);
         p.u.uLuz.value.set(mezclar(x.luz[0], y.luz[0], f), mezclar(x.luz[1], y.luz[1], f), mezclar(x.luz[2], y.luz[2], f));
         p.u.uInclinacion.value = mezclar(x.giro, y.giro, f);
@@ -310,7 +334,7 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
       const { orbita, juntos, u } = comp;
       const beso = juntos[0].x + juntos[0].r + (juntos[1].x - juntos[1].r - juntos[0].x - juntos[0].r) / 2;
       const [centro, guia, ...escriben] = luceros;
-      centro.u.uLugar.value.set(mezclar(orbita.x, beso, suave(union)), mezclar(orbita.y, juntos[0].y, suave(union)), (comp.vertical ? 105 : 170) * u * (1 + latido * 0.12));
+      centro.u.uLugar.value.set(mezclar(orbita.x, beso, suave(union)), mezclar(orbita.y, juntos[0].y, suave(union)), (comp.vertical ? 105 : 170) * u * (1 + latido * 0.12 + llama * 0.35 + Math.exp(-(((tocada - 0.12) * 5) ** 2)) * 1.4));
       centro.u.uAlfa.value = enInicio * suave(entrada, 0.6, 0.85);
       centro.malla.visible = centro.u.uAlfa.value > 0.01;
       // La estrella sale de un planeta, cruza por la curva y estalla al llegar.

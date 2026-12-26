@@ -551,6 +551,7 @@ const FORMAS = /* glsl */ `
   uniform vec2 uCurva, uSenal; // codo del camino; carga y fusión
   uniform vec3 uFundido; // corazón que forman los planetas
   uniform vec2 uPuntero;
+  uniform vec4 uRonda; // anillo de la estrella: radio, avance, brillo y giro
   ${A_PANTALLA}
   const float VUELTA = 6.2831853;
   vec2 rotar(vec2 p, float a) { return vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a)); }
@@ -558,16 +559,17 @@ const FORMAS = /* glsl */ `
     float s = t * VUELTA, n = sin(s);
     return c.xy + vec2(n * n * n, -(13.0 * cos(s) - 5.0 * cos(2.0 * s) - 2.0 * cos(3.0 * s) - cos(4.0 * s)) / 16.0) * c.z;
   }
-  /* z > 0 pasa por delante de los planetas */
-  vec3 orbita(float t) {
+  /* z > 0 pasa por delante de los planetas. "ronda" destuerce el infinito hasta dejarlo como un anillo. */
+  vec3 orbita(float t, float ronda) {
     float s = t * VUELTA, d = 1.0 + sin(s) * sin(s);
     vec2 p = vec2(cos(s), uOrbita.w * sin(s) * cos(s)) * uOrbita.z / d;
-    float z = p.y / (uOrbita.z * 0.4);
-    p = rotar(p, uGiroOrbita) + uOrbita.xy + uPuntero * z * 14.0 * uU;
+    float z = mix(p.y / (uOrbita.z * 0.4), 1.0, ronda);
+    p = mix(p, vec2(cos(s), sin(s)) * uRonda.x, ronda);
+    p = rotar(p, uGiroOrbita + uRonda.w) + uOrbita.xy + uPuntero * z * 14.0 * uU * (1.0 - ronda);
     return vec3(p, z);
   }
-  vec3 curva(float t) {
-    vec3 o = orbita(t);
+  vec3 curva(float t, float ronda) {
+    vec3 o = orbita(t, ronda);
     vec3 c = vec3(corazon(t + 0.25, vec3(uCor.xy, uCor.z * uLatido)), -1.0);
     return mix(o, c, uCorazon);
   }
@@ -583,9 +585,11 @@ export const POLVO_VERT = /* glsl */ `
 
   vec4 forma(float k) { // xy, profundidad y brillo
     if (k < 0.5) {
-      vec3 c = curva(lugar + uTiempo * 0.006);
+      // Cada estrella llega al anillo a su tiempo.
+      float ronda = smoothstep(suerte.x * 0.22, 0.78 + suerte.x * 0.22, uRonda.y);
+      vec3 c = curva(lugar + uTiempo * 0.006, ronda);
       float ancho = (0.75 + 0.5 * pow(sin(lugar * 19.0), 2.0)) * mix(6.0, 8.0, uCorazon) * uU;
-      return vec4(c.xy + dispersion * ancho, c.z, 1.0);
+      return vec4(c.xy + dispersion * ancho * mix(1.0, 0.75, ronda), c.z, uRonda.z);
     }
     if (k < 1.5) return vec4(corazon(lugar, uConstelacion) + dispersion * 13.0 * uU, 1.0, 0.42);
     if (k < 2.5) {
@@ -667,11 +671,11 @@ export const HILO_VERT = /* glsl */ `
   uniform float uHilo;
   ${FORMAS}
   void main() {
-    vec3 c = curva(position.x);
+    vec3 c = curva(position.x, smoothstep(0.0, 1.0, uRonda.y));
     float cara = step(0.0, c.z) * 2.0 - 1.0;
     gl_Position = aPantalla(c.xy);
     float pulso = pow(0.5 + 0.5 * cos((position.x - uTiempo * 0.05) * VUELTA), 24.0);
-    vLuz = (cara == uCara ? 1.0 : 0.0) * uHilo * step(position.x, smoothstep(0.5, 0.95, uEntrada)) * (mix(0.22, 0.5, step(0.0, c.z)) + pulso * 0.6);
+    vLuz = (cara == uCara ? 1.0 : 0.0) * uHilo * step(position.x, smoothstep(0.5, 0.95, uEntrada)) * (mix(0.22, 0.5, step(0.0, c.z)) + pulso * 0.6) * uRonda.z;
   }
 `;
 export const HILO_FRAG = /* glsl */ `

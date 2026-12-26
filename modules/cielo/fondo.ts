@@ -8,6 +8,17 @@ import {
 /** Segundos que tarda una onda en cruzar la pantalla. */
 const DURA_ONDA = 3.2;
 
+/** Hasta dónde llega una onda: la esquina más lejana. */
+const alcanceDeOnda = (x: number, y: number, ancho: number, alto: number) =>
+  Math.hypot(Math.max(x, ancho - x), Math.max(y, alto - y)) * 1.15;
+
+/** Radio y fuerza de una onda según los segundos que lleva. */
+export function leerOnda(x: number, y: number, ancho: number, alto: number, edad: number): [number, number] {
+  const f = edad / DURA_ONDA;
+  if (f < 0 || f > 1) return [0, 0];
+  return [alcanceDeOnda(x, y, ancho, alto) * (1 - (1 - f) ** 1.5), Math.min(1, f * 12) * (1 - f) ** 0.8];
+}
+
 /* Marfil, rosa y dorado, con unas pocas estrellas frías como en el cielo real. */
 const TONOS = [0xfff0de, 0xfffaf4, 0xffd6be, 0xffe2b0, 0xfff6ea, 0xd6e8ec].map(rgb);
 
@@ -76,18 +87,12 @@ export function crearFondo(renderer: WebGLRenderer, escena: Scene, movil: boolea
     /** Formas de la nebulosa. */
     mapa: mapa.texture,
     uTiempo, uPixel, uDesvio, uTamano, uFoco, uFoco2, uFuerza,
-    /** Ondas de los latidos: segundos desde que salió cada una (negativo si no hay). */
+    /** Ondas que cruzan el cielo: segundos desde que salió cada una (negativo si no hay). */
     ondular(x: number, y: number, edades: readonly number[]) {
       const { x: ancho, y: alto } = uTamano.value;
-      // Cruza hasta la esquina más lejana.
-      const alcance = Math.hypot(Math.max(x, ancho - x), Math.max(y, alto - y)) * 1.15;
       uOnda.uCentro.value.set(x, y);
-      uOnda.uAnchoOnda.value = Math.max(34, alcance * 0.075);
-      [uOnda.uOnda0, uOnda.uOnda1, uOnda.uOnda2].forEach((onda, i) => {
-        const f = edades[i] / DURA_ONDA;
-        if (f < 0 || f > 1) onda.value.set(0, 0);
-        else onda.value.set(alcance * (1 - (1 - f) ** 1.5), Math.min(1, f * 12) * (1 - f) ** 0.8);
-      });
+      uOnda.uAnchoOnda.value = Math.max(34, alcanceDeOnda(x, y, ancho, alto) * 0.075);
+      [uOnda.uOnda0, uOnda.uOnda1, uOnda.uOnda2].forEach((onda, i) => { onda.value.set(...leerOnda(x, y, ancho, alto, edades[i])); });
     },
     ajustar(ancho: number, alto: number) {
       uTamano.value.set(ancho, alto);

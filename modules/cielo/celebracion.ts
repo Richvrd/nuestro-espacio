@@ -22,5 +22,11 @@ export interface Celebracion {
   destruir(): void;
 }
 
+/**
+ * Invitación a empezar: la órbita se recoge en un anillo alrededor de la estrella central.
+ * Al tocarla, "toque" guarda el momento y el anillo se abre en una onda. El HTML escribe y el cielo lee.
+ */
+export const llamado = { activo: false, toque: 0 };
+
 /** El HTML pone aquí cómo crear la celebración; el cielo la dibuja mientras exista. */
 export const celebracion = { crear: null as ((p: Prestado) => Celebracion) | null };

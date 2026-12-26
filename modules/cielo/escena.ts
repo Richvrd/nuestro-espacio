@@ -1,7 +1,7 @@
 import { Camera, LineSegments, Mesh, Points, Scene, Vector2, WebGLRenderer } from 'three';
 import { COUPLE } from '@/lib/constants';
 import { crearAstros, suave } from './astros';
-import { celebracion, type Celebracion } from './celebracion';
+import { celebracion, llamado, type Celebracion } from './celebracion';
 import { componer, type Composicion } from './composicion';
 import { crearFondo } from './fondo';
 import { ESCENAS, distancia, recorrido } from './recorrido';
@@ -135,7 +135,11 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
       -avance * 0.55 + y * 0.02,
     );
     iluminar(hacia(3));
-    if (comp) fondo.ondular(comp.senal.corazon.x, comp.senal.corazon.y, leerFusion(ahora, movimientoReducido).ondas);
+    if (comp) {
+      const { corazon } = comp.senal, { orbita } = comp;
+      if (llamado.toque) fondo.ondular(orbita.x, orbita.y, [(ahora - llamado.toque) / 1000, -1, -1]);
+      else fondo.ondular(corazon.x, corazon.y, leerFusion(ahora, movimientoReducido).ondas);
+    }
 
     astros.grupo.visible = enInicio && entrada !== null && fiesta?.conPlanetas !== false;
     if (enInicio && entrada !== null) {
