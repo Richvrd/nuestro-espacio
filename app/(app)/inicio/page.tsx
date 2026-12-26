@@ -1,11 +1,11 @@
 import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
-import { USER_EMAIL_MAP } from '@/lib/constants';
+import { COUPLE, USER_EMAIL_MAP } from '@/lib/constants';
 import { InicioInfinito, type EscenaInicio } from '@/modules/inicio/components/InicioInfinito';
 import { AnilloFotos } from '@/modules/inicio/components/AnilloFotos';
 import { ConstelacionMomentos } from '@/modules/inicio/components/ConstelacionMomentos';
 import { Enlace, Fila, FilaCargando, Titulo, orden } from '@/modules/inicio/components/Escena';
-import { WishButton } from '@/modules/inicio/components/WishButton';
+import { SenalPlanetas } from '@/modules/senal/components/SenalPlanetas';
 import { Miniatura } from '@/modules/galeria/components/Miniatura';
 
 /* ── Datos ── */
@@ -142,10 +142,10 @@ export default async function InicioPage() {
           <p className="linea entradilla" style={orden(1)}>Una nebulosa que se abre como una rosa. Cada pétalo guarda una carta.</p>
           <ul><Suspense fallback={cargando}><Cartas para={currentUserName} /></Suspense></ul>
           <Enlace href="/cartas" k={5}>Leer las cartas</Enlace>
-          <div className="linea" style={orden(6)}><WishButton /></div>
         </div>
       ),
     },
+    { id: 'senal', nombre: 'Señal', contenido: <SenalPlanetas yo={currentUserName === COUPLE.name1 ? 0 : 1} /> },
     {
       id: 'capsulas', nombre: 'Cápsulas',
       contenido: (

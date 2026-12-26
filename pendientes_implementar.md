@@ -80,3 +80,9 @@ marcarla como ✅ Completada.
 - Fuentes en `app/fuentes/` (Mea Culpa, Cormorant Garamond, Lora) y paleta original en `app/globals.css`.
 - Ajustes pedidos tras probarlo en celular: lectura con fondo oscuro al tocar una estrella, más separación en Momentos, sin recuadro azul al tocar y «Escrito para ti» solo con cartas dedicadas a la sesión.
 - Pendiente: probar en Safari.
+
+### 15. Señal entre planetas («¿Estás pensando en mí?»)
+- Estado: 🔎 Parte visual lista en el PR 2; falta conectarla
+- Mantener presionado el planeta propio envía una estrella con un mensaje propio o al azar. Recarga de 6 horas que se ve como una luna. Si las dos señales salen con menos de 10 minutos de diferencia, hay eclipse.
+- Pendiente: guardar señales y eclipses en Supabase, validar la recarga en el servidor, avisar por correo y quitar `EN_PRUEBAS` en `modules/senal/components/SenalPlanetas.tsx`.
+- **Correos: no enviar ninguno a Sarai mientras sean pruebas.** Si hace falta probar, solo a Ricardo.

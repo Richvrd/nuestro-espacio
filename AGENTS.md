@@ -37,8 +37,9 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 | Module | Status | Key files |
 |--------|--------|-----------|
 | `galeria` | Complete | types.ts, actions.ts (CRUD), useFotos.ts, GaleriaGrid/FotoCard/AlbumCard/FotoModal/AlbumModal/UploadModal/Lightbox |
-| `inicio` | Has components | InicioInfinito (recorrido + escenas), Pareja (nombres y planetas), Contador, ConstelacionMomentos, AnilloFotos, Escena/Fila, Luna, AnniversaryEvent, WishButton (used in `app/(app)/inicio/page.tsx`) |
+| `inicio` | Has components | InicioInfinito (recorrido + escenas), Pareja (nombres y planetas), Contador, ConstelacionMomentos, AnilloFotos, Escena/Fila, Luna, AnniversaryEvent (used in `app/(app)/inicio/page.tsx`) |
 | `cielo` | Complete | escena.ts (three.js, un solo lienzo en el layout), fondo.ts (nebulosa, estrellas, destellos, fugaces), astros.ts (planetas, órbita, rosa, eclipse, polvo), composicion.ts (posiciones compartidas entre 3D y HTML), pareja.ts (nombre encendido, arrastre, encuentro), letras.ts, recorrido.ts (desplazamiento infinito y giro), sombreadores.ts (GLSL), CieloEspacial |
+| `senal` | Visual only | SenalPlanetas (mantener presionado, recarga, eclipse), useSenal (estado en memoria), mensajes.ts. Sin base de datos ni correos: `EN_PRUEBAS` muestra el aviso y los controles de prueba |
 | `capsula` | Complete | types.ts, actions.ts (CRUD + encryption), useCapsulas.ts, CapsulasApp/CapsulaCard/NuevaCapsulaModal/ConfirmModal/SealedModal/ReaderModal/CosmosModal |
 | `cartas` | Complete | types.ts, actions.ts (CRUD), CartasApp, LetterReaderModal, WriteLetterModal |
 | `timeline` | Complete | types.ts, actions.ts (CRUD), useMoments.ts, TimelineApp/YearFilter/TimelineView/MomentCard/MomentNode/AddBetweenButton/YearSeparator/MomentModal/DeleteConfirmModal |

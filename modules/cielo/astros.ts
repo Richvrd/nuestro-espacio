@@ -4,12 +4,14 @@ import { type Circulo, type Composicion } from './composicion';
 import { puntosDeLetras } from './letras';
 import { pareja } from './pareja';
 import { distancia, recorrido } from './recorrido';
+import { VUELO, senal } from './senal';
 import {
-  CORONA_FRAG, CORONA_VERT, FLOR_FRAG, FLOR_VERT, HILO_FRAG, HILO_VERT, LUCERO_FRAG, LUCERO_VERT,
+  COMETA_FRAG, COMETA_VERT, CORONA_FRAG, CORONA_VERT, FLOR_FRAG, FLOR_VERT, HILO_FRAG, HILO_VERT, LUCERO_FRAG, LUCERO_VERT,
   PLANETA_FRAG, PLANETA_VERT, POLVO_FRAG, POLVO_VERT, ROSA_FRAG, SUPERFICIE_FRAG,
 } from './sombreadores';
 
-export const ESCENAS = 5;
+export const ESCENAS = 6;
+const SENAL = 4;
 
 /** Reparto de la entrada: los nombres se escriben entre estos dos momentos (de 0 a 1). */
 const ESCRIBE = [0.18, 0.62];
@@ -26,7 +28,8 @@ export const suave = (x: number, desde = 0, hasta = 1) => {
 
 /* Los dos planetas acompañan todo el recorrido: el rosa se acerca en Momentos,
    deja su lugar a la rosa en Cartas y tapa la luz en Cápsulas; el dorado estrena
-   anillos en Galería y queda detrás del rosa durante el eclipse. */
+   anillos en Galería y queda detrás del rosa durante el eclipse. En Señal su lugar
+   depende de quién mira y se calcula en cada cuadro. */
 function crearPoses(c: Composicion): [Pose[], Pose[]] {
   const { vertical: v, u, ox, oy, eclipse, rosa, galeria, constelacion: k } = c;
   const en = (x: number, y: number, r: number) => ({ x: ox + x * u, y: oy + y * u, r: r * u });
@@ -38,6 +41,7 @@ function crearPoses(c: Composicion): [Pose[], Pose[]] {
       { ...base, ...(v ? { ...en(520, 775, 160), luz: [-0.8, -0.6, 0.1] as Trio } : { ...en(20, 1010, 320), luz: [0.35, -0.9, 0.12] as Trio }) },
       { ...base, ...(v ? en(-160, 900, 90) : en(-260, 900, 160)) },
       { ...base, x: rosa.x, y: rosa.y, r: 0 },
+      { ...base, ...c.senal.mia },
       { ...base, ...eclipse, luz: [0.6, -0.6, -0.75], brillo: 0 },
     ],
     [
@@ -45,6 +49,7 @@ function crearPoses(c: Composicion): [Pose[], Pose[]] {
       { ...dorado, ...(v ? { x: k.x - k.r * 1.12, y: k.y + k.r * 0.78, r: 11 * u } : en(1330, 130, 20)), brillo: 0.9 },
       { ...dorado, x: galeria.x, y: galeria.y, r: galeria.r, luz: [-0.62, -0.5, 0.6], giro: galeria.giro, anillo: 1 },
       { ...dorado, ...(v ? en(-60, 560, 9) : en(1386, 690, 16)), brillo: 0.8 },
+      { ...dorado, ...c.senal.suya },
       { ...dorado, x: eclipse.x, y: eclipse.y, r: eclipse.r * 0.5, brillo: 0.4 },
     ],
   ];
@@ -85,10 +90,19 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
   const corona = agregar(new Mesh(PLANO(), luz(CORONA_VERT, CORONA_FRAG, uCorona)), 14);
 
   /* ── Luceros: el cruce de la órbita y las dos puntas que escriben ── */
-  const luceros = [0, 1, 2].map(() => {
+  const luceros = [0, 1, 2, 3].map(() => {
     const u = { uTamano, uLugar: { value: new Vector3() }, uAlfa: { value: 0 } };
     return { u, malla: agregar(new Mesh(PLANO(), luz(LUCERO_VERT, LUCERO_FRAG, u)), 17) };
   });
+
+  /* ── Cometa de la señal ── */
+  const uCometa = {
+    uTamano, uDesde: { value: new Vector2() }, uCurva: { value: new Vector2() }, uHasta: { value: new Vector2() },
+    uCabeza: { value: 0 }, uAncho: { value: 8 },
+  };
+  const cinta: number[] = [];
+  for (let i = 0; i < 60; i++) for (const [x, y] of [[i, -1], [i + 1, -1], [i + 1, 1], [i, -1], [i + 1, 1], [i, 1]]) cinta.push(x / 60, y, 0);
+  const cometa = agregar(new Mesh(geometria({ position: [new Float32Array(cinta), 3] }), luz(COMETA_VERT, COMETA_FRAG, uCometa)), 17);
 
   /* ── Polvo e hilo ── */
   const cantidad = movil ? 1700 : 3400;
@@ -113,6 +127,7 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
     uGiroOrbita: { value: 0 }, uCor: { value: new Vector3() }, uConstelacion: { value: new Vector3() },
     uRosa: { value: new Vector3() }, uEclipse: { value: new Vector3() }, uAnillos: { value: new Vector4() },
     uGiroAnillos: { value: 0 }, uHilo: { value: 1 },
+    uMia: { value: new Vector3() }, uSuya: { value: new Vector3() }, uCurva: uCometa.uCurva, uSenal: { value: new Vector2(0, 1) },
   };
   // Una pasada detrás de los planetas y otra delante.
   for (const cara of [-1, 1]) {
@@ -126,6 +141,8 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
   /** Recorrido de la luz que escribe: x y altura media de cada tramo. */
   let puntas: [number, number][][] = [[], []];
   let union = 0;
+  let recarga = senal.recarga;
+  let eclipsa = 0;
   const trio = (v: { value: Vector3 }, c: Circulo) => v.value.set(c.x, c.y, c.r);
 
   return {
@@ -140,8 +157,11 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
       trio(uPolvo.uConstelacion, c.constelacion);
       trio(uPolvo.uRosa, c.rosa);
       trio(uPolvo.uEclipse, c.eclipse);
+      trio(uPolvo.uMia, c.senal.mia);
+      trio(uPolvo.uSuya, c.senal.suya);
+      uCometa.uCurva.value.set(c.senal.curva.x, c.senal.curva.y);
+      uCometa.uAncho.value = 9 * Math.max(c.u, 0.8);
       trio(uRosa.uLugar, c.rosa);
-      trio(uCorona.uLugar, c.eclipse);
       uPolvo.uAnillos.value.set(c.galeria.x, c.galeria.y, c.galeria.r, c.galeria.inclinacion);
       uPolvo.uGiroAnillos.value = -c.galeria.giro;
       planetas[1].u.uPlano.value = c.galeria.inclinacion;
@@ -190,8 +210,35 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
       const latido = reducido ? 0 : Math.max(0, Math.sin(t * 4.2)) ** 10;
       const enciende = suave(entrada, 0.5, 0.92);
 
+      /* Señal: el planeta propio se carga, se vacía al enviar y se llena como una luna. */
+      const enSenal = peso(SENAL);
+      const { mia, suya, curva: codo, eclipse: encuentro } = comp.senal;
+      recarga += (senal.recarga - recarga) * hacia(2.2);
+      eclipsa += ((senal.eclipse ? 1 : 0) - eclipsa) * hacia(1.5);
+      const tapa = suave(eclipsa);
+      const vuelo = senal.vuelo ? (performance.now() - senal.vuelo.inicio) / VUELO : 9;
+      const ida = senal.vuelo?.sentido !== -1;
+      const llegada = Math.exp(-(((vuelo - 1.08) * 5) ** 2));
+      const poseSenal = (i: number): Pose => {
+        const propio = i === pareja.yo;
+        const c = propio ? mia : suya;
+        // De espaldas a la luz recién enviada la señal; de frente cuando está lista.
+        const fase = propio ? mezclar(2.3, 0.5, recarga) : 0.6;
+        const lado = propio ? 1 : -1;
+        const temblor = propio && !reducido ? Math.sin(t * 46) * senal.carga * 1.4 : 0;
+        const pulso = llegada * (propio === ida ? 0 : 1);
+        const tras = i ? 0.5 : 1; // el dorado queda detrás del rosa
+        return {
+          x: mezclar(c.x, encuentro.x, tapa) + temblor, y: mezclar(c.y, encuentro.y, tapa),
+          r: mezclar(c.r * (1 + (propio ? senal.carga : 0) * 0.06 + pulso * 0.12), encuentro.r * tras, tapa),
+          luz: [mezclar(Math.sin(fase) * lado, 0.6, tapa), mezclar(-0.2, -0.6, tapa), mezclar(Math.cos(fase), -0.75, tapa)],
+          brillo: (1 + (propio ? senal.carga * 0.55 : 0) + pulso * 0.9) * (1 - tapa), giro: i ? -0.3 : 0.35, anillo: 0,
+        };
+      };
+      const pose = (i: number, k: number) => (k === SENAL ? poseSenal(i) : poses![i][k]);
+
       planetas.forEach((p, i) => {
-        const x = poses![i][a], y = poses![i][b];
+        const x = pose(i, a), y = pose(i, b);
         const junto = comp!.juntos[i];
         const cerca = union * enInicio;
         const vaiven = reducido ? 0 : enInicio * comp!.u * 6;
@@ -219,7 +266,8 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
 
       uRosa.uAbre.value = suave(1 - Math.abs(distancia(posicion, 3, ESCENAS)), 0.25, 0.95);
       rosa.visible = uRosa.uAbre.value > 0.005;
-      uCorona.uAlfa.value = suave(1 - Math.abs(distancia(posicion, 4, ESCENAS)), 0.6, 0.98);
+      uCorona.uAlfa.value = Math.max(suave(1 - Math.abs(distancia(posicion, 5, ESCENAS)), 0.6, 0.98), suave(tapa, 0.7, 1) * enSenal);
+      trio(uCorona.uLugar, distancia(posicion, SENAL, ESCENAS) < 0.5 ? encuentro : comp.eclipse);
       corona.visible = uCorona.uAlfa.value > 0.005;
 
       uPolvo.uDesde.value = a;
@@ -230,14 +278,31 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
       uPolvo.uGiro.value = -giro;
       uPolvo.uEntrada.value = entrada;
       uPolvo.uHilo.value = suave(enInicio, 0.6, 1);
+      uPolvo.uSenal.value.set(senal.carga, 1 - tapa);
 
       // El lucero del cruce pasa al punto donde se tocan los planetas.
       const { orbita, juntos, u } = comp;
       const beso = juntos[0].x + juntos[0].r + (juntos[1].x - juntos[1].r - juntos[0].x - juntos[0].r) / 2;
-      const [centro, ...escriben] = luceros;
+      const [centro, guia, ...escriben] = luceros;
       centro.u.uLugar.value.set(mezclar(orbita.x, beso, suave(union)), mezclar(orbita.y, juntos[0].y, suave(union)), (comp.vertical ? 105 : 170) * u * (1 + latido * 0.12));
       centro.u.uAlfa.value = enInicio * suave(entrada, 0.6, 0.85);
       centro.malla.visible = centro.u.uAlfa.value > 0.01;
+      // La estrella sale de un planeta, cruza por la curva y estalla al llegar.
+      const [sale, llega] = ida ? [mia, suya] : [suya, mia];
+      cometa.visible = vuelo < 1.5 && enSenal > 0.01;
+      guia.malla.visible = cometa.visible && vuelo < 1.35;
+      if (cometa.visible) {
+        const s = suave(vuelo, 0, 1);
+        uCometa.uDesde.value.set(sale.x, sale.y);
+        uCometa.uHasta.value.set(llega.x, llega.y);
+        uCometa.uCabeza.value = s + Math.max(0, vuelo - 1) * 1.2;
+        const q = 1 - s;
+        guia.u.uLugar.value.set(
+          q * q * sale.x + 2 * q * s * codo.x + s * s * llega.x, q * q * sale.y + 2 * q * s * codo.y + s * s * llega.y,
+          (70 + 190 * llegada) * Math.max(u, 0.7),
+        );
+        guia.u.uAlfa.value = suave(vuelo, 0, 0.1) * (1 - suave(vuelo, 1.08, 1.35)) * enSenal;
+      }
       const linea = (entrada - ESCRIBE[0]) / (ESCRIBE[1] - ESCRIBE[0]);
       escriben.forEach(({ u: e, malla }, n) => {
         const camino = puntas[n];

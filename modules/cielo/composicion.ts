@@ -27,6 +27,8 @@ export interface Composicion {
   galeria: Circulo & { giro: number; inclinacion: number };
   rosa: Circulo;
   eclipse: Circulo;
+  /** Señal: el planeta propio, el de la otra persona, la curva que los une y su eclipse. */
+  senal: { mia: Circulo; suya: Circulo; curva: { x: number; y: number }; eclipse: Circulo };
 }
 
 type Trio = [number, number, number];
@@ -54,6 +56,22 @@ function repartirMomentos(ancho: number, alto: number, u: number, oy: number) {
   return { constelacion: { x: ancho / 2, y, r }, rotulos: { letra, y: y - r * CIMA - letra * 0.9 } };
 }
 
+/** Señal en vertical: los planetas usan el alto que dejan el título y los textos. Repite las medidas de .senal en app/globals.css. */
+function repartirSenal(ancho: number, alto: number, u: number, oy: number): Composicion['senal'] {
+  const letra = Math.max(16, 19 * u);
+  const arriba = Math.max(oy + 84 * u, 74) + Math.max(36 * u, Math.min(0.088 * ancho, 34)) * 1.1 + letra * 0.8;
+  const abajo = alto - 64 - letra * 13.2;
+  const r = Math.max(38, Math.min((abajo - arriba) * 0.27, ancho * 0.2));
+  const lejos = r * 0.46;
+  const mia = { x: ancho * 0.4, y: abajo - r * 1.35, r };
+  const suya = { x: ancho * 0.83, y: arriba + lejos + letra * 0.6, r: lejos };
+  return {
+    mia, suya,
+    curva: { x: ancho * 0.86, y: mia.y + r * 0.2 },
+    eclipse: { x: ancho / 2, y: alto * 0.4, r: Math.min(ancho * 0.27, alto * 0.17) },
+  };
+}
+
 export function componer(ancho: number, alto: number): Composicion {
   const vertical = esVertical(ancho, alto);
   const [w, h] = vertical ? [412, 860] : [1440, 810];
@@ -77,6 +95,7 @@ export function componer(ancho: number, alto: number): Composicion {
       galeria: { ...c([206, 366, 96]), giro: 0.3, inclinacion: 0.36 },
       rosa: c([206, 300, 172]),
       eclipse: c([206, 318, 112]),
+      senal: repartirSenal(ancho, alto, u, oy),
     };
   }
   return {
@@ -92,6 +111,10 @@ export function componer(ancho: number, alto: number): Composicion {
     galeria: { ...c([720, 366, 150]), giro: 0.16, inclinacion: 0.27 },
     rosa: c([1020, 398, 292]),
     eclipse: c([720, 318, 168]),
+    senal: {
+      mia: c([420, 470, 122]), suya: c([1140, 226, 58]),
+      curva: { x: ox + 900 * u, y: oy + 500 * u }, eclipse: c([720, 330, 160]),
+    },
   };
 }
 

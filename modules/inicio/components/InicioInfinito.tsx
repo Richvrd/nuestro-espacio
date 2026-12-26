@@ -25,7 +25,7 @@ interface InicioInfinitoProps {
 }
 
 /* La luna crece, se llena y mengua mientras se da la vuelta a Inicio. */
-const FASES = [0.12, 0.27, 0.5, 0.73, 0.88];
+const FASES = [0.12, 0.27, 0.5, 0.66, 0.77, 0.88];
 
 /** Inicio como recorrido infinito que empieza y termina en los dos planetas. */
 export function InicioInfinito({ escenas, currentUserName }: InicioInfinitoProps) {

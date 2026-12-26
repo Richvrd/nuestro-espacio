@@ -431,10 +431,35 @@ export const CORONA_FRAG = /* glsl */ `
   }
 `;
 
+/* ── Cometa de la señal ── position.x recorre la estela y position.y es el ancho. */
+export const COMETA_VERT = /* glsl */ `
+  uniform vec2 uDesde, uCurva, uHasta;
+  uniform float uCabeza, uAncho;
+  varying vec3 vLugar; // estela, ancho y si ya llegó
+  ${A_PANTALLA}
+  void main() {
+    float s = uCabeza - (1.0 - position.x) * 0.42, t = clamp(s, 0.0, 1.0), q = 1.0 - t;
+    vec2 p = q * q * uDesde + 2.0 * q * t * uCurva + t * t * uHasta;
+    vec2 d = normalize(q * (uCurva - uDesde) + t * (uHasta - uCurva) + 0.0001);
+    vLugar = vec3(position.xy, step(0.0, s) * step(s, 1.0));
+    gl_Position = aPantalla(p + vec2(-d.y, d.x) * position.y * uAncho);
+  }
+`;
+export const COMETA_FRAG = /* glsl */ `
+  varying vec3 vLugar;
+  void main() {
+    float x = vLugar.x, y = abs(vLugar.y), ancho = 0.08 + 0.4 * x * x;
+    float estela = pow(x, 2.2) * exp(-y * y / (ancho * ancho));
+    vec3 c = mix(vec3(0.93, 0.56, 0.50), vec3(1.0, 0.94, 0.84), smoothstep(0.4, 1.0, x));
+    gl_FragColor = vec4(c, estela * vLugar.z);
+  }
+`;
+
 /* ── Polvo de estrellas ──
    Las mismas partículas escriben los nombres, recorren la órbita en forma de
    infinito y toman otra forma en cada escena: 0 órbita o corazón, 1 corazón de
-   momentos, 2 anillos, 3 polen de la rosa, 4 viento del eclipse. */
+   momentos, 2 anillos, 3 polen de la rosa, 4 camino de la señal,
+   5 viento del eclipse. */
 const FORMAS = /* glsl */ `
   uniform float uDesde, uHacia, uMezcla, uTiempo, uPixel, uU, uCorazon, uEntrada, uCara, uGiro, uLatido;
   uniform vec4 uOrbita; // centro, semieje y proporción
@@ -442,6 +467,8 @@ const FORMAS = /* glsl */ `
   uniform vec3 uCor, uConstelacion, uRosa, uEclipse;
   uniform vec4 uAnillos; // centro, radio e inclinación
   uniform float uGiroAnillos;
+  uniform vec3 uMia, uSuya; // planetas de la señal
+  uniform vec2 uCurva, uSenal; // codo del camino; carga y visibilidad
   uniform vec2 uPuntero;
   ${A_PANTALLA}
   const float VUELTA = 6.2831853;
@@ -491,6 +518,18 @@ export const POLVO_VERT = /* glsl */ `
       float a = lugar * VUELTA + uTiempo * 0.03;
       float r = uRosa.z * (0.25 + 1.2 * suerte.x) + dispersion.x * 20.0 * uU;
       return vec4(uRosa.xy + vec2(cos(a), sin(a)) * r, 1.0, 0.75);
+    }
+    if (k < 4.5) {
+      // Un tercio rodea el planeta propio y se junta al cargar; el resto marca el camino.
+      if (suerte.y < 0.34) {
+        float a = lugar * VUELTA + uTiempo * (0.10 + uSenal.x * 0.5) * (0.5 + suerte.x);
+        float r = uMia.z * mix(1.3 + 0.75 * suerte.x, 1.08 + 0.12 * suerte.x, uSenal.x);
+        return vec4(uMia.xy + vec2(cos(a), sin(a)) * r, 1.0, (0.55 + uSenal.x * 0.8) * uSenal.y);
+      }
+      float t = fract(lugar + uTiempo * 0.012), q = 1.0 - t;
+      vec2 p = q * q * uMia.xy + 2.0 * q * t * uCurva + t * t * uSuya.xy;
+      float fuera = smoothstep(uMia.z * 1.1, uMia.z * 1.4, distance(p, uMia.xy)) * smoothstep(uSuya.z * 1.1, uSuya.z * 1.6, distance(p, uSuya.xy));
+      return vec4(p + dispersion * (5.0 + 22.0 * t * q) * uU, 1.0, 0.7 * fuera * uSenal.y);
     }
     float a = lugar * VUELTA + dispersion.x * 0.02;
     float v = fract(suerte.x + uTiempo * 0.035);

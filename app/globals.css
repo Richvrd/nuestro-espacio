@@ -253,73 +253,6 @@ body::before {
 
 .card:hover { border-color: var(--border-hi); }
 
-.missyou-area {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 1.6rem 2rem;
-}
-
-#wish-btn {
-  position: relative;
-  width: 56px; height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-#wish-btn::before {
-  content: '';
-  position: absolute; inset: 0;
-  border: 1px solid var(--rose-dim);
-  border-radius: 50%;
-  transition: all var(--trans-med);
-}
-
-#wish-btn:hover::before {
-  border-color: var(--rose);
-  box-shadow: 0 0 20px rgba(184,117,106,0.2);
-  transform: scale(1.1);
-}
-
-#wish-btn svg { transition: transform var(--trans-med); }
-#wish-btn:hover svg { transform: scale(1.2); }
-#wish-btn.pop svg { animation: pop 0.5s var(--ease); }
-
-@keyframes pop {
-  0%{ transform:scale(1); }
-  40%{ transform:scale(1.5); }
-  70%{ transform:scale(0.9); }
-  100%{ transform:scale(1); }
-}
-
-.missyou-text h3 {
-  font-family: var(--serif);
-  font-size: 1rem;
-  font-weight: 400;
-  margin-bottom: 0.2rem;
-}
-
-.missyou-text p {
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  color: var(--muted);
-  letter-spacing: 0.1em;
-}
-
-#wish-feedback {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 0.9rem;
-  color: var(--rose);
-  opacity: 0;
-  transition: opacity var(--trans-med);
-  margin-left: auto;
-}
-
-#wish-feedback.show { opacity: 1; }
-
 /* ── (old INICIO SECTIONS removed — see end of file) ──────────── */
 
 /* ── GALERÍA GRID ────────────────────────────────────────────────── */
@@ -2392,9 +2325,6 @@ body::before {
   .page { padding: calc(var(--barra) + 1rem) 1.25rem 2rem; }
   .counter-card { flex-direction: column; align-items: flex-start; }
 
-  .missyou-area { flex-wrap: wrap; gap: 1rem; justify-content: center; }
-  #wish-feedback { margin-left: 0; width: 100%; text-align: center; }
-
   /* Galería */
   .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.8rem; }
 
@@ -3437,10 +3367,6 @@ body::before {
 .anillo-fotos { position: absolute; inset: 0; pointer-events: none; isolation: isolate; }
 
 /* Cartas: el corazón de "pensando en ti" */
-.escena-cartas .missyou-area { justify-content: flex-start; gap: 0.9rem; margin-top: 0.5rem; padding: 0; background: none; border: 0; }
-.escena-cartas .missyou-area #wish-btn { width: 48px; height: 48px; }
-.escena-cartas .missyou-text h3 { font-size: 1.05em; font-weight: 500; margin: 0; color: var(--claro); }
-.escena-cartas .missyou-text p { font-family: inherit; font-size: 1em; font-style: italic; letter-spacing: 0; color: #bdb2b4; }
 
 /* Cápsulas: el eclipse */
 .escena-capsulas { text-align: center; }
@@ -3450,6 +3376,79 @@ body::before {
 .escena-capsulas h2 { position: absolute; left: 0; right: 0; top: calc(var(--oy) + 536 * var(--u)); }
 .capsula-datos { position: absolute; left: 0; right: 0; top: calc(var(--oy) + 622 * var(--u)); display: flex; justify-content: center; flex-wrap: wrap; gap: 0 0.4em; padding: 0 1.5rem; font-size: 1.15em; color: var(--suave); }
 .escena-capsulas .linea-enlace { position: absolute; left: 0; right: 0; top: calc(var(--oy) + 660 * var(--u)); }
+
+/* ── Señal entre planetas ── */
+.senal, .senal-todo { position: absolute; inset: 0; }
+.senal-todo { transition: opacity 0.8s ease, visibility 0.8s; }
+.senal-eclipse .senal-todo { opacity: 0; visibility: hidden; }
+.senal h2 { white-space: nowrap; }
+.senal-todo h2 { position: absolute; left: calc(var(--ox) + 110 * var(--u)); top: calc(var(--oy) + 118 * var(--u)); }
+.senal-planeta, .senal-lejos {
+  position: absolute; left: var(--x); top: var(--y);
+  width: calc(var(--r) * 2); height: calc(var(--r) * 2);
+  border-radius: 50%;
+  transform: translate3d(-50%, calc(-50% + var(--d) * -40vh), 0);
+  opacity: calc(1.15 - var(--a) * 2.8);
+}
+.senal-planeta { --carga: 0; touch-action: none; -webkit-touch-callout: none; cursor: default; }
+.senal-planeta.lista { cursor: pointer; }
+.escenario :is(.planeta, .senal-planeta):focus-visible { border-radius: 50%; }
+.senal-planeta svg { position: absolute; inset: -17%; width: 134%; height: 134%; transform: rotate(-90deg); pointer-events: none; }
+.senal-planeta circle { fill: none; stroke: rgba(240,205,160,0.28); stroke-width: 1.1; opacity: 0; transition: opacity 0.6s; }
+.senal-planeta.lista circle { opacity: 1; }
+.senal-planeta .senal-anillo { stroke: #ffe3bd; stroke-width: 3; stroke-linecap: round; stroke-dasharray: var(--carga) 1; filter: drop-shadow(0 0 5px rgba(255,190,150,0.9)); }
+.senal-planeta.lista:not(.cargando, .completa) .senal-anillo { opacity: 0; }
+.senal-planeta.lista:not(.cargando, .completa) svg { animation: invitar 3.2s ease-in-out infinite; }
+.senal-planeta.completa svg { animation: invitar 0.7s ease-in-out infinite; }
+@keyframes invitar { 50% { scale: 1.05; } }
+.senal-lejos span {
+  position: absolute; left: 50%; top: calc(100% + 0.45rem);
+  transform: translateX(-50%);
+  padding: 0.1em 0.3em;
+  font-family: var(--firma); font-size: 2em; line-height: 1; color: #f3dcc0;
+  text-shadow: 0 0 10px var(--bg), 0 0 4px var(--bg);
+}
+.senal-estado {
+  position: absolute; left: calc(var(--ox) + 210 * var(--u)); top: calc(var(--oy) + 648 * var(--u));
+  width: calc(420 * var(--u));
+  display: flex; justify-content: center; align-items: center; gap: 0.6rem;
+  font-size: 1.1em; font-style: italic; line-height: 1.25; text-align: center; text-wrap: balance;
+  color: var(--oro-claro);
+  text-shadow: 0 0 12px rgba(12,11,16,0.9);
+}
+.senal-estado .luna { flex: none; }
+.senal-estado .luna path { fill: #fff0d8; }
+.senal-mensaje { position: absolute; left: calc(var(--ox) + 800 * var(--u)); top: calc(var(--oy) + 500 * var(--u)); width: calc(500 * var(--u)); }
+.senal-rotulo { color: var(--rosa-claro); font-style: italic; }
+.senal-mensaje blockquote {
+  margin-top: 0.35rem; min-height: 3.6em;
+  font-size: 1.5em; line-height: 1.2; color: var(--claro);
+  text-wrap: balance; overflow-wrap: anywhere;
+  text-shadow: 0 0 14px rgba(12,11,16,0.9);
+  animation: aparecer 0.7s ease both;
+}
+.senal-mensaje blockquote.largo { font-size: 1.2em; line-height: 1.25; min-height: 4.5em; text-wrap: pretty; }
+.senal-acciones { display: flex; flex-wrap: wrap; gap: 0 1.8rem; }
+.senal-total { min-height: 44px; display: flex; align-items: center; color: var(--suave); }
+.senal-pruebas { position: absolute; left: calc(var(--ox) + 110 * var(--u)); top: calc(var(--oy) + 204 * var(--u)); display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.3rem; }
+.senal-pruebas p { color: #bdb2b4; }
+.senal-pruebas button { min-height: 44px; color: #9fc3c9; text-decoration: underline dotted; text-underline-offset: 0.3em; }
+.senal-pruebas button:disabled { opacity: 0.45; }
+.senal-encuentro {
+  position: absolute; left: 1.5rem; right: 1.5rem; top: calc(var(--oy) + 590 * var(--u));
+  text-align: center; font-size: 1.1em; color: var(--rosa-claro);
+  opacity: calc(1.15 - var(--a) * 2.8);
+}
+.senal-encuentro > * { animation: aparecer 1.4s ease 1.6s both; }
+.senal-encuentro h2 { font-size: calc(46 * var(--u)); margin-bottom: 0.5rem; }
+.escribir { place-items: start center; padding-top: min(18vh, 9rem); }
+.escribir textarea {
+  width: 100%; margin-top: 1.2rem; padding: 0.8rem 1rem;
+  border: 1px solid rgba(201,169,110,0.45); border-radius: 12px;
+  background: rgba(240,205,160,0.05); color: var(--claro);
+  font: inherit; font-size: 1.15em; line-height: 1.35; resize: none;
+}
+.lectura textarea:focus-visible { outline: none; border-color: var(--gold); }
 
 /* ── Lunas: marcan el avance y llevan a cada escena ── */
 .lunas { position: absolute; left: 50%; bottom: max(0.5rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 0.5rem; }
@@ -3506,7 +3505,16 @@ body::before {
   .escena-cartas .fila { padding: calc(9 * var(--u)) 0; }
   .escena-cartas .fila:nth-child(n+3) { display: none; }
   .escena-cartas .linea-enlace { position: absolute; top: calc(568 * var(--u)); margin: 0; }
-  .escena-cartas .linea:has(.missyou-area) { position: absolute; top: calc(618 * var(--u)); }
+
+  /* Las medidas de Señal se repiten en repartirSenal, en modules/cielo/composicion.ts */
+  .senal-todo h2 { position: absolute; left: max(24px, 50vw - 240px); top: var(--titulo); font-size: max(calc(36 * var(--u)), min(8.8vw, 34px)); }
+  .senal-pruebas { left: max(24px, 50vw - 240px); top: calc(var(--titulo) + max(36 * var(--u), min(8.8vw, 34px)) * 1.1 + 0.9em); width: 62%; font-size: 0.95em; line-height: 1.2; gap: 0 1rem; }
+  .senal-estado, .senal-mensaje { left: max(24px, 50vw - 240px); right: max(24px, 50vw - 240px); width: auto; top: auto; }
+  .senal-estado { font-size: 1.05em; height: 2.6em; bottom: calc(64px + 10em); }
+  .senal-mensaje { bottom: 64px; height: 9em; }
+  .senal-mensaje blockquote, .senal-mensaje blockquote.largo { margin-top: 0.15rem; font-size: 1.15em; min-height: 3.75em; line-height: 1.25; text-wrap: pretty; }
+  .senal-encuentro { top: 60%; }
+  .senal-encuentro h2 { top: 0; white-space: normal; text-wrap: balance; font-size: max(calc(38 * var(--u)), 30px); }
 
   .escena-capsulas { text-align: left; }
   .escena-capsulas h2 { position: absolute; left: calc(var(--ox) + 24 * var(--u)); top: var(--titulo); }
@@ -3525,14 +3533,19 @@ body::before {
 }
 /* Ventanas muy bajas: los rótulos ya no caben junto a las lunas */
 @media (max-height: 520px) and (min-aspect-ratio: 19/20) {
-  .lunas button span, .pista, .escena .entradilla, .escena-cartas .missyou-area { display: none; }
+  .lunas button span, .pista, .escena .entradilla { display: none; }
   .escena .fila:nth-child(n+3) { display: none; }
+  .senal-mensaje { top: calc(var(--oy) + 390 * var(--u)); }
+  .senal-mensaje blockquote, .senal-mensaje blockquote.largo { font-size: 1.05em; min-height: 0; }
+  .senal-estado { left: calc(var(--ox) + 90 * var(--u)); width: calc(660 * var(--u)); }
+  .senal-pruebas p { display: none; }
+  .senal-encuentro { top: 68%; }
   .lunas { left: auto; right: 0.5rem; bottom: 50%; transform: translateY(50%); flex-direction: column; gap: 0; }
 }
 
 /* Sin WebGL: planetas y eclipse dibujados con CSS */
-.cielo-respaldo .planeta-0 { background: radial-gradient(circle at 78% 42%, #f0c4b2, var(--rose) 45%, #2a1318 85%); }
-.cielo-respaldo .planeta-1 { background: radial-gradient(circle at 22% 55%, #f3e2b8, var(--gold) 45%, #2b1d12 85%); }
+.cielo-respaldo :is(.planeta-0, .tono-0) { background: radial-gradient(circle at 78% 42%, #f0c4b2, var(--rose) 45%, #2a1318 85%); }
+.cielo-respaldo :is(.planeta-1, .tono-1) { background: radial-gradient(circle at 22% 55%, #f3e2b8, var(--gold) 45%, #2b1d12 85%); }
 .cielo-respaldo .eclipse-dias::before {
   content: ''; position: absolute; z-index: -1;
   left: 50%; top: calc(52 * var(--u)); width: calc(300 * var(--u)); aspect-ratio: 1;
