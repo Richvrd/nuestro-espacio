@@ -3388,6 +3388,7 @@ body::before {
   position: fixed; inset: 0;
   width: 100%; max-width: none; height: 100%; max-height: none;
   border: 0; background: none;
+  place-items: center; /* aquí y no en [open], para que siga centrado mientras se cierra */
   font-family: var(--serif); font-weight: 500; font-size: 1.2rem; line-height: 1.5;
   font-variant-numeric: lining-nums;
   color: var(--suave);
@@ -3395,7 +3396,7 @@ body::before {
   transition: opacity 0.45s ease, overlay 0.45s allow-discrete, display 0.45s allow-discrete;
 }
 .lectura::backdrop { background: rgba(9,7,12,0.95); opacity: 0; transition: opacity 0.45s ease, overlay 0.45s allow-discrete, display 0.45s allow-discrete; }
-.lectura[open] { display: grid; place-items: center; }
+.lectura[open] { display: grid; }
 .lectura[open], .lectura[open]::backdrop { opacity: 1; }
 @starting-style { .lectura[open], .lectura[open]::backdrop { opacity: 0; } }
 .lectura-caja {

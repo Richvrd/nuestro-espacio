@@ -51,7 +51,8 @@ export const NEBULOSA_FRAG = /* glsl */ `
   float ruido(vec2 p, float per) {
     vec2 i = floor(p), f = fract(p);
     f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-    vec2 a = mod(i, per), b = mod(i + 1.0, per);
+    // Sin mod(): en algunas GPU de celular mod(3.0, 3.0) da 3.0 y la nube sale cortada.
+    vec2 a = i - per * step(per - 0.5, i), b = i + 1.0 - per * step(per - 1.5, i);
     return mix(mix(azar2(a + 0.5), azar2(vec2(b.x, a.y) + 0.5), f.x), mix(azar2(vec2(a.x, b.y) + 0.5), azar2(b + 0.5), f.x), f.y);
   }
   float nubes(vec2 p, float per) {
