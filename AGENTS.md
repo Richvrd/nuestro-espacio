@@ -38,6 +38,7 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 |--------|--------|-----------|
 | `galeria` | Complete | types.ts, actions.ts (CRUD), useFotos.ts, GaleriaGrid/FotoCard/AlbumCard/FotoModal/AlbumModal/UploadModal/Lightbox |
 | `inicio` | Has components | OrbitCanvas, HeroCounter, CounterDisplay, StatCard, WishButton (used in `app/(app)/inicio/page.tsx`) |
+| `cielo` | Complete | escena.ts (three.js, un solo lienzo en el layout), sombreadores.ts (GLSL), estado.ts, CieloEspacial, OrbitaRespaldo (fallback 2D sin WebGL) |
 | `capsula` | Complete | types.ts, actions.ts (CRUD + encryption), useCapsulas.ts, CapsulasApp/CapsulaCard/NuevaCapsulaModal/ConfirmModal/SealedModal/ReaderModal/CosmosModal |
 | `cartas` | Complete | types.ts, actions.ts (CRUD), CartasApp, LetterReaderModal, WriteLetterModal |
 | `timeline` | Complete | types.ts, actions.ts (CRUD), useMoments.ts, TimelineApp/YearFilter/TimelineView/MomentCard/MomentNode/AddBetweenButton/YearSeparator/MomentModal/DeleteConfirmModal |

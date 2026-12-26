@@ -1,6 +1,7 @@
 'use client';
 
 import { Photo } from '../types';
+import { Miniatura } from './Miniatura';
 
 interface FotoCardProps {
   photo: Photo;
@@ -12,7 +13,7 @@ export function FotoCard({ photo, index, onOpen }: FotoCardProps) {
   if (photo.url) {
     return (
       <div className={`photo-card ${index % 2 === 0 ? '' : 'odd'}`} style={{ '--stagger-i': index } as React.CSSProperties} onClick={onOpen}>
-        <img src={photo.url} alt={photo.title || photo.caption || 'Foto'} className="photo-thumb" />
+        <Miniatura src={photo.url} alt={photo.title || photo.caption || 'Foto'} className="photo-thumb" sizes="(max-width: 768px) 50vw, 320px" />
         {photo.is_special && <div className="special-badge">★</div>}
         <div className="photo-overlay">
           {photo.title && <div className="photo-caption">{photo.title}</div>}

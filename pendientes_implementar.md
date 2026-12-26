@@ -53,3 +53,22 @@ marcarla como ✅ Completada.
 - **Problema**: tras login correcto aparecía un error (había que recargar para ver la sesión activa) y nunca se registraban `exito: true` en `accesos`. Causa: `LoginForm.tsx` hacía `signInWithPassword` en el navegador y luego llamaba a la server action `logAcceso(email, true, '/login')`; ese roundtrip con la sesión recién creada se rechazaba a nivel de transporte → caía al `catch` (error visible) y el insert de `exito: true` nunca se ejecutaba.
 - **Solución**: mover el login a una server action `loginAction(email, password)` en `app/(auth)/login/actions.ts` que hace `signInWithPassword`, registra `logAcceso` (true/false) y redirige con `redirect('/inicio')` (patrón oficial de Supabase). `LoginForm.tsx` ya no toca Supabase: solo llama a `loginAction` y muestra el mensaje de error si lo hay.
 - Verificar: `npm run lint`, `npm run build`, prueba manual (login correcto → redirect directo + fila `exito: true`; credenciales incorrectas → mensaje + `exito: false`).
+
+### 10. Correcciones de Inicio y galería
+- Estado: ✅ Completada
+- Paneles de Inicio con el alto del contenedor (en celular la barra inferior dejaba 70 px fuera de vista).
+- «Registrar un momento» apunta a `/linea-de-tiempo` (antes `/momentos`, 404).
+- `Miniatura.tsx`: fotos de galería e Inicio reducidas con `next/image` y carga diferida.
+- Verificar: `npm run build`, revisión visual en celular y computadora.
+
+### 11. Cielo 3D con three.js e Inicio interactivo
+- Estado: ✅ Completada (falta probar la fluidez en un celular real)
+- Módulo `modules/cielo/`: un solo lienzo en `app/(app)/layout.tsx`, cargado después del contenido.
+- Inicio: dos soles en órbita, giro con arrastre horizontal, un planeta por sección y corazón en el aniversario.
+- Respaldo 2D (`StarField` + `OrbitCanvas`) si no hay WebGL; imagen fija con movimiento reducido.
+
+### 12. Constelación en la línea de tiempo
+- Estado: ⏳ Pendiente
+
+### 13. Cápsulas en órbita
+- Estado: ⏳ Pendiente

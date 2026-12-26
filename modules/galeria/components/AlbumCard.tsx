@@ -1,6 +1,7 @@
 'use client';
 
 import { Album } from '../types';
+import { Miniatura } from './Miniatura';
 
 interface AlbumCardProps {
   album: Album;
@@ -15,13 +16,13 @@ export function AlbumCard({ album, index, onOpen }: AlbumCardProps) {
     <div className={`photo-card album-card ${index % 2 === 0 ? '' : 'odd'}`} style={{ '--stagger-i': index } as React.CSSProperties} onClick={onOpen}>
       {/* Naipes apilados */}
       <div className="album-stack">
-        {cover[1] && (
+        {cover[1]?.url && (
           <div className="album-stack-back">
-            <img src={cover[1].url || ''} alt="" />
+            <Miniatura src={cover[1].url} alt="" sizes="(max-width: 768px) 50vw, 320px" />
           </div>
         )}
         <div className="album-stack-front">
-          <img src={cover[0].url || ''} alt={album.title} />
+          {cover[0]?.url && <Miniatura src={cover[0].url} alt={album.title} sizes="(max-width: 768px) 50vw, 320px" />}
         </div>
       </div>
 

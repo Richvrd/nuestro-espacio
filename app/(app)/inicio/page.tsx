@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { COUPLE, USER_EMAIL_MAP } from '@/lib/constants';
-import { OrbitCanvas } from '@/modules/inicio/components/OrbitCanvas';
+import { OrbitaRespaldo } from '@/modules/cielo/components/OrbitaRespaldo';
+import { Miniatura } from '@/modules/galeria/components/Miniatura';
 import { HeroCounter } from '@/modules/inicio/components/HeroCounter';
 import { WishButton } from '@/modules/inicio/components/WishButton';
 import { InicioSections } from './InicioSections';
@@ -121,7 +122,7 @@ function GaleriaContent({ photos, stats }: { photos: any[]; stats: { photos: num
     cells.push(
       <div key={p.id} className={`foto-cell ${i === 0 ? 'tall' : ''}`}
         style={p.url ? {} : { background: p.bg_gradient || 'linear-gradient(135deg,#2a1f35,#1a1924)' }}>
-        {p.url ? <img src={p.url} alt={p.caption || ''} /> : <span style={{ fontSize: '1.5rem' }}>{p.emoji || '📷'}</span>}
+        {p.url ? <Miniatura src={p.url} alt={p.caption || ''} sizes="(max-width: 768px) 60vw, 400px" /> : <span style={{ fontSize: '1.5rem' }}>{p.emoji || '📷'}</span>}
         {p.caption && <div className="foto-cell-overlay">{p.caption}</div>}
       </div>
     );
@@ -266,7 +267,7 @@ export default async function InicioPage() {
 
   const hero = (
     <div className="home-hero">
-      <OrbitCanvas />
+      <OrbitaRespaldo />
       <div className="home-hero-content">
         <h1 className="home-title">
           {COUPLE.name1} <em>&</em> {COUPLE.name2}
@@ -284,7 +285,7 @@ export default async function InicioPage() {
       label: 'Último momento',
       message: '"Cada momento contigo es un latido que el universo guarda."',
       content: <Suspense fallback={<MomentSkeleton />}><MomentPanel /></Suspense>,
-      link: { href: '/momentos', text: 'registrar un momento' },
+      link: { href: '/linea-de-tiempo', text: 'registrar un momento' },
     },
     {
       tag: 'lo que hemos visto',
