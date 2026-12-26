@@ -30,7 +30,7 @@ Private couple's web app (Sarai ♥ Ricardo). All UI text is in Spanish. Feature
 - **Supabase**: `@supabase/ssr` for cookie-based auth; clients at `lib/supabase/client.ts` (browser) and `lib/supabase/server.ts` (server). Auth: login page + OAuth callback. Route protection in `(app)/` layout.
 - **Env**: `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`
 - **Supabase MCP**: this project uses `supabase_espacio` (project `xcrzztzqbatblxwxsqpn`, same as `NEXT_PUBLIC_SUPABASE_URL`); `supabase_falabella` belongs to another project — ignore it. `vercel_mcp` is also available.
-- **Permisos de datos**: cartas, fotos, álbumes, momentos, cápsulas, señales y el depósito `photos` solo admiten a las dos cuentas de la pareja (`supabase/migrations/`). Toda tabla nueva debe seguir la misma regla; nunca una política `true` para `public`. Guardar cada migración en esa carpeta con el mismo nombre que en Supabase.
+- **Permisos de datos**: cartas, fotos, álbumes, momentos, cápsulas, señales, canciones y los depósitos `photos` y `canciones` solo admiten a las dos cuentas de la pareja (`supabase/migrations/`). Toda tabla nueva debe seguir la misma regla; nunca una política `true` para `public`. Guardar cada migración en esa carpeta con el mismo nombre que en Supabase.
 - **Path alias**: `@/*` maps to project root
 - **Dev LAN access**: `allowedDevOrigins: ['192.168.0.12', '*']` in `next.config.ts`
 - **Server action limit**: `bodySizeLimit: '10mb'` (for image uploads)
@@ -50,7 +50,7 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 | `capsula` | Complete | types.ts, actions.ts (CRUD + encryption), useCapsulas.ts, CapsulasApp/CapsulaCard/NuevaCapsulaModal/ConfirmModal/SealedModal/ReaderModal/CosmosModal |
 | `cartas` | Complete | types.ts, actions.ts (CRUD), CartasApp, LetterReaderModal, WriteLetterModal |
 | `timeline` | Complete | types.ts, actions.ts (CRUD), useMoments.ts, TimelineApp/YearFilter/TimelineView/MomentCard/MomentNode/AddBetweenButton/YearSeparator/MomentModal/DeleteConfirmModal |
-| `musica` | No module | Solo `app/(app)/musica/page.tsx`; la música suena desde `components/layout/AudioPlayer.tsx` |
+| `musica` | Complete | types.ts, datos.ts (Supabase desde el navegador: lista, direcciones temporales, subida con avance, borrado), comprimir.ts + comprimir.worker.ts (MP3 a 128 kbps en el dispositivo, solo las pesadas), useReproductor.ts, Reproductor (botón de la barra y vista), Disco, AgregarCancion. Tabla `public.canciones` y depósito privado `canciones`. `app/(app)/musica/page.tsx` es una página aparte, sin enlaces |
 | `peliculas` | Has components | types.ts, actions.ts (CRUD), index.ts, PeliculasApp/PeliculasContent/PeliculasSearchOverlay/PeliculaModal/PeliculasSkeleton; búsqueda en `app/api/movies/` |
 | `juegos` | No module | Solo `app/(app)/juegos/page.tsx` |
 

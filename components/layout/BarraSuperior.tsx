@@ -3,8 +3,9 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { AudioPlayer } from './AudioPlayer';
 import { createClient } from '@/lib/supabase/client';
+import { Reproductor } from '@/modules/musica/components/Reproductor';
+import { olvidarEnlaces } from '@/modules/musica/datos';
 
 const PAGINAS = [
   { href: '/inicio', nombre: 'Inicio' },
@@ -36,6 +37,7 @@ export function BarraSuperior() {
 
   async function salir() {
     setAbierto(false);
+    olvidarEnlaces();
     await createClient().auth.signOut();
     router.push('/login');
   }
@@ -62,7 +64,7 @@ export function BarraSuperior() {
       <nav className="barra-paginas" aria-label="Páginas">{enlaces}</nav>
 
       <div className="barra-acciones">
-        <AudioPlayer />
+        <Reproductor />
         <button type="button" className="barra-salir" onClick={salir}>Volver a la Tierra</button>
         <button type="button" className="barra-menu" ref={botonRef} aria-expanded={abierto} aria-controls="menu-paginas"
           aria-label={abierto ? 'Cerrar el menú' : 'Abrir el menú'} onClick={() => setAbierto(a => !a)}>

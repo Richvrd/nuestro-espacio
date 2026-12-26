@@ -48,7 +48,7 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, `modu
 - **Sonido** (`sonido.ts`): una sola pista, `public/cumple-mes/evento.mp3` (unos 800 KB), con música y efectos ya mezclados. Se descarga cuando la estrella invita. Los primeros 1,6 segundos (`PREVIA`) son la onda.
   - Está ajustada a los tiempos de `guion.ts` con tres fotos destacadas. **Si cambian esos tiempos, hay que volver a crearla** con `componer.py`, guardado en los archivos del proyecto (`cumple-mes/sonido/`), fuera del repositorio. Con menos fotos salta de a 5,6 segundos, que son dos compases exactos.
   - La animación sigue a la pista, no al revés; así el sonido no se corta en equipos lentos.
-  - La música del sitio se calla durante el evento y vuelve al terminar (`components/layout/musica.ts`).
+  - La música del sitio se calla durante el evento y vuelve al terminar (`components/layout/musica.ts`; ver `docs/musica.md`).
 - Con movimiento reducido, sin WebGL o si se pierde el lienzo a mitad de camino se muestra `CumpleMesQuieto`, sin animación.
 
 ## Errores ya resueltos que no hay que repetir

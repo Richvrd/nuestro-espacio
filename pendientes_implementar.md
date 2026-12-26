@@ -105,3 +105,9 @@ marcarla como ✅ Completada.
 ### 18. Evento de aniversario
 - Estado: ⏳ Pendiente (primer aniversario: 7 de febrero de 2027)
 - Será distinto al cumple mes y más desarrollado. Primero, imágenes de propuesta para que ricardo apruebe.
+
+### 19. Música en Supabase
+- Estado: 🔎 Construida en la rama `claude/project-thread-2twlna`; falta que ricardo la pruebe
+- Reemplaza el reproductor que leía `public/audio`. Diseño aprobado por ricardo el 2026-12-26: disco de vinilo con un planeta por canción y un arco de luz que marca el avance.
+- Las canciones se agregan y se quitan desde la página. Las de más de 160 kbps se comprimen a 128 kbps antes de subirlas.
+- Detalle en `docs/musica.md`. Pendiente: probar en Safari y iPhone, y con la pantalla bloqueada en celulares reales.
