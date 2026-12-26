@@ -129,7 +129,7 @@ export function SenalPlanetas({ yo, yoId, iniciales, prueba }: SenalPlanetasProp
 
         {prueba && (
           <div className="senal-pruebas linea" style={orden(1)}>
-            <p>En pruebas: no se envían correos.</p>
+            <p>En pruebas: los correos solo le llegan a Ricardo.</p>
             <button type="button" disabled={!!vuelo} onClick={() => acciones.simular(otroMensaje(recibida?.mensaje))}>Simular respuesta</button>
             <button type="button" disabled={!!vuelo || falta <= 0} onClick={acciones.adelantar}>Recargar ya</button>
           </div>

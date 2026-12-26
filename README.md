@@ -13,7 +13,7 @@ npm run lint
 npm run build
 ```
 
-Requiere `.env.local` con `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+Requiere `.env.local` con `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Los correos de prueba usan además `RESEND_API_KEY` y `CORREO_PRUEBAS` (ver `docs/correos.md`).
 
 ## Documentación
 

@@ -32,7 +32,7 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, la ba
 - `actions.ts` envía y marca como leída; `useSenal.ts` consulta cada 15 segundos con Inicio a la vista. La luna de Señal brilla si hay un mensaje sin leer.
 - La fusión no se guarda aparte: se deduce de dos señales con menos de 10 minutos de diferencia. Cada persona la ve al entrar a Señal, aunque haya ocurrido antes, y una sola vez.
 - **Pruebas:** la vista previa y el sitio publicado usan la misma base de datos. Fuera de producción (`VERCEL_ENV`, en `entorno.ts`) las señales se guardan con `prueba = true`, el sitio publicado no las muestra y aparecen «Simular respuesta» (no se guarda) y «Recargar ya». Al publicar, confirmar que esos controles no se vean y que `VERCEL_ENV` esté disponible en Vercel.
-- Falta: avisar por correo.
+- **Correos:** al guardar una señal, `enviarSenal` avisa con `modules/senal/correo.ts`. Ver `docs/correos.md`.
 
 ## Errores ya resueltos que no hay que repetir
 - **Nebulosa cortada en bloques rectos en celulares.** La causaba `mod()` con enteros exactos: en algunas GPU `mod(3.0, 3.0)` da 3.0. No usar `mod()` así en los sombreadores; los navegadores de computadora no muestran el error.
