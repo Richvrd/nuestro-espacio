@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { ShootingStars } from '@/components/shared/ShootingStars';
 import { StarField } from '@/components/shared/StarField';
 import { setEstadoCielo, useEstadoCielo } from '../estado';
 import type { EscenaCielo } from '../escena';
@@ -65,7 +66,7 @@ export function CieloEspacial() {
   return (
     <>
       <div id="cielo" ref={contenedorRef} className={estado === 'activo' ? 'visible' : ''} aria-hidden="true" />
-      {estado === 'respaldo' && <StarField />}
+      {estado === 'respaldo' && <><StarField /><ShootingStars /></>}
     </>
   );
 }

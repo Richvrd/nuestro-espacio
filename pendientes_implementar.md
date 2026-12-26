@@ -72,3 +72,8 @@ marcarla como ✅ Completada.
 
 ### 13. Cápsulas en órbita
 - Estado: ⏳ Pendiente
+
+### 14. Concepto «reloj orbital» para Inicio
+- Estado: 🔎 En revisión de ricardo (rama `inicio-reloj-orbital`)
+- Reemplaza el Inicio de la tarea 11: contador formado por estrellas, anillos 3D que se transforman, desplazamiento infinito y barra superior.
+- Fuentes nuevas en `app/fuentes/` (Jura, Tenor Sans, Hanken Grotesk) y paleta nueva en `app/globals.css`.

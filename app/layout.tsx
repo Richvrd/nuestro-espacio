@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import NextTopLoader from "nextjs-toploader";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { LoadingProvider } from "@/contexts/LoadingContext";
 import { ToastContainer } from "@/components/ui/ToastContainer";
 import { LoadingOverlay } from "@/components/ui/LoadingOverlay";
+
+// Reloj, cifras y rótulos
+const jura = localFont({ src: "./fuentes/jura.woff2", weight: "300 700", variable: "--fuente-tiempo" });
+// Títulos
+const tenor = localFont({ src: "./fuentes/tenor-sans.woff2", weight: "400", variable: "--fuente-titulo" });
+// Lectura
+const hanken = localFont({ src: "./fuentes/hanken-grotesk.woff2", weight: "100 900", variable: "--fuente-texto" });
 
 export const metadata: Metadata = {
   title: "Nuestro Espacio ✦",
@@ -17,12 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Lora:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Mono:wght@200;300;400&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="es" className={`${jura.variable} ${tenor.variable} ${hanken.variable}`}>
       <body>
         <NextTopLoader
           color="var(--gold, #c9a96e)"

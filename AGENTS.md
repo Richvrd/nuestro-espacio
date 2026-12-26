@@ -21,7 +21,7 @@ Private couple's web app (Sarai ♥ Ricardo). All UI text is in Spanish. Feature
 
 ## Architecture
 - **Next.js 16.2.6 + React 19.2.4 + Tailwind CSS v4** (via `@tailwindcss/postcss`)
-- **App Router** with route groups: `(app)/` = protected (Sidebar + ToastProvider + StarField layout), `auth/` = public
+- **App Router** with route groups: `(app)/` = protected (BarraSuperior + CieloEspacial layout), `auth/` = public
 - **Supabase**: `@supabase/ssr` for cookie-based auth; clients at `lib/supabase/client.ts` (browser) and `lib/supabase/server.ts` (server). Auth: login page + OAuth callback. Route protection in `(app)/` layout.
 - **Env**: `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`
 - **Supabase MCP**: this project uses `supabase_espacio` (project `xcrzztzqbatblxwxsqpn`, same as `NEXT_PUBLIC_SUPABASE_URL`); `supabase_falabella` belongs to another project — ignore it. `vercel_mcp` is also available.
@@ -37,8 +37,8 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 | Module | Status | Key files |
 |--------|--------|-----------|
 | `galeria` | Complete | types.ts, actions.ts (CRUD), useFotos.ts, GaleriaGrid/FotoCard/AlbumCard/FotoModal/AlbumModal/UploadModal/Lightbox |
-| `inicio` | Has components | OrbitCanvas, HeroCounter, CounterDisplay, StatCard, WishButton (used in `app/(app)/inicio/page.tsx`) |
-| `cielo` | Complete | escena.ts (three.js, un solo lienzo en el layout), sombreadores.ts (GLSL), estado.ts, CieloEspacial, OrbitaRespaldo (fallback 2D sin WebGL) |
+| `inicio` | Has components | InicioInfinito (escenas + contador), Escena/Fila, AnniversaryEvent, WishButton (used in `app/(app)/inicio/page.tsx`) |
+| `cielo` | Complete | escena.ts (three.js, un solo lienzo en el layout), fondo.ts (nebulosa, estrellas, destellos, fugaces), reloj.ts (anillos y número de estrellas), recorrido.ts (desplazamiento infinito), sombreadores.ts (GLSL), CieloEspacial |
 | `capsula` | Complete | types.ts, actions.ts (CRUD + encryption), useCapsulas.ts, CapsulasApp/CapsulaCard/NuevaCapsulaModal/ConfirmModal/SealedModal/ReaderModal/CosmosModal |
 | `cartas` | Complete | types.ts, actions.ts (CRUD), CartasApp, LetterReaderModal, WriteLetterModal |
 | `timeline` | Complete | types.ts, actions.ts (CRUD), useMoments.ts, TimelineApp/YearFilter/TimelineView/MomentCard/MomentNode/AddBetweenButton/YearSeparator/MomentModal/DeleteConfirmModal |
@@ -50,4 +50,4 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 - `estructura.txt` describes the **target** architecture — some listed files (`middleware.ts`, `lib/utils.ts`, `styles/animations.css`, `types/database.types.ts`, `hooks/useTheme.ts`, `modules/*/index.ts`) don't exist yet and need to be built.
 - No barrel `index.ts` files exist — import directly from subpaths.
 - No middleware, no CI, no pre-commit hooks, no tests.
-- **Every visual modification must also be made responsive.** Check and adapt layouts for <768px screens (sidebar becomes bottom nav, grids collapse to single column, modals use 96vw width). Add/update CSS in `@media (max-width: 768px)` block in `app/globals.css`.
+- **Every visual modification must also be made responsive.** Check and adapt layouts for <768px screens (top bar collapses to a full-screen menu, grids collapse to single column, modals use 96vw width). Add/update CSS in `@media (max-width: 768px)` block in `app/globals.css`.
