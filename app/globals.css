@@ -31,7 +31,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { height: 100%; }
+html { height: 100%; -webkit-tap-highlight-color: transparent; }
 body {
   background: var(--bg);
   color: var(--text);
@@ -3191,13 +3191,10 @@ body::before {
    modules/cielo/composicion.ts para el cielo 3D y para este CSS.
 ══════════════════════════════════════════════════════════════════ */
 #page-home { position: absolute; inset: 0; min-height: 0; padding: 0; animation: none; }
+.escenario, .lectura { --claro: #fff4e4; --rosa-claro: #e6b7a6; --oro-claro: #e9d3a6; --suave: #ddd2cc; }
 .escenario {
   --u: 1px; --ox: 0px; --oy: 0px;
   --entrada: 4.4s; /* igual que ENTRADA en modules/cielo/escena.ts */
-  --claro: #fff4e4;
-  --rosa-claro: #e6b7a6;
-  --oro-claro: #e9d3a6;
-  --suave: #ddd2cc;
   position: absolute; inset: 0;
   overflow: hidden;
   touch-action: none;
@@ -3379,17 +3376,39 @@ body::before {
 .momento span { display: block; }
 .momento-titulo { font-size: 1.15em; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .momento-fecha { font-style: italic; color: var(--rosa-claro); }
-.momento .momento-detalle { margin-top: 0.3em; width: min(250px, 60vw); font-size: 0.95em; line-height: 1.25; color: var(--suave); animation: aparecer 0.6s ease both; }
-.momento .momento-detalle[hidden] { display: none; }
-.momento-abierto { z-index: 2; }
 .momento-derecha { transform: translate(calc(28 * var(--u)), -1.1em); }
 .momento-derecha::before { left: calc(-28 * var(--u) - 28px); top: calc(1.1em - 28px); }
-.momento-izquierda { transform: translate(calc(-100% - 16px), -0.6em); text-align: right; }
-.momento-izquierda::before { right: -44px; top: calc(0.6em - 28px); }
 .momento-arriba { transform: translate(calc(-60 * var(--u)), calc(-100% - 14px)); }
 .momento-arriba::before { left: calc(60 * var(--u) - 28px); bottom: -42px; }
 .momento-abajo { transform: translate(-50%, 18px); text-align: center; }
 .momento-abajo::before { left: calc(50% - 28px); top: -46px; }
+
+/* Al tocar una estrella el cielo se oscurece y queda solo su texto */
+.lectura {
+  position: fixed; inset: 0;
+  width: 100%; max-width: none; height: 100%; max-height: none;
+  border: 0; background: none;
+  font-family: var(--serif); font-weight: 500; font-size: 1.2rem; line-height: 1.5;
+  font-variant-numeric: lining-nums;
+  color: var(--suave);
+  opacity: 0;
+  transition: opacity 0.45s ease, overlay 0.45s allow-discrete, display 0.45s allow-discrete;
+}
+.lectura::backdrop { background: rgba(9,7,12,0.95); opacity: 0; transition: opacity 0.45s ease, overlay 0.45s allow-discrete, display 0.45s allow-discrete; }
+.lectura[open] { display: grid; place-items: center; }
+.lectura[open], .lectura[open]::backdrop { opacity: 1; }
+@starting-style { .lectura[open], .lectura[open]::backdrop { opacity: 0; } }
+.lectura-caja {
+  display: flex; flex-direction: column; align-items: flex-start;
+  width: min(32rem, 100% - 3.5rem); max-height: calc(100dvh - 4rem);
+}
+.lectura-caja > * { flex-shrink: 0; }
+.lectura-caja svg { margin: 0 0 1rem -8px; }
+.lectura h3 { font-size: 1.7em; font-weight: 500; line-height: 1.15; color: var(--claro); text-wrap: balance; overflow-wrap: anywhere; }
+.lectura-fecha { margin-top: 0.3rem; font-style: italic; color: var(--rosa-claro); }
+.lectura .lectura-texto { flex: 0 1 auto; min-height: 4.5em; margin-top: 1.2rem; overflow-y: auto; overscroll-behavior: contain; white-space: pre-line; overflow-wrap: anywhere; outline: none; padding-bottom: 1.4em; -webkit-mask: linear-gradient(#000 calc(100% - 1.4em), transparent); mask: linear-gradient(#000 calc(100% - 1.4em), transparent); }
+.lectura .enlace-inicio { margin-top: 0.2rem; }
+.lectura :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
 
 /* Galería: las fotos en los anillos */
 .escena-galeria h2 { position: absolute; left: calc(var(--ox) + 110 * var(--u)); top: calc(var(--oy) + 118 * var(--u)); z-index: 1; }
@@ -3456,12 +3475,18 @@ body::before {
   .escena-texto, .escena-cartas .escena-texto { left: calc(var(--ox) + 24 * var(--u)); right: calc(var(--ox) + 24 * var(--u)); width: auto; top: calc(var(--oy) + 84 * var(--u)); }
   .escena h2 { position: relative; top: calc(var(--titulo) - var(--oy) - 84 * var(--u)); }
   .entradilla { font-size: 1.05em; margin-top: 0; }
-  .escena-momentos .entradilla { position: absolute; top: calc(552 * var(--u)); width: 76%; }
-  .escena-momentos .linea-enlace { position: absolute; top: calc(630 * var(--u)); margin: 0; }
-  .momento { max-width: calc(260 * var(--u)); }
-  .momento-titulo { font-size: 1.05em; }
-  .momento-arriba { transform: translate(calc(-42 * var(--u)), calc(-100% - 12px)); }
-  .momento-arriba::before { left: calc(42 * var(--u) - 28px); }
+  /* Las medidas de Momentos se repiten en repartirMomentos, en modules/cielo/composicion.ts */
+  .escena-momentos .escena-texto { left: max(24px, 50vw - 240px); right: max(24px, 50vw - 240px); bottom: 0; }
+  .escena-momentos h2 { font-size: max(calc(36 * var(--u)), min(8.8vw, 34px)); white-space: nowrap; }
+  .escena-momentos h2 br { display: none; }
+  .escena-momentos .linea-enlace { position: absolute; bottom: 64px; margin: 0; }
+  .escena-momentos .entradilla { position: absolute; bottom: 108px; }
+  .momento { max-width: min(calc(100vw - 48px), 24rem); text-align: center; }
+  .momento-titulo { font-size: 1.05em; text-wrap: balance; }
+  .momento-arriba { max-width: var(--ancho); transform: translate(-50%, -100%); }
+  .momento-arriba::before { inset: auto 0 calc(-28px - var(--salto)); width: auto; height: calc(var(--salto) + 28px); }
+  .momento-abajo { transform: translate(-50%, 1.5em); }
+  .momento-abajo::before { top: calc(-1.5em - 28px); }
 
   .escena-galeria h2 { position: absolute; left: calc(var(--ox) + 24 * var(--u)); top: var(--titulo); }
   .foto-orbita { width: calc(136 * var(--u)); }
@@ -3487,8 +3512,7 @@ body::before {
 }
 /* Celulares pequeños */
 @media (max-aspect-ratio: 19/20) and (max-height: 600px) {
-  .escena-momentos h2 { font-size: calc(38 * var(--u)); }
-  .escena-momentos h2 br, .escena-momentos .entradilla { display: none; }
+  .escena-momentos .entradilla { display: none; }
 }
 /* Ventanas muy bajas: los rótulos ya no caben junto a las lunas */
 @media (max-height: 520px) and (min-aspect-ratio: 19/20) {
@@ -3510,6 +3534,7 @@ body::before {
 
 @media (prefers-reduced-motion: reduce) {
   .escenario *, .escenario *::before, .barra * { animation: none !important; transition-duration: 0.01s !important; }
+  .lectura, .lectura::backdrop { transition: none; }
   .nombre-letras { -webkit-mask: none; mask: none; }
   .escena { transition: opacity 0.3s; }
 }

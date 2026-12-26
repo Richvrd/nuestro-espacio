@@ -107,7 +107,7 @@ export function iniciarRecorrido(escenario: HTMLElement, { movimientoReducido, a
   function alTeclear(e: KeyboardEvent) {
     const destino = e.target as HTMLElement;
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (destino.closest('input, textarea, select, [role="dialog"], .barra')) return;
+    if (destino.closest('input, textarea, select, [role="dialog"], dialog, .barra')) return;
     if (e.key === ' ' && destino.closest('a, button')) return;
     const paso = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
     if (!paso) return;

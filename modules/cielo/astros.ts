@@ -28,21 +28,21 @@ export const suave = (x: number, desde = 0, hasta = 1) => {
    deja su lugar a la rosa en Cartas y tapa la luz en Cápsulas; el dorado estrena
    anillos en Galería y queda detrás del rosa durante el eclipse. */
 function crearPoses(c: Composicion): [Pose[], Pose[]] {
-  const { vertical: v, u, ox, oy, eclipse, rosa, galeria } = c;
+  const { vertical: v, u, ox, oy, eclipse, rosa, galeria, constelacion: k } = c;
   const en = (x: number, y: number, r: number) => ({ x: ox + x * u, y: oy + y * u, r: r * u });
   const base = { luz: [0.8, -0.12, 0.5] as Trio, brillo: 1, giro: 0.35, anillo: 0 };
   const dorado = { luz: [-0.8, 0.12, 0.5] as Trio, brillo: 1, giro: -0.3, anillo: 0 };
   return [
     [
       { ...base, ...c.planetas[0], ...(v ? { luz: [0.62, 0.7, 0.45] as Trio } : {}) },
-      { ...base, ...(v ? { ...en(492, 745, 160), luz: [-0.8, -0.6, 0.1] as Trio } : { ...en(20, 1010, 320), luz: [0.35, -0.9, 0.12] as Trio }) },
+      { ...base, ...(v ? { ...en(520, 775, 160), luz: [-0.8, -0.6, 0.1] as Trio } : { ...en(20, 1010, 320), luz: [0.35, -0.9, 0.12] as Trio }) },
       { ...base, ...(v ? en(-160, 900, 90) : en(-260, 900, 160)) },
       { ...base, x: rosa.x, y: rosa.y, r: 0 },
       { ...base, ...eclipse, luz: [0.6, -0.6, -0.75], brillo: 0 },
     ],
     [
       { ...dorado, ...c.planetas[1], ...(v ? { luz: [-0.62, -0.7, 0.45] as Trio } : {}) },
-      { ...dorado, ...(v ? en(350, 150, 13) : en(1330, 130, 20)), brillo: 0.9 },
+      { ...dorado, ...(v ? { x: k.x - k.r * 1.12, y: k.y + k.r * 0.78, r: 11 * u } : en(1330, 130, 20)), brillo: 0.9 },
       { ...dorado, x: galeria.x, y: galeria.y, r: galeria.r, luz: [-0.62, -0.5, 0.6], giro: galeria.giro, anillo: 1 },
       { ...dorado, ...(v ? en(-60, 560, 9) : en(1386, 690, 16)), brillo: 0.8 },
       { ...dorado, x: eclipse.x, y: eclipse.y, r: eclipse.r * 0.5, brillo: 0.4 },

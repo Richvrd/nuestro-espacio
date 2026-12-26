@@ -74,8 +74,9 @@ marcarla como ✅ Completada.
 - Estado: ⏳ Pendiente
 
 ### 14. Inicio de los dos planetas
-- Estado: 🔎 Diseño aprobado por ricardo en imágenes; falta que revise la demostración (rama `inicio-dos-planetas`)
+- Estado: 🔎 En revisión en el PR 2 (rama `inicio-dos-planetas`); no fusionar hasta que ricardo lo pida
 - Reemplaza el Inicio de la tarea 11 y el concepto «reloj orbital», que no se aprobó.
 - Dos planetas en una órbita de infinito que se vuelve corazón, nombres interactivos en caligrafía, entrada animada, contador de años, meses, días y hora, desplazamiento infinito y barra superior.
 - Fuentes en `app/fuentes/` (Mea Culpa, Cormorant Garamond, Lora) y paleta original en `app/globals.css`.
-- Pendiente: probar en celular real y Safari.
+- Ajustes pedidos tras probarlo en celular: lectura con fondo oscuro al tocar una estrella, más separación en Momentos, sin recuadro azul al tocar y «Escrito para ti» solo con cartas dedicadas a la sesión.
+- Pendiente: probar en Safari.

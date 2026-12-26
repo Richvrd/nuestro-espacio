@@ -24,9 +24,11 @@ async function getFotos() {
   return data || [];
 }
 
-async function getCartas() {
+/** Las últimas cartas dedicadas a quien inició sesión. */
+async function getCartas(para: string) {
   const supabase = await createClient();
   const { data } = await supabase.from('letters').select('id, subject, from_name, created_at')
+    .eq('to_name', para)
     .order('created_at', { ascending: false }).limit(3);
   return data || [];
 }
@@ -69,9 +71,9 @@ async function Fotos() {
   );
 }
 
-async function Cartas() {
-  const cartas = await getCartas();
-  if (!cartas.length) return <Fila k={2} principal="Todavía no hay cartas" detalle="Escriban la primera" />;
+async function Cartas({ para }: { para?: string }) {
+  const cartas = para ? await getCartas(para) : [];
+  if (!cartas.length) return <Fila k={2} principal="Todavía no hay cartas para ti" detalle="Aquí aparecerán cuando te escriban" />;
   return cartas.map((c, i) => (
     <Fila key={c.id} k={2 + i} principal={c.subject} detalle={`De ${c.from_name}`} lateral={fecha(c.created_at)} />
   ));
@@ -111,8 +113,8 @@ export default async function InicioPage() {
       contenido: (
         <>
           <div className="escena-texto">
-            <Titulo firma="vivimos">Las estrellas<br />que</Titulo>
-            <p className="linea entradilla" style={orden(1)}>Cada momento es una estrella. Toca una para volver a él.</p>
+            <Titulo firma="vivimos">Las estrellas <br />que</Titulo>
+            <p className="linea entradilla" style={orden(1)}>Toca una estrella para volver a ella.</p>
             <Enlace href="/linea-de-tiempo" k={2}>Ver la línea de tiempo</Enlace>
           </div>
           <Suspense fallback={null}><Momentos /></Suspense>
@@ -138,7 +140,7 @@ export default async function InicioPage() {
         <div className="escena-texto">
           <Titulo firma="para ti">Escrito</Titulo>
           <p className="linea entradilla" style={orden(1)}>Una nebulosa que se abre como una rosa. Cada pétalo guarda una carta.</p>
-          <ul><Suspense fallback={cargando}><Cartas /></Suspense></ul>
+          <ul><Suspense fallback={cargando}><Cartas para={currentUserName} /></Suspense></ul>
           <Enlace href="/cartas" k={5}>Leer las cartas</Enlace>
           <div className="linea" style={orden(6)}><WishButton /></div>
         </div>

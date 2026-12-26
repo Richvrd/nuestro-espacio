@@ -22,6 +22,8 @@ export interface Composicion {
   nombres: [Circulo, Circulo];
   nombresJuntos: [Circulo, Circulo];
   constelacion: Circulo;
+  /** En vertical, tamaño de letra y altura de los rótulos sobre el corazón de Momentos. */
+  rotulos: { letra: number; y: number };
   galeria: Circulo & { giro: number; inclinacion: number };
   rosa: Circulo;
   eclipse: Circulo;
@@ -31,6 +33,26 @@ type Trio = [number, number, number];
 
 /** Debe coincidir con la consulta de medios de app/globals.css. */
 export const esVertical = (ancho: number, alto: number) => ancho / alto < 0.95;
+
+/* El corazón va de -0.74 a 1.06 veces su radio. */
+const CIMA = 0.74;
+const PUNTA = 1.06;
+
+/**
+ * Momentos en vertical: el corazón ocupa lo que queda entre los rótulos de arriba
+ * y los de abajo. Las medidas repiten las de .escena-momentos en app/globals.css.
+ */
+function repartirMomentos(ancho: number, alto: number, u: number, oy: number) {
+  const letra = Math.max(16, 19 * u);
+  const titulo = Math.max(oy + 84 * u, 74) + Math.max(36 * u, Math.min(0.088 * ancho, 34)) * 1.1;
+  const rotulo = letra * 3.7;
+  const pie = 64 + 44 + (alto <= 600 ? 0 : letra * 1.9);
+  const arriba = titulo + letra * 1.3 + rotulo + letra * 0.9;
+  const abajo = alto - pie - letra * 1.5 - rotulo - letra * 1.5;
+  const r = Math.max(40, Math.min((abajo - arriba) / (CIMA + PUNTA), ancho * 0.32));
+  const y = (arriba + abajo - r * (CIMA + PUNTA)) / 2 + r * CIMA;
+  return { constelacion: { x: ancho / 2, y, r }, rotulos: { letra, y: y - r * CIMA - letra * 0.9 } };
+}
 
 export function componer(ancho: number, alto: number): Composicion {
   const vertical = esVertical(ancho, alto);
@@ -51,7 +73,7 @@ export function componer(ancho: number, alto: number): Composicion {
       juntos: par([142, 286, 64], [268, 286, 58]),
       nombres: par([150, 272, 104], [250, 468, 100]),
       nombresJuntos: par([112, 398, 78], [290, 414, 74]),
-      constelacion: c([206, 352, 140]),
+      ...repartirMomentos(ancho, alto, u, oy),
       galeria: { ...c([206, 366, 96]), giro: 0.3, inclinacion: 0.36 },
       rosa: c([206, 300, 172]),
       eclipse: c([206, 318, 112]),
@@ -66,6 +88,7 @@ export function componer(ancho: number, alto: number): Composicion {
     nombres: par([372, 372, 168], [1068, 336, 160]),
     nombresJuntos: par([400, 372, 128], [1044, 372, 122]),
     constelacion: c([1000, 392, 240]),
+    rotulos: { letra: 0, y: 0 },
     galeria: { ...c([720, 366, 150]), giro: 0.16, inclinacion: 0.27 },
     rosa: c([1020, 398, 292]),
     eclipse: c([720, 318, 168]),
