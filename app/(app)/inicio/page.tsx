@@ -2,7 +2,9 @@ import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { USER_EMAIL_MAP } from '@/lib/constants';
 import { InicioInfinito, type EscenaInicio } from '@/modules/inicio/components/InicioInfinito';
-import { Escena, Fila, FilaCargando, orden } from '@/modules/inicio/components/Escena';
+import { AnilloFotos } from '@/modules/inicio/components/AnilloFotos';
+import { ConstelacionMomentos } from '@/modules/inicio/components/ConstelacionMomentos';
+import { Enlace, Fila, FilaCargando, Titulo, orden } from '@/modules/inicio/components/Escena';
 import { WishButton } from '@/modules/inicio/components/WishButton';
 import { Miniatura } from '@/modules/galeria/components/Miniatura';
 
@@ -17,9 +19,9 @@ async function getMomentos() {
 
 async function getFotos() {
   const supabase = await createClient();
-  const { data, count } = await supabase.from('photos').select('id, url, caption, title', { count: 'exact' })
+  const { data } = await supabase.from('photos').select('id, url, caption, title')
     .not('url', 'is', null).order('created_at', { ascending: false }).limit(5);
-  return { fotos: data || [], total: count || 0 };
+  return data || [];
 }
 
 async function getCartas() {
@@ -29,11 +31,15 @@ async function getCartas() {
   return data || [];
 }
 
-async function getCapsulas() {
+/** La próxima cápsula por abrirse. */
+async function getProximaCapsula() {
   const supabase = await createClient();
+  const ahora = new Date();
   const { data } = await supabase.from('capsules').select('id, subject, to_name, open_date')
-    .order('created_at', { ascending: false }).limit(2);
-  return data || [];
+    .eq('visible', true).gt('open_date', ahora.toISOString()).order('open_date', { ascending: true }).limit(1);
+  const capsula = data?.[0];
+  if (!capsula) return null;
+  return { ...capsula, dias: Math.ceil((new Date(capsula.open_date).getTime() - ahora.getTime()) / 86_400_000) };
 }
 
 function fecha(valor: string, opciones: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) {
@@ -46,44 +52,48 @@ function fecha(valor: string, opciones: Intl.DateTimeFormatOptions = { day: 'num
 
 async function Momentos() {
   const momentos = await getMomentos();
-  if (!momentos.length) return <Fila k={2} principal="Aún no hay momentos" detalle="El primero que guarden aparecerá aquí" lateral="" />;
-  return momentos.map((m, i) => (
-    <Fila key={m.id} k={2 + i} principal={m.title} detalle={m.description || ''} lateral={fecha(m.date)} />
-  ));
+  return (
+    <ConstelacionMomentos momentos={momentos.map(m => ({
+      id: m.id, titulo: m.title, detalle: m.description || '', fecha: fecha(m.date),
+    }))} />
+  );
 }
 
 async function Fotos() {
-  const { fotos, total } = await getFotos();
-  if (!fotos.length) return <p className="linea entradilla" style={orden(2)}>Suban su primera foto y aparecerá en este lugar.</p>;
+  const fotos = await getFotos();
+  if (!fotos.length) return <p className="linea sin-fotos" style={orden(2)}>Suban su primera foto y girará en estos anillos.</p>;
   return (
-    <>
-      <div className="abanico">
-        {fotos.map((f, i) => (
-          <figure key={f.id} className="abanico-foto" style={{ ...orden(1 + i), ...{ '--i': i - (fotos.length - 1) / 2 } }}>
-            <Miniatura src={f.url} alt={f.caption || f.title || 'Foto'} sizes="(max-width: 768px) 45vw, 280px" />
-          </figure>
-        ))}
-      </div>
-      <p className="linea abanico-total" style={orden(5)}>{total === 1 ? '1 foto guardada' : `${total} fotos guardadas`}</p>
-    </>
+    <AnilloFotos fotos={fotos.map(f => ({
+      id: f.id, imagen: <Miniatura src={f.url} alt={f.caption || f.title || 'Foto'} sizes="(max-width: 768px) 40vw, 260px" />,
+    }))} />
   );
 }
 
 async function Cartas() {
   const cartas = await getCartas();
-  if (!cartas.length) return <Fila k={2} principal="Todavía no hay cartas" detalle="Escriban la primera" lateral="" />;
+  if (!cartas.length) return <Fila k={2} principal="Todavía no hay cartas" detalle="Escriban la primera" />;
   return cartas.map((c, i) => (
     <Fila key={c.id} k={2 + i} principal={c.subject} detalle={`De ${c.from_name}`} lateral={fecha(c.created_at)} />
   ));
 }
 
-async function Capsulas() {
-  const capsulas = await getCapsulas();
-  if (!capsulas.length) return <Fila k={2} principal="Ninguna cápsula en espera" detalle="Guarden algo para el futuro" lateral="" />;
-  return capsulas.map((c, i) => (
-    <Fila key={c.id} k={2 + i} principal={c.subject} detalle={`Para ${c.to_name}`}
-      lateral={`Se abre el ${fecha(c.open_date, { day: 'numeric', month: 'short', year: 'numeric' })}`} />
-  ));
+async function Capsula() {
+  const capsula = await getProximaCapsula();
+  if (!capsula) {
+    return <div className="capsula-datos linea" style={orden(2)}><p>Ninguna cápsula en espera. Guarden algo para el futuro.</p></div>;
+  }
+  return (
+    <>
+      <p className="eclipse-dias linea" style={orden(1)}>
+        <strong>{capsula.dias}</strong>
+        <span>{capsula.dias === 1 ? 'día' : 'días'} para abrirla</span>
+      </p>
+      <div className="capsula-datos linea" style={orden(2)}>
+        <p>{capsula.subject}, para {capsula.to_name}.</p>
+        <p>La luz vuelve el {fecha(capsula.open_date, { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+      </div>
+    </>
+  );
 }
 
 const cargando = [2, 3, 4].map(k => <FilaCargando key={k} k={k} />);
@@ -97,40 +107,51 @@ export default async function InicioPage() {
 
   const escenas: EscenaInicio[] = [
     {
-      id: 'momentos', nombre: 'Momentos', color: '#8fc7ff',
+      id: 'momentos', nombre: 'Momentos',
       contenido: (
-        <Escena titulo="Lo último que vivimos" texto="Cada momento es una pieza de este reloj."
-          enlace={{ href: '/linea-de-tiempo', texto: 'Ver la línea de tiempo' }}>
-          <ul><Suspense fallback={cargando}><Momentos /></Suspense></ul>
-        </Escena>
+        <>
+          <div className="escena-texto">
+            <Titulo firma="vivimos">Las estrellas<br />que</Titulo>
+            <p className="linea entradilla" style={orden(1)}>Cada momento es una estrella. Toca una para volver a él.</p>
+            <Enlace href="/linea-de-tiempo" k={2}>Ver la línea de tiempo</Enlace>
+          </div>
+          <Suspense fallback={null}><Momentos /></Suspense>
+        </>
       ),
     },
     {
-      id: 'galeria', nombre: 'Galería', color: '#6fe0d2',
+      id: 'galeria', nombre: 'Galería',
       contenido: (
-        <Escena titulo="Lo que hemos visto" texto="La luz de cada foto ya viajó hasta aquí."
-          enlace={{ href: '/galeria', texto: 'Abrir la galería' }}>
+        <>
+          <Titulo firma="mirado juntos" salto>Lo que hemos</Titulo>
           <Suspense fallback={null}><Fotos /></Suspense>
-        </Escena>
+          <div className="galeria-pie">
+            <p className="linea entradilla" style={orden(1)}>Las fotos viajan en los anillos. Gíralos.</p>
+            <Enlace href="/galeria" k={2}>Abrir la galería</Enlace>
+          </div>
+        </>
       ),
     },
     {
-      id: 'cartas', nombre: 'Cartas', color: '#ffc48a',
+      id: 'cartas', nombre: 'Cartas',
       contenido: (
-        <Escena titulo="Palabras en órbita" texto="Siempre vuelven a pasar cerca."
-          enlace={{ href: '/cartas', texto: 'Leer las cartas' }}>
+        <div className="escena-texto">
+          <Titulo firma="para ti">Escrito</Titulo>
+          <p className="linea entradilla" style={orden(1)}>Una nebulosa que se abre como una rosa. Cada pétalo guarda una carta.</p>
           <ul><Suspense fallback={cargando}><Cartas /></Suspense></ul>
-        </Escena>
+          <Enlace href="/cartas" k={5}>Leer las cartas</Enlace>
+          <div className="linea" style={orden(6)}><WishButton /></div>
+        </div>
       ),
     },
     {
-      id: 'capsulas', nombre: 'Cápsulas', color: '#ff8193',
+      id: 'capsulas', nombre: 'Cápsulas',
       contenido: (
-        <Escena titulo="Para abrir después" texto="El tiempo las guarda hasta su fecha."
-          enlace={{ href: '/capsula', texto: 'Ver las cápsulas' }}>
-          <ul><Suspense fallback={cargando}><Capsulas /></Suspense></ul>
-          <div className="linea" style={orden(5)}><WishButton /></div>
-        </Escena>
+        <>
+          <Titulo firma="después">Para abrir</Titulo>
+          <Suspense fallback={null}><Capsula /></Suspense>
+          <Enlace href="/capsula" k={3}>Ver las cápsulas</Enlace>
+        </>
       ),
     },
   ];

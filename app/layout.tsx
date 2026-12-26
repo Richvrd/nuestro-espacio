@@ -7,12 +7,27 @@ import { LoadingProvider } from "@/contexts/LoadingContext";
 import { ToastContainer } from "@/components/ui/ToastContainer";
 import { LoadingOverlay } from "@/components/ui/LoadingOverlay";
 
-// Reloj, cifras y rótulos
-const jura = localFont({ src: "./fuentes/jura.woff2", weight: "300 700", variable: "--fuente-tiempo" });
-// Títulos
-const tenor = localFont({ src: "./fuentes/tenor-sans.woff2", weight: "400", variable: "--fuente-titulo" });
-// Lectura
-const hanken = localFont({ src: "./fuentes/hanken-grotesk.woff2", weight: "100 900", variable: "--fuente-texto" });
+// Nombres y palabras manuscritas
+const firma = localFont({ src: "./fuentes/mea-culpa.woff2", weight: "400", variable: "--fuente-firma", adjustFontFallback: false });
+// Títulos, contador e Inicio
+const titulo = localFont({
+  src: [
+    { path: "./fuentes/cormorant-400.woff2", weight: "400" },
+    { path: "./fuentes/cormorant-500.woff2", weight: "500" },
+    { path: "./fuentes/cormorant-500-cursiva.woff2", weight: "500", style: "italic" },
+  ],
+  variable: "--fuente-titulo",
+  adjustFontFallback: "Times New Roman",
+});
+// Lectura y textos pequeños
+const texto = localFont({
+  src: [
+    { path: "./fuentes/lora.woff2", weight: "400 700" },
+    { path: "./fuentes/lora-cursiva.woff2", weight: "400 700", style: "italic" },
+  ],
+  variable: "--fuente-texto",
+  adjustFontFallback: "Times New Roman",
+});
 
 export const metadata: Metadata = {
   title: "Nuestro Espacio ✦",
@@ -25,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${jura.variable} ${tenor.variable} ${hanken.variable}`}>
+    <html lang="es" className={`${firma.variable} ${titulo.variable} ${texto.variable}`}>
       <body>
         <NextTopLoader
           color="var(--gold, #c9a96e)"

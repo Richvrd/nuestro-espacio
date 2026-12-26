@@ -6,6 +6,8 @@
 export const recorrido = {
   posicion: 0,
   destino: 0,
+  /** Vueltas por arrastre lateral, en radianes: mueve los anillos y los planetas. */
+  giro: 0,
 };
 
 /** Distancia más corta de la posición a una escena, en el rango [-n/2, n/2). */
@@ -30,6 +32,7 @@ export function iniciarRecorrido(escenario: HTMLElement, { movimientoReducido, a
   let dibujada = NaN;
   let toque: { id: number; x: number; y: number; t: number; v: number; eje: '' | 'x' | 'y' } | null = null;
   let evitarClic = false;
+  let velocidadGiro = 0;
 
   /* Al soltar, se acomoda en la escena hacia la que iba el gesto. */
   function acomodar() {
@@ -56,8 +59,11 @@ export function iniciarRecorrido(escenario: HTMLElement, { movimientoReducido, a
   }
   function alPresionar(e: PointerEvent) {
     evitarClic = false;
-    if (e.pointerType === 'mouse' || !e.isPrimary) return;
+    if (!e.isPrimary || e.button !== 0) return;
+    // Los planetas se arrastran por su cuenta.
+    if ((e.target as Element).closest('[data-arrastre]')) return;
     window.clearTimeout(espera);
+    velocidadGiro = 0;
     ancla = Math.round(recorrido.destino);
     toque = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, v: 0, eje: '' };
   }
@@ -67,7 +73,8 @@ export function iniciarRecorrido(escenario: HTMLElement, { movimientoReducido, a
     const dy = e.clientY - toque.y;
     if (!toque.eje) {
       if (Math.hypot(dx, dy) < 8) return;
-      toque.eje = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      // El ratón ya tiene la rueda: al arrastrar solo gira.
+      toque.eje = e.pointerType === 'mouse' || Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
       evitarClic = true;
     }
     if (toque.eje === 'y') {
@@ -75,6 +82,11 @@ export function iniciarRecorrido(escenario: HTMLElement, { movimientoReducido, a
       const dt = Math.max(e.timeStamp - toque.t, 4);
       toque.v = toque.v * 0.4 + (avance / dt) * 0.6;
       empujar(avance);
+    } else if (!movimientoReducido) {
+      const giro = (dx / Math.min(escenario.clientWidth, 900)) * 3.6;
+      const dt = Math.max((e.timeStamp - toque.t) / 1000, 0.008);
+      velocidadGiro = limitar(velocidadGiro * 0.5 + (giro / dt) * 0.5, -7, 7);
+      recorrido.giro += giro;
     }
     toque.x = e.clientX;
     toque.y = e.clientY;
@@ -107,6 +119,10 @@ export function iniciarRecorrido(escenario: HTMLElement, { movimientoReducido, a
     cuadro = requestAnimationFrame(animar);
     const dt = Math.min((ahora - ultimo) / 1000, 0.05);
     ultimo = ahora;
+    if (!toque) {
+      recorrido.giro += velocidadGiro * dt;
+      velocidadGiro *= Math.exp(-dt * 1.6);
+    }
     const falta = recorrido.destino - recorrido.posicion;
     if (movimientoReducido) recorrido.posicion = Math.round(recorrido.destino);
     else if (Math.abs(falta) < 0.0004) recorrido.posicion = recorrido.destino;
@@ -143,7 +159,7 @@ export function iniciarRecorrido(escenario: HTMLElement, { movimientoReducido, a
       window.removeEventListener('pointercancel', alSoltar);
       escenario.removeEventListener('click', alHacerClic, true);
       window.removeEventListener('keydown', alTeclear);
-      recorrido.posicion = recorrido.destino = 0;
+      recorrido.posicion = recorrido.destino = recorrido.giro = 0;
     },
   };
 }

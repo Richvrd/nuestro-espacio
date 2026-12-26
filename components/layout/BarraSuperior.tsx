@@ -45,9 +45,10 @@ export function BarraSuperior() {
     return (
       <Link key={href} href={href} className={`barra-enlace${activa ? ' activa' : ''}`} aria-current={activa ? 'page' : undefined}
         style={{ '--n': i } as CSSProperties} onClick={() => setAbierto(false)}>
-        <span className="barra-orbita" aria-hidden="true" />
-        {/* El nombre rueda al pasar el cursor */}
-        <span className="barra-nombre" data-nombre={nombre}><span>{nombre}</span></span>
+        {nombre}
+        <svg className="barra-trazo" viewBox="0 0 60 9" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M1 6C18 0 26 2 30 5c4 3 12 5 29-1" pathLength={1} />
+        </svg>
       </Link>
     );
   });
@@ -55,7 +56,6 @@ export function BarraSuperior() {
   return (
     <header className={`barra${ruta === '/inicio' ? ' barra-inicio' : ''}${abierto ? ' abierta' : ''}`}>
       <Link href="/inicio" className="barra-marca" onClick={() => setAbierto(false)}>
-        <span className="binaria" aria-hidden="true"><i /><i /></span>
         Nuestro Espacio
       </Link>
 
@@ -72,7 +72,7 @@ export function BarraSuperior() {
 
       <div id="menu-paginas" className="menu-paginas" ref={menuRef} inert={!abierto}>
         <nav aria-label="Páginas">{enlaces}</nav>
-        <button type="button" onClick={salir}>Volver a la Tierra (salir)</button>
+        <button type="button" onClick={salir}>Salir</button>
       </div>
     </header>
   );

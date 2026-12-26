@@ -6,39 +6,27 @@ export function orden(k: number) {
   return { '--k': k } as CSSProperties;
 }
 
-interface EscenaProps {
-  titulo: string;
-  texto: string;
-  enlace: { href: string; texto: string };
-  children: ReactNode;
+/** Título con su parte manuscrita. */
+export function Titulo({ children, firma, salto }: { children: ReactNode; firma: string; salto?: boolean }) {
+  return <h2 className="linea" style={orden(0)}>{children}{salto ? <br /> : ' '}<em>{firma}</em></h2>;
 }
 
-/** Título, texto, contenido y enlace, con entrada escalonada. */
-export function Escena({ titulo, texto, enlace, children }: EscenaProps) {
-  return (
-    <div className="escena-texto">
-      <h2 className="linea" style={orden(0)}>{titulo}</h2>
-      <p className="linea entradilla" style={orden(1)}>{texto}</p>
-      <div className="escena-cuerpo">{children}</div>
-      <p className="linea" style={orden(6)}>
-        <Link href={enlace.href} className="enlace-estrella">{enlace.texto}</Link>
-      </p>
-    </div>
-  );
+export function Enlace({ href, children, k = 6 }: { href: string; children: ReactNode; k?: number }) {
+  return <p className="linea linea-enlace" style={orden(k)}><Link href={href} className="enlace-inicio">{children}</Link></p>;
 }
 
 interface FilaProps {
   k: number;
   principal: string;
   detalle: string;
-  lateral: string;
+  lateral?: string;
 }
 
 export function Fila({ k, principal, detalle, lateral }: FilaProps) {
   return (
     <li className="linea fila" style={orden(k)}>
       <span className="fila-principal">{principal}</span>
-      <span className="fila-lateral">{lateral}</span>
+      {lateral && <span className="fila-lateral">{lateral}</span>}
       <span className="fila-detalle">{detalle}</span>
     </li>
   );

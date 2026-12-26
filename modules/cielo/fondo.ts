@@ -1,31 +1,22 @@
+import { Mesh, NoBlending, Points, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer } from 'three';
+import { PLANO, geometria, hornear, luz, rgb } from './base';
 import {
-  Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Points, RepeatWrapping, Scene,
-  ShaderMaterial, Vector2, WebGLRenderer, WebGLRenderTarget,
-} from 'three';
-import { geometria, luz, rgb } from './base';
-import {
-  DESTELLOS_FRAG, DESTELLOS_VERT, ESTRELLAS_FRAG, ESTRELLAS_VERT, FONDO_FRAG, FRANJA,
+  DESTELLOS_FRAG, DESTELLOS_VERT, ESTRELLAS_FRAG, ESTRELLAS_VERT, FONDO_FRAG,
   FUGACES_FRAG, FUGACES_VERT, NEBULOSA_FRAG, PANTALLA_VERT,
 } from './sombreadores';
 
-/* Temperaturas reales de estrellas, de azul a naranja, según su frecuencia a simple vista. */
-const TEMPERATURAS = [0xa9c4ff, 0xc4d6ff, 0xe3ebff, 0xffffff, 0xfff6ea, 0xffe6c4, 0xffcf9b, 0xffb27a].map(rgb);
+/* Marfil, rosa y dorado, con unas pocas estrellas frías como en el cielo real. */
+const TONOS = [0xfff0de, 0xfffaf4, 0xffd6be, 0xffe2b0, 0xfff6ea, 0xd6e8ec].map(rgb);
 
 function crearEstrellas(cantidad: number) {
   const lugar = new Float32Array(cantidad * 3);
   const color = new Float32Array(cantidad * 3);
   const rasgos = new Float32Array(cantidad * 3);
   for (let i = 0; i < cantidad; i++) {
-    const x = Math.random();
-    let y = Math.random();
-    if (i % 5 < 2) {
-      const campana = (Math.random() + Math.random() + Math.random()) / 1.5 - 1;
-      y = FRANJA.base + FRANJA.onda * Math.sin(x * Math.PI * 2) + campana * 0.24;
-    }
-    // Pocas brillantes y muchas tenues, como en el cielo.
+    // Pocas brillantes y muchas tenues.
     const magnitud = i < cantidad * 0.008 ? 0.7 + Math.random() * 0.3 : Math.random() ** 5 * 0.54;
-    lugar.set([x, y - Math.floor(y), Math.random() ** 2], i * 3);
-    TEMPERATURAS[Math.floor(Math.random() * TEMPERATURAS.length)].toArray(color, i * 3);
+    lugar.set([Math.random(), Math.random(), Math.random() ** 2], i * 3);
+    TONOS[Math.floor(Math.random() * TONOS.length)].toArray(color, i * 3);
     rasgos.set([magnitud, 0.6 + Math.random() * 3.2, Math.random()], i * 3);
   }
   return geometria({ position: [lugar, 3], color: [color, 3], rasgos: [rasgos, 3] });
@@ -38,7 +29,9 @@ function crearFugaces(cantidad: number) {
     puntos.push(0, -1, n, 1.04, -1, n, 1.04, 1, n, 0, 1, n);
     indices.push(...[0, 1, 2, 0, 2, 3].map(i => i + n * 4));
   }
-  return geometria({ position: [new Float32Array(puntos), 3] }, indices);
+  const geo = geometria({ position: [new Float32Array(puntos), 3] });
+  geo.setIndex(indices);
+  return geo;
 }
 
 /** Nebulosa, estrellas, destellos y estrellas fugaces. */
@@ -50,27 +43,18 @@ export function crearFondo(renderer: WebGLRenderer, escena: Scene, movil: boolea
   const uDesvio = { value: new Vector2() };
   const uAspecto = { value: new Vector2(1, 1) };
   const uTamano = { value: new Vector2(1, 1) };
+  const uFoco = { value: new Vector4(0, 0, 1, 1) };
+  const uFoco2 = { value: new Vector3(0, 0, 1) };
+  const uFuerza = { value: 0.3 };
 
-  // La nebulosa se dibuja una vez; después solo se lee la textura.
-  const textura = new WebGLRenderTarget(movil ? 512 : 1024, movil ? 512 : 1024, { depthBuffer: false });
-  textura.texture.wrapS = textura.texture.wrapT = RepeatWrapping;
-  const plano = new PlaneGeometry(1, 1);
-  const previa = new Scene();
-  const pintura = new ShaderMaterial({ vertexShader: PANTALLA_VERT, fragmentShader: NEBULOSA_FRAG, blending: NoBlending, depthTest: false });
-  const lienzo = new Mesh(plano, pintura);
-  lienzo.frustumCulled = false;
-  previa.add(lienzo);
-  renderer.setRenderTarget(textura);
-  renderer.render(previa, new OrthographicCamera());
-  renderer.setRenderTarget(null);
-  pintura.dispose();
-
-  const nebulosa = new Mesh(plano, new ShaderMaterial({
+  const lado = movil ? 512 : 1024;
+  const mapa = hornear(renderer, NEBULOSA_FRAG, lado, lado, { uCeldas: { value: movil ? 3 : 4 } });
+  const nebulosa = new Mesh(PLANO(), new ShaderMaterial({
     vertexShader: PANTALLA_VERT, fragmentShader: FONDO_FRAG, blending: NoBlending, depthTest: false, depthWrite: false,
-    uniforms: { uMapa: { value: textura.texture }, uDesvio, uAspecto, uBrillo },
+    uniforms: { uMapa: { value: mapa.texture }, uDesvio, uAspecto, uTamano, uBrillo, uFoco, uFoco2, uFuerza },
   }));
   const estrellas = new Points(
-    crearEstrellas(movil ? 1100 : 2600),
+    crearEstrellas(movil ? 1000 : 2300),
     luz(ESTRELLAS_VERT, ESTRELLAS_FRAG, { uDesvio, uAspecto, uTiempo, uPixel, uBrillo }),
   );
   const destellos = new Points(
@@ -87,13 +71,13 @@ export function crearFondo(renderer: WebGLRenderer, escena: Scene, movil: boolea
   });
 
   return {
-    uTiempo, uPixel, uBrillo, uLluvia, uDesvio,
+    uTiempo, uPixel, uBrillo, uLluvia, uDesvio, uTamano, uFoco, uFoco2, uFuerza,
     ajustar(ancho: number, alto: number) {
       uTamano.value.set(ancho, alto);
       // Proporción del trozo de cielo visible, para que no se estire.
       const mayor = Math.max(ancho, alto);
       uAspecto.value.set(ancho / mayor, alto / mayor);
     },
-    destruir: () => textura.dispose(),
+    destruir: () => mapa.dispose(),
   };
 }

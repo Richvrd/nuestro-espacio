@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 /**
  * cargando: three.js todavía no llega (el fondo queda liso y el cielo aparece con un fundido).
  * activo:   la escena 3D está dibujando.
- * respaldo: sin WebGL o falló la carga; se usan StarField y OrbitCanvas.
+ * respaldo: sin WebGL o falló la carga; se usan StarField y planetas en CSS.
  */
 export type EstadoCielo = 'cargando' | 'activo' | 'respaldo';
 

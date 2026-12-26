@@ -1,11 +1,12 @@
-import { Mesh, PerspectiveCamera, Points, LineSegments, Scene, Vector2, WebGLRenderer } from 'three';
-import { VUELTA } from './base';
+import { Camera, LineSegments, Mesh, Points, Scene, Vector2, WebGLRenderer } from 'three';
+import { COUPLE } from '@/lib/constants';
+import { crearAstros, ESCENAS, suave } from './astros';
+import { componer, type Composicion } from './composicion';
 import { crearFondo } from './fondo';
-import { recorrido } from './recorrido';
-import { crearReloj } from './reloj';
+import { distancia, recorrido } from './recorrido';
 
 export interface EscenaCielo {
-  /** Cambia de página: en Inicio se ve el reloj; en el resto, solo el cielo. */
+  /** Cambia de página: en Inicio se ven los astros; en el resto, solo el cielo. */
   setRuta(ruta: string): void;
   destruir(): void;
 }
@@ -15,11 +16,29 @@ interface Opciones {
   alPerderContexto: () => void;
 }
 
-const FOV = 50;
-const CAMARA_Z = 10;
-const MEDIO_ALTO = Math.tan((FOV * Math.PI) / 360) * CAMARA_Z;
-const ENTRADA = 2.6; // segundos que tarda en armarse el reloj
+/** Segundos de la animación de entrada. Igual que --entrada en app/globals.css. */
+const ENTRADA = 4.4;
 const SELECTOR_VENTANA = '.modal-backdrop, .pelicula-search-overlay, .cartas-composer-overlay, #lightbox';
+
+/* Nubes de cada escena, en fracciones de pantalla: centro y radios de la
+   principal; centro y radio de la segunda (en fracción del lado mayor); fuerza. */
+type Nubes = [number, number, number, number, number, number, number, number];
+const NUBES: { ancha: Nubes[]; alta: Nubes[] } = {
+  ancha: [
+    [0.5, 0.38, 0.39, 0.32, 0.86, 0.69, 0.26, 0.72],
+    [0.69, 0.47, 0.28, 0.4, 0.12, 0.86, 0.29, 0.62],
+    [0.5, 0.49, 0.39, 0.32, 0.14, 0.2, 0.29, 0.6],
+    [0.7, 0.48, 0.29, 0.42, 0.18, 0.74, 0.29, 0.5],
+    [0.5, 0.43, 0.43, 0.3, 0.83, 0.79, 0.26, 0.55],
+  ],
+  alta: [
+    [0.52, 0.36, 0.61, 0.38, 0.8, 0.14, 0.26, 0.72],
+    [0.5, 0.38, 0.58, 0.3, 0.15, 0.88, 0.3, 0.62],
+    [0.5, 0.47, 0.63, 0.28, 0.15, 0.14, 0.28, 0.6],
+    [0.5, 0.35, 0.56, 0.28, 0.15, 0.81, 0.3, 0.5],
+    [0.5, 0.38, 0.68, 0.26, 0.8, 0.81, 0.28, 0.55],
+  ],
+};
 
 /** Lanza un error si el navegador no puede crear un contexto WebGL. */
 export function crearEscena(contenedor: HTMLElement, opciones: Opciones): EscenaCielo {
@@ -32,23 +51,19 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
   contenedor.appendChild(lienzo);
 
   const escena = new Scene();
-  const camara = new PerspectiveCamera(FOV, 1, 0.1, 80);
+  const camara = new Camera(); // los sombreadores trabajan en píxeles de pantalla
   const fondo = crearFondo(renderer, escena, movil, movimientoReducido);
-  const reloj = crearReloj(movil, movimientoReducido);
-  escena.add(reloj.grupo);
-  reloj.uEscala.value = CAMARA_Z;
+  const astros = crearAstros(renderer, fondo.uTamano, movil, movimientoReducido);
+  escena.add(astros.grupo);
+  let comp: Composicion | null = null;
 
   let enInicio = false;
-  let entrada = movimientoReducido ? 1 : 0;
+  /** null: Inicio todavía no avisó que está listo. */
+  let entrada: number | null = null;
   let desvioRuta = 0;
   let desvioActual = 0;
   let avance = 0;
-  let giro = 0;
-  let velocidadGiro = 0;
   const puntero = new Vector2();
-  const punteroSuave = new Vector2();
-  let punteroActivo = false;
-  let corazonActivo = false;
   let brilloHasta = 0;
   let lluviaHasta = 0;
   let cuadro = 0;
@@ -65,47 +80,53 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
     if (!ancho || !alto) return;
     renderer.setPixelRatio(densidad);
     renderer.setSize(ancho, alto);
-    fondo.uPixel.value = reloj.uPixel.value = densidad;
-    camara.aspect = ancho / alto;
-    camara.updateProjectionMatrix();
+    fondo.uPixel.value = astros.uPixel.value = densidad;
     fondo.ajustar(ancho, alto);
-    reloj.ajustar(MEDIO_ALTO * camara.aspect, MEDIO_ALTO);
+    comp = componer(ancho, alto);
+    astros.ajustar(comp);
     if (movimientoReducido) dibujar(0);
+  }
+
+  function iluminar(suaviza: number) {
+    if (!comp) return;
+    const lista = comp.vertical ? NUBES.alta : NUBES.ancha;
+    const base = Math.floor(avance);
+    const x = lista[((base % ESCENAS) + ESCENAS) % ESCENAS];
+    const y = lista[(((base + 1) % ESCENAS) + ESCENAS) % ESCENAS];
+    const f = suave(avance - base);
+    const [cx, cy, rx, ry, dx, dy, dr, fuerza] = x.map((v, i) => v + (y[i] - v) * f);
+    const { ancho, alto } = comp;
+    fondo.uFoco.value.set(cx * ancho, cy * alto, rx * ancho, ry * alto);
+    fondo.uFoco2.value.set(dx * ancho, dy * alto, dr * Math.max(ancho, alto));
+    // En las demás páginas la nebulosa se atenúa para que el texto se lea.
+    const meta = enInicio ? fuerza * (0.4 + 0.6 * suave(entrada ?? 0, 0.1, 0.8)) : 0.3;
+    fondo.uFuerza.value += (meta - fondo.uFuerza.value) * suaviza;
   }
 
   function dibujar(dt: number) {
     const hacia = (ritmo: number) => (movimientoReducido ? 1 : 1 - Math.exp(-dt * ritmo));
     const ahora = performance.now();
     desvioActual += (desvioRuta - desvioActual) * hacia(2.5);
-    punteroSuave.lerp(puntero, hacia(4));
-    if (!arrastre) {
-      giro += velocidadGiro * dt;
-      velocidadGiro *= Math.exp(-dt * 1.8);
-      const frente = Math.round(giro / VUELTA) * VUELTA;
-      giro += (frente - giro) * (1 - Math.exp(-dt * 1.1));
-    }
+    astros.uPuntero.value.lerp(puntero, hacia(4));
+    const { x, y } = astros.uPuntero.value;
     fondo.uBrillo.value += ((ahora < brilloHasta ? 0.8 : 0) - fondo.uBrillo.value) * hacia(4);
     fondo.uLluvia.value = ahora < lluviaHasta ? 1 : 0;
-    reloj.uCorazon.value += ((corazonActivo ? 1 : 0) - reloj.uCorazon.value) * hacia(2.4);
 
-    const t = (reloj.uTiempo.value = fondo.uTiempo.value);
-    avance = enInicio ? recorrido.posicion : avance;
+    const t = (astros.uTiempo.value = fondo.uTiempo.value);
+    if (enInicio) avance = recorrido.posicion;
     fondo.uDesvio.value.set(
-      desvioActual + t * 0.0012 - giro * 0.1 - punteroSuave.x * 0.02 + Math.sin(avance * VUELTA / 5) * 0.12,
-      -avance * 0.55 - punteroSuave.y * 0.02,
+      desvioActual + t * 0.0012 - recorrido.giro * 0.06 - x * 0.02 + Math.sin((avance * Math.PI * 2) / ESCENAS) * 0.12,
+      -avance * 0.55 + y * 0.02,
     );
+    iluminar(hacia(3));
 
-    reloj.grupo.visible = enInicio;
-    if (enInicio) {
-      entrada = Math.min(1, entrada + dt / ENTRADA);
-      reloj.actualizar(recorrido.posicion, giro + punteroSuave.x * 0.1, entrada, dt);
-      const r = reloj.radio();
-      if (punteroActivo) {
-        reloj.uPuntero.value.set((puntero.x * MEDIO_ALTO * camara.aspect) / r, (puntero.y * MEDIO_ALTO) / r);
-      } else reloj.uPuntero.value.set(9, 9);
+    astros.grupo.visible = enInicio && entrada !== null;
+    if (enInicio && entrada !== null) {
+      // Si la persona sigue de largo, la entrada termina antes.
+      const prisa = Math.abs(distancia(avance, 0, ESCENAS)) > 0.04 ? 5 : 1;
+      entrada = Math.min(1, entrada + (dt * prisa) / ENTRADA);
+      astros.actualizar(entrada, dt);
     }
-    camara.position.set(punteroSuave.x * 0.2, punteroSuave.y * 0.15, CAMARA_Z);
-    camara.lookAt(0, 0, 0);
     renderer.render(escena, camara);
   }
 
@@ -132,59 +153,32 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
     }
   }
 
-  /* Con movimiento reducido no hay animación: un dibujo por segundo para el reloj. */
-  let intervalo = 0;
+  /* Con movimiento reducido no hay animación: solo se dibuja cuando algo cambia. */
   function reanudar() {
     cancelAnimationFrame(cuadro);
-    window.clearInterval(intervalo);
     if (document.hidden) return;
     if (movimientoReducido) {
       dibujar(0);
-      intervalo = window.setInterval(() => { if (enInicio) dibujar(0); }, 1000);
       return;
     }
     ultimo = performance.now();
     cuadro = requestAnimationFrame(animar);
   }
 
-  /* ── Interacción: arrastrar de lado gira el reloj ── */
-  let arrastre: { id: number; x: number; y: number; t: number; gira: boolean } | null = null;
-
-  function alPresionar(e: PointerEvent) {
-    if (movimientoReducido || !enInicio || !e.isPrimary || e.button !== 0) return;
-    if (!(e.target as Element).closest('.escenario') || (e.pointerType === 'mouse' && (e.target as Element).closest('a, button'))) return;
-    arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, gira: e.pointerType === 'mouse' };
-    velocidadGiro = 0;
-  }
   function alMover(e: PointerEvent) {
-    if (movimientoReducido) return;
-    punteroActivo = true;
-    if (e.pointerType === 'mouse' || arrastre) {
-      puntero.set((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2);
-    }
-    if (!arrastre || arrastre.id !== e.pointerId) return;
-    const dx = e.clientX - arrastre.x;
-    if (!arrastre.gira) {
-      const dy = e.clientY - arrastre.y;
-      if (Math.hypot(dx, dy) < 8) return;
-      if (Math.abs(dy) > Math.abs(dx)) { arrastre = null; return; }
-      arrastre.gira = true;
-    }
-    const delta = (dx / contenedor.clientWidth) * Math.PI * 1.2;
-    const dt = Math.max((e.timeStamp - arrastre.t) / 1000, 0.008);
-    giro += delta;
-    velocidadGiro = Math.max(-6, Math.min(6, velocidadGiro * 0.5 + (delta / dt) * 0.5));
-    arrastre.x = e.clientX;
-    arrastre.t = e.timeStamp;
+    if (movimientoReducido || e.pointerType !== 'mouse') return;
+    puntero.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
   }
-  function alSoltar(e: PointerEvent) {
-    if (e.pointerType !== 'mouse') { punteroActivo = false; puntero.set(0, 0); }
-    if (arrastre?.id === e.pointerId) arrastre = null;
+  function alEntrar() {
+    entrada = movimientoReducido ? 1 : 0;
+    const familia = getComputedStyle(document.documentElement).getPropertyValue('--fuente-firma').trim() || 'cursive';
+    document.fonts.load(`100px ${familia}`, COUPLE.name1).catch(() => {}).then(() => {
+      if (!destruida) astros.escribir([COUPLE.name1, COUPLE.name2], familia);
+    });
+    if (movimientoReducido) dibujar(0);
   }
   function alCambiarCorazon(e: Event) {
-    corazonActivo = !!(e as CustomEvent).detail?.active;
-    if (corazonActivo && !movimientoReducido) brilloHasta = performance.now() + 2800;
-    if (movimientoReducido) dibujar(0);
+    if ((e as CustomEvent).detail?.active && !movimientoReducido) brilloHasta = performance.now() + 2800;
   }
   function alLlover() { lluviaHasta = performance.now() + 5000; }
   function alAvanzar() { if (movimientoReducido) dibujar(0); }
@@ -195,10 +189,8 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
 
   const observador = new ResizeObserver(ajustar);
   observador.observe(contenedor);
-  window.addEventListener('pointerdown', alPresionar);
   window.addEventListener('pointermove', alMover, { passive: true });
-  window.addEventListener('pointerup', alSoltar);
-  window.addEventListener('pointercancel', alSoltar);
+  window.addEventListener('inicio:entrar', alEntrar);
   document.addEventListener('visibilitychange', reanudar);
   window.addEventListener('celebracion:heart-mode', alCambiarCorazon);
   window.addEventListener('celebracion:storm-start', alLlover);
@@ -208,22 +200,10 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
   ajustar();
   reanudar();
 
-  // El número se dibuja con la tipografía del reloj; se repite cuando termina de cargar.
-  const familia = getComputedStyle(document.documentElement).getPropertyValue('--fuente-tiempo').trim();
-  if (familia) {
-    document.fonts.load(`600 100px ${familia}`, '0123456789').then(() => {
-      if (destruida) return;
-      reloj.reescribir();
-      if (movimientoReducido) dibujar(0);
-    }).catch(() => {});
-  }
-
   return {
     setRuta(ruta) {
-      const antes = enInicio;
       enInicio = ruta === '/inicio';
-      if (enInicio && !antes && !movimientoReducido) entrada = 0;
-      arrastre = null;
+      if (!enInicio) entrada = null;
       let suma = 0;
       for (const letra of ruta) suma = (suma * 31 + letra.charCodeAt(0)) % 97;
       desvioRuta = enInicio ? 0 : 0.15 + (suma / 97) * 0.5;
@@ -232,12 +212,9 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
     destruir() {
       destruida = true;
       cancelAnimationFrame(cuadro);
-      window.clearInterval(intervalo);
       observador.disconnect();
-      window.removeEventListener('pointerdown', alPresionar);
       window.removeEventListener('pointermove', alMover);
-      window.removeEventListener('pointerup', alSoltar);
-      window.removeEventListener('pointercancel', alSoltar);
+      window.removeEventListener('inicio:entrar', alEntrar);
       document.removeEventListener('visibilitychange', reanudar);
       window.removeEventListener('celebracion:heart-mode', alCambiarCorazon);
       window.removeEventListener('celebracion:storm-start', alLlover);
@@ -250,6 +227,7 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
         }
       });
       fondo.destruir();
+      astros.destruir();
       renderer.dispose();
       renderer.forceContextLoss();
       lienzo.remove();

@@ -29,7 +29,7 @@ Private couple's web app (Sarai ♥ Ricardo). All UI text is in Spanish. Feature
 - **Dev LAN access**: `allowedDevOrigins: ['192.168.0.12', '*']` in `next.config.ts`
 - **Server action limit**: `bodySizeLimit: '10mb'` (for image uploads)
 - **Image compression**: client-side Canvas API at `lib/compressImage.ts` (WebP, max 1920px, ~200-400KB output). Falls back to original on error.
-- **Styling**: Custom CSS in `app/globals.css` (CSS custom properties — `--gold`, `--rose`, `--surface`, etc.; serif/body/mono font stacks). Tailwind is installed but unused in templates.
+- **Styling**: Custom CSS in `app/globals.css` (CSS custom properties — `--gold`, `--rose`, `--surface`, etc.; `--firma` Mea Culpa, `--serif` Cormorant Garamond, `--body`/`--mono` Lora, all local in `app/fuentes/`). Tailwind is installed but unused in templates.
 
 ## Module architecture (target from `estructura.txt`)
 Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.ts` (`'use server'`), `types.ts`, and barrel `index.ts`.
@@ -37,8 +37,8 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 | Module | Status | Key files |
 |--------|--------|-----------|
 | `galeria` | Complete | types.ts, actions.ts (CRUD), useFotos.ts, GaleriaGrid/FotoCard/AlbumCard/FotoModal/AlbumModal/UploadModal/Lightbox |
-| `inicio` | Has components | InicioInfinito (escenas + contador), Escena/Fila, AnniversaryEvent, WishButton (used in `app/(app)/inicio/page.tsx`) |
-| `cielo` | Complete | escena.ts (three.js, un solo lienzo en el layout), fondo.ts (nebulosa, estrellas, destellos, fugaces), reloj.ts (anillos y número de estrellas), recorrido.ts (desplazamiento infinito), sombreadores.ts (GLSL), CieloEspacial |
+| `inicio` | Has components | InicioInfinito (recorrido + escenas), Pareja (nombres y planetas), Contador, ConstelacionMomentos, AnilloFotos, Escena/Fila, Luna, AnniversaryEvent, WishButton (used in `app/(app)/inicio/page.tsx`) |
+| `cielo` | Complete | escena.ts (three.js, un solo lienzo en el layout), fondo.ts (nebulosa, estrellas, destellos, fugaces), astros.ts (planetas, órbita, rosa, eclipse, polvo), composicion.ts (posiciones compartidas entre 3D y HTML), pareja.ts (nombre encendido, arrastre, encuentro), letras.ts, recorrido.ts (desplazamiento infinito y giro), sombreadores.ts (GLSL), CieloEspacial |
 | `capsula` | Complete | types.ts, actions.ts (CRUD + encryption), useCapsulas.ts, CapsulasApp/CapsulaCard/NuevaCapsulaModal/ConfirmModal/SealedModal/ReaderModal/CosmosModal |
 | `cartas` | Complete | types.ts, actions.ts (CRUD), CartasApp, LetterReaderModal, WriteLetterModal |
 | `timeline` | Complete | types.ts, actions.ts (CRUD), useMoments.ts, TimelineApp/YearFilter/TimelineView/MomentCard/MomentNode/AddBetweenButton/YearSeparator/MomentModal/DeleteConfirmModal |

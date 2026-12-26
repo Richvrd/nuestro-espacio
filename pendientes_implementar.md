@@ -73,7 +73,9 @@ marcarla como ✅ Completada.
 ### 13. Cápsulas en órbita
 - Estado: ⏳ Pendiente
 
-### 14. Concepto «reloj orbital» para Inicio
-- Estado: 🔎 En revisión de ricardo (rama `inicio-reloj-orbital`)
-- Reemplaza el Inicio de la tarea 11: contador formado por estrellas, anillos 3D que se transforman, desplazamiento infinito y barra superior.
-- Fuentes nuevas en `app/fuentes/` (Jura, Tenor Sans, Hanken Grotesk) y paleta nueva en `app/globals.css`.
+### 14. Inicio de los dos planetas
+- Estado: 🔎 Diseño aprobado por ricardo en imágenes; falta que revise la demostración (rama `inicio-dos-planetas`)
+- Reemplaza el Inicio de la tarea 11 y el concepto «reloj orbital», que no se aprobó.
+- Dos planetas en una órbita de infinito que se vuelve corazón, nombres interactivos en caligrafía, entrada animada, contador de años, meses, días y hora, desplazamiento infinito y barra superior.
+- Fuentes en `app/fuentes/` (Mea Culpa, Cormorant Garamond, Lora) y paleta original en `app/globals.css`.
+- Pendiente: probar en celular real y Safari.
