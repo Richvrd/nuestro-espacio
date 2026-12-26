@@ -82,14 +82,19 @@ marcarla como ✅ Completada.
 - Pendiente: probar en Safari y que ricardo confirme la nebulosa en su celular.
 
 ### 15. Señal entre planetas («¿Estás pensando en mí?»)
-- Estado: 🔎 Funciona y guarda señales en el PR 2; los correos son la tarea 16
+- Estado: 🔎 Funciona y guarda señales en el PR 2; los correos son la tarea 17
 - Mantener presionado el planeta propio envía una estrella con un mensaje propio o al azar. Recarga de 6 horas que se ve como una luna. Si las dos señales salen con menos de 10 minutos de diferencia, los planetas se funden en un corazón que late, con el mensaje de cada quien a un lado (reemplaza al eclipse, a pedido de ricardo).
 - Mensaje propio de hasta 400 caracteres, con el límite a la vista en el campo. Los largos se leen con «Leer completo».
 - Tabla `public.senales` creada en Supabase el 2026-12-26: recarga de 6 horas validada en la base de datos y acceso solo para las dos cuentas.
 - Pendiente: al publicar, comprobar que no se vean los controles de prueba.
 - **Correos: no enviar ninguno a Sarai mientras sean pruebas.** Si hace falta probar, solo a Ricardo.
 
-### 16. Correos
+### 16. Datos solo para las dos cuentas
+- Estado: ✅ Completada (2026-12-26, en la base de datos real)
+- Cartas, fotos, álbumes, momentos, cápsulas y el depósito de fotos exigen una de las dos cuentas.
+- Verificado: sin sesión no se ve ninguna fila; con cada cuenta se ven todas.
+
+### 17. Correos
 - Estado: 🔎 Envío de prueba listo; falta que ricardo cree la cuenta de Resend y confirme el correo en Gmail
 - Diseño aprobado por ricardo el 2026-12-26. Una función de envío y una plantilla para todas las secciones: `docs/correos.md`.
 - **Solo se envía a ricardo, y el sitio publicado no envía ninguno.** El envío a Sarai se activa cuando él lo pida, después de verificar el dominio.
