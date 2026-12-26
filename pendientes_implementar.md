@@ -95,6 +95,6 @@ marcarla como ✅ Completada.
 - Verificado: sin sesión no se ve ninguna fila; con cada cuenta se ven todas.
 
 ### 17. Correos
-- Estado: 🔎 Envío de prueba listo; falta que ricardo cree la cuenta de Resend y confirme el correo en Gmail
+- Estado: 🔎 Prueba real recibida y aprobada por ricardo (2026-12-26); falta activarlo para Sarai, cuando él lo pida
 - Diseño aprobado por ricardo el 2026-12-26. Una función de envío y una plantilla para todas las secciones: `docs/correos.md`.
 - **Solo se envía a ricardo, y el sitio publicado no envía ninguno.** El envío a Sarai se activa cuando él lo pida, después de verificar el dominio.
