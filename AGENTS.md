@@ -30,6 +30,7 @@ Private couple's web app (Sarai ♥ Ricardo). All UI text is in Spanish. Feature
 - **Supabase**: `@supabase/ssr` for cookie-based auth; clients at `lib/supabase/client.ts` (browser) and `lib/supabase/server.ts` (server). Auth: login page + OAuth callback. Route protection in `(app)/` layout.
 - **Env**: `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`
 - **Supabase MCP**: this project uses `supabase_espacio` (project `xcrzztzqbatblxwxsqpn`, same as `NEXT_PUBLIC_SUPABASE_URL`); `supabase_falabella` belongs to another project — ignore it. `vercel_mcp` is also available.
+- **Permisos de datos**: cartas, fotos, álbumes, momentos, cápsulas, señales y el depósito `photos` solo admiten a las dos cuentas de la pareja (`supabase/migrations/`). Toda tabla nueva debe seguir la misma regla; nunca una política `true` para `public`. Guardar cada migración en esa carpeta con el mismo nombre que en Supabase.
 - **Path alias**: `@/*` maps to project root
 - **Dev LAN access**: `allowedDevOrigins: ['192.168.0.12', '*']` in `next.config.ts`
 - **Server action limit**: `bodySizeLimit: '10mb'` (for image uploads)

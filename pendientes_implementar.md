@@ -88,3 +88,8 @@ marcarla como ✅ Completada.
 - Tabla `public.senales` creada en Supabase el 2026-12-26: recarga de 6 horas validada en la base de datos y acceso solo para las dos cuentas.
 - Pendiente: avisar por correo. Al publicar, comprobar que no se vean los controles de prueba.
 - **Correos: no enviar ninguno a Sarai mientras sean pruebas.** Si hace falta probar, solo a Ricardo.
+
+### 16. Datos solo para las dos cuentas
+- Estado: ✅ Completada (2026-12-26, en la base de datos real)
+- Cartas, fotos, álbumes, momentos, cápsulas y el depósito de fotos exigen una de las dos cuentas.
+- Verificado: sin sesión no se ve ninguna fila; con cada cuenta se ven todas.
