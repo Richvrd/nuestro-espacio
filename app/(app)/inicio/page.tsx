@@ -6,6 +6,8 @@ import { AnilloFotos } from '@/modules/inicio/components/AnilloFotos';
 import { ConstelacionMomentos } from '@/modules/inicio/components/ConstelacionMomentos';
 import { Enlace, Fila, FilaCargando, Titulo, orden } from '@/modules/inicio/components/Escena';
 import { SenalPlanetas } from '@/modules/senal/components/SenalPlanetas';
+import { obtenerSenales } from '@/modules/senal/actions';
+import { EN_PRUEBAS } from '@/modules/senal/entorno';
 import { Miniatura } from '@/modules/galeria/components/Miniatura';
 
 /* ── Datos ── */
@@ -98,6 +100,11 @@ async function Capsula() {
   );
 }
 
+async function Senal({ yoId, nombre }: { yoId: string; nombre?: string }) {
+  const iniciales = await obtenerSenales(yoId);
+  return <SenalPlanetas yo={nombre === COUPLE.name1 ? 0 : 1} yoId={yoId} iniciales={iniciales} prueba={EN_PRUEBAS} />;
+}
+
 const cargando = [2, 3, 4].map(k => <FilaCargando key={k} k={k} />);
 
 /* ── Página ── */
@@ -145,7 +152,7 @@ export default async function InicioPage() {
         </div>
       ),
     },
-    { id: 'senal', nombre: 'Señal', contenido: <SenalPlanetas yo={currentUserName === COUPLE.name1 ? 0 : 1} /> },
+    { id: 'senal', nombre: 'Señal', contenido: <Suspense fallback={null}><Senal yoId={user?.id ?? ''} nombre={currentUserName} /></Suspense> },
     {
       id: 'capsulas', nombre: 'Cápsulas',
       contenido: (

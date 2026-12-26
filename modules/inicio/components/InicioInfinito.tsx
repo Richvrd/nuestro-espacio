@@ -140,7 +140,7 @@ export function InicioInfinito({ escenas, currentUserName }: InicioInfinitoProps
 
       <div className="lunas" role="group" aria-label="Escenas de Inicio">
         {nombres.map((nombre, i) => (
-          <button key={nombre} type="button" className={i === activa ? 'activa' : ''} aria-current={i === activa || undefined}
+          <button key={nombre} type="button" className={`luna-${i ? escenas[i - 1].id : 'nosotros'}${i === activa ? ' activa' : ''}`} aria-current={i === activa || undefined}
             onClick={() => controlRef.current?.irA(i, total)}>
             <Luna fase={FASES[i % FASES.length]} />
             <span>{nombre}</span>

@@ -28,7 +28,11 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, la ba
 - Un mensaje que no cabe se corta y aparece «Leer completo» (`Mensaje.tsx`). Las líneas visibles se definen con `--lineas` en `app/globals.css`.
 - Recarga de 6 horas. Si las dos señales salen con menos de 10 minutos de diferencia, los planetas se funden en un corazón que late y cada latido lanza una onda. Sarai a la izquierda, Ricardo a la derecha.
 - La fusión dura según el largo de los mensajes, con un mínimo de 26 segundos, y se detiene mientras se lee uno completo. Entretanto se ocultan los menús y `recorrido.bloqueado` impide cambiar de escena.
-- Todavía no se guarda ni se envía nada: el estado está en memoria (`useSenal.ts`) y se pierde al recargar. `EN_PRUEBAS` en `SenalPlanetas.tsx` muestra los controles de prueba; quitarlo antes de fusionar.
+- **Datos:** tabla `public.senales` en Supabase (`supabase/migrations/`). La base de datos pone la fecha, exige las 6 horas, limita a 400 caracteres y solo admite a las dos cuentas de la pareja. Si cambia una cuenta, hay que actualizar los identificadores de sus políticas.
+- `actions.ts` envía y marca como leída; `useSenal.ts` consulta cada 15 segundos con Inicio a la vista. La luna de Señal brilla si hay un mensaje sin leer.
+- La fusión no se guarda aparte: se deduce de dos señales con menos de 10 minutos de diferencia. Cada persona la ve al entrar a Señal, aunque haya ocurrido antes, y una sola vez.
+- **Pruebas:** la vista previa y el sitio publicado usan la misma base de datos. Fuera de producción (`VERCEL_ENV`, en `entorno.ts`) las señales se guardan con `prueba = true`, el sitio publicado no las muestra y aparecen «Simular respuesta» (no se guarda) y «Recargar ya». Al publicar, confirmar que esos controles no se vean y que `VERCEL_ENV` esté disponible en Vercel.
+- Falta: avisar por correo.
 
 ## Errores ya resueltos que no hay que repetir
 - **Nebulosa cortada en bloques rectos en celulares.** La causaba `mod()` con enteros exactos: en algunas GPU `mod(3.0, 3.0)` da 3.0. No usar `mod()` así en los sombreadores; los navegadores de computadora no muestran el error.
@@ -36,8 +40,10 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, la ba
 - **Fotos de Galería quietas tras una vuelta completa.** Usar siempre `ESCENAS` como total en `distancia()`.
 - **Escena corrida hacia arriba.** `.escenario` usa `overflow: clip`; con `hidden`, el navegador puede desplazarlo al enfocar algo.
 - **La «X» quedaba bajo el menú.** `.barra-acciones` necesita `z-index` mayor que el menú.
+- **Error de React #418 al abrir Inicio.** Un componente de cliente dentro de `Suspense` puede hidratarse cuando `ComposicionContext` ya tiene valor. La primera vez debe dibujar lo mismo que el servidor (ver `montado` en `SenalPlanetas.tsx`).
 
 ## Qué comprobar
 - `npx tsc --noEmit`, `npm run build` y `npx eslint modules/cielo modules/inicio modules/senal` sin errores. `npm run lint` completo ya marca errores anteriores en otros módulos.
 - Pantallas de 320×568, 412×638, 412×707, 768×1024, 800×360, 1024×640 y 1440×810.
+- Señal con las dos cuentas a la vez: envío, llegada, lectura, fusión en ambas pantallas, fallo de red y recarga de la página.
 - Falta probar en Safari y iPhone.

@@ -1,6 +1,6 @@
 'use client';
 
-import { type CSSProperties, type FormEvent, type KeyboardEvent, use, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type FormEvent, type KeyboardEvent, use, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { COUPLE } from '@/lib/constants';
 import type { Circulo } from '@/modules/cielo/composicion';
@@ -11,14 +11,15 @@ import { Titulo, orden } from '@/modules/inicio/components/Escena';
 import { Luna } from '@/modules/inicio/components/Luna';
 import { RECARGA, useSenal } from '../hooks/useSenal';
 import { otroMensaje } from '../mensajes';
+import type { SenalesIniciales } from '../types';
 import { CampoMensaje } from './CampoMensaje';
 import { FusionPlanetas } from './FusionPlanetas';
 import { Mensaje } from './Mensaje';
 
-/** Mientras no se guarde ni se envíe nada, se muestra el aviso y los controles de prueba. */
-const EN_PRUEBAS = true;
 /** Milisegundos que hay que mantener presionado. */
 const CARGA = 1500;
+
+const sinCambios = () => () => {};
 
 const NOMBRES = [COUPLE.name1, COUPLE.name2] as const;
 const lugar = ({ x, y, r }: Circulo) => ({ '--x': `${x}px`, '--y': `${y}px`, '--r': `${r}px` }) as CSSProperties;
@@ -29,10 +30,28 @@ function espera(ms: number) {
   return [horas && `${horas} h`, minutos % 60 && `${minutos % 60} min`].filter(Boolean).join(' ');
 }
 
+function hace(ms: number) {
+  if (ms < 10 * 60_000) return 'está pensando en ti';
+  const horas = Math.floor(ms / 3_600_000);
+  const dias = Math.floor(horas / 24);
+  return `pensó en ti hace ${dias ? `${dias} ${dias === 1 ? 'día' : 'días'}` : horas ? `${horas} h` : `${Math.floor(ms / 60_000)} min`}`;
+}
+
+interface SenalPlanetasProps {
+  yo: 0 | 1;
+  yoId: string;
+  iniciales: SenalesIniciales;
+  /** Fuera del sitio publicado: muestra el aviso y los controles de prueba. */
+  prueba: boolean;
+}
+
 /** Mantener presionado el planeta propio lanza una estrella hacia el de la otra persona. */
-export function SenalPlanetas({ yo }: { yo: 0 | 1 }) {
+export function SenalPlanetas({ yo, yoId, iniciales, prueba }: SenalPlanetasProps) {
+  // El servidor no conoce el tamaño de la pantalla. Como esta escena llega después que el
+  // resto, la primera vez debe dibujar lo mismo que el servidor, aunque el tamaño ya se sepa.
+  const montado = useSyncExternalStore(sinCambios, () => true, () => false);
   const comp = use(ComposicionContext);
-  const { registro, vuelo, encuentro, falta, ...acciones } = useSenal();
+  const { mia, recibida, pendientes, enviadas, ahora, vuelo, encuentro, falta, ...acciones } = useSenal({ yoId, iniciales, prueba });
   const [mensaje, setMensaje] = useState(() => ({ texto: otroMensaje(), propio: false }));
   const [carga, setCarga] = useState<'' | 'cargando' | 'completa' | 'corta'>('');
   const planetaRef = useRef<HTMLButtonElement>(null);
@@ -45,12 +64,12 @@ export function SenalPlanetas({ yo }: { yo: 0 | 1 }) {
     return () => cancelAnimationFrame(cuadroRef.current);
   }, [yo]);
 
-  if (!comp) return <Titulo firma="en mí?">¿Estás pensando</Titulo>;
+  if (!comp || !montado) return <Titulo firma="en mí?">¿Estás pensando</Titulo>;
 
   const suNombre = NOMBRES[1 - yo];
-  const leyendo = !!registro.recibido && !vuelo;
+  const leyendo = recibida && !vuelo;
   // Con un mensaje abierto no se envía: el propio no está a la vista.
-  const lista = falta <= 0 && !vuelo && !encuentro && !leyendo;
+  const lista = ahora > 0 && falta <= 0 && !vuelo && !encuentro && !leyendo;
 
   function ponerCarga(valor: number) {
     cambiarSenal({ carga: valor });
@@ -81,14 +100,15 @@ export function SenalPlanetas({ yo }: { yo: 0 | 1 }) {
     if (completa && enviar) lanzar();
   }
   function lanzar() {
-    acciones.enviar(mensaje.texto);
+    const enviado = mensaje;
+    acciones.enviar(enviado.texto).then(guardada => { if (!guardada) setMensaje(enviado); });
     setMensaje({ texto: otroMensaje(mensaje.texto), propio: false });
   }
   const esTecla = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter';
 
   function guardarPropio(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const texto = String(new FormData(e.currentTarget).get('mensaje')).trim();
+    const texto = String(new FormData(e.currentTarget).get('mensaje')).replace(/\r\n/g, '\n').trim();
     if (texto) setMensaje({ texto, propio: true });
     escribirRef.current?.close();
   }
@@ -103,14 +123,14 @@ export function SenalPlanetas({ yo }: { yo: 0 | 1 }) {
     : 'Mantén presionado tu planeta para enviarle tu mensaje';
 
   return (
-    <div className={`senal${encuentro ? ' senal-fusion' : ''}`}>
+    <div className={`senal${encuentro ? ' senal-fusion' : ''}${recibida ? ' senal-nueva' : ''}`}>
       <div className="senal-todo" inert={!!encuentro}>
         <Titulo firma="en mí?">¿Estás pensando</Titulo>
 
-        {EN_PRUEBAS && (
+        {prueba && (
           <div className="senal-pruebas linea" style={orden(1)}>
-            <p>En pruebas: aún no se envía nada.</p>
-            <button type="button" disabled={!!vuelo} onClick={() => acciones.recibir(otroMensaje(registro.recibido))}>Simular respuesta</button>
+            <p>En pruebas: no se envían correos.</p>
+            <button type="button" disabled={!!vuelo} onClick={() => acciones.simular(otroMensaje(recibida?.mensaje))}>Simular respuesta</button>
             <button type="button" disabled={!!vuelo || falta <= 0} onClick={acciones.adelantar}>Recargar ya</button>
           </div>
         )}
@@ -145,16 +165,18 @@ export function SenalPlanetas({ yo }: { yo: 0 | 1 }) {
         <div className="senal-mensaje linea" style={orden(2)}>
           {leyendo ? (
             <>
-              <p className="senal-rotulo">{suNombre} está pensando en ti</p>
-              <Mensaje key={registro.recibido} texto={registro.recibido} titulo={`Mensaje de ${suNombre}`}>
-                <button type="button" className="enlace-inicio" onClick={acciones.leer}>{falta > 0 ? 'Cerrar' : 'Responder'}</button>
+              <p className="senal-rotulo">{suNombre} {hace(ahora - new Date(recibida.creada_en).getTime())}</p>
+              <Mensaje key={recibida.id} texto={recibida.mensaje} titulo={`Mensaje de ${suNombre}`}>
+                <button type="button" className="enlace-inicio" onClick={() => acciones.leer(recibida.id)}>
+                  {pendientes > 1 ? 'Siguiente' : falta > 0 ? 'Cerrar' : 'Responder'}
+                </button>
               </Mensaje>
             </>
-          ) : falta > 0 ? (
+          ) : falta > 0 && mia ? (
             <>
               <p className="senal-rotulo">{vuelo === 'ida' ? 'Tu mensaje' : `Tu último mensaje para ${suNombre}`}</p>
-              <Mensaje key={registro.enviado} texto={registro.enviado} titulo={`Tu mensaje para ${suNombre}`}>
-                <p className="senal-total">{registro.enviadas > 0 && `Señales enviadas: ${registro.enviadas}`}</p>
+              <Mensaje key={mia.mensaje} texto={mia.mensaje} titulo={`Tu mensaje para ${suNombre}`}>
+                <p className="senal-total">{enviadas > 0 && `Señales enviadas: ${enviadas}`}</p>
               </Mensaje>
             </>
           ) : (

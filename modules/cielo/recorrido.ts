@@ -18,6 +18,8 @@ export function bloquearRecorrido(bloqueado: boolean) {
 
 /** Cuántas escenas tiene Inicio, contando la de los dos planetas. */
 export const ESCENAS = 6;
+/** Lugar de la escena Señal. */
+export const SENAL = 4;
 
 /** Distancia más corta de la posición a una escena, en el rango [-n/2, n/2). */
 export function distancia(posicion: number, escena: number, total: number) {
