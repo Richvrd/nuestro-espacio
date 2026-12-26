@@ -11,6 +11,7 @@ import { Titulo, orden } from '@/modules/inicio/components/Escena';
 import { Luna } from '@/modules/inicio/components/Luna';
 import { RECARGA, useSenal } from '../hooks/useSenal';
 import { otroMensaje } from '../mensajes';
+import { FusionPlanetas } from './FusionPlanetas';
 
 /** Mientras no se guarde ni se envíe nada, se muestra el aviso y los controles de prueba. */
 const EN_PRUEBAS = true;
@@ -35,7 +36,7 @@ function Mensaje({ texto }: { texto: string }) {
 /** Mantener presionado el planeta propio lanza una estrella hacia el de la otra persona. */
 export function SenalPlanetas({ yo }: { yo: 0 | 1 }) {
   const comp = use(ComposicionContext);
-  const { registro, vuelo, eclipse, falta, ...acciones } = useSenal();
+  const { registro, vuelo, encuentro, falta, ...acciones } = useSenal();
   const [mensaje, setMensaje] = useState(() => ({ texto: otroMensaje(), propio: false }));
   const [carga, setCarga] = useState<'' | 'cargando' | 'completa' | 'corta'>('');
   const planetaRef = useRef<HTMLButtonElement>(null);
@@ -53,7 +54,7 @@ export function SenalPlanetas({ yo }: { yo: 0 | 1 }) {
   const suNombre = NOMBRES[1 - yo];
   const leyendo = !!registro.recibido && !vuelo;
   // Con un mensaje abierto no se envía: el propio no está a la vista.
-  const lista = falta <= 0 && !vuelo && !eclipse && !leyendo;
+  const lista = falta <= 0 && !vuelo && !encuentro && !leyendo;
 
   function ponerCarga(valor: number) {
     cambiarSenal({ carga: valor });
@@ -106,8 +107,8 @@ export function SenalPlanetas({ yo }: { yo: 0 | 1 }) {
     : 'Mantén presionado tu planeta para enviarle tu mensaje';
 
   return (
-    <div className={`senal${eclipse ? ' senal-eclipse' : ''}`}>
-      <div className="senal-todo" inert={!!eclipse}>
+    <div className={`senal${encuentro ? ' senal-fusion' : ''}`}>
+      <div className="senal-todo" inert={!!encuentro}>
         <Titulo firma="en mí?">¿Estás pensando</Titulo>
 
         {EN_PRUEBAS && (
@@ -176,13 +177,7 @@ export function SenalPlanetas({ yo }: { yo: 0 | 1 }) {
         </div>
       </div>
 
-      {eclipse && (
-        <div className="senal-encuentro" role="status">
-          <h2>Pensaron el uno en el otro <em>a la vez</em></h2>
-          <p>{new Date(eclipse).toLocaleString('es-CL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false })}</p>
-          <button type="button" className="enlace-inicio" onClick={acciones.terminarEclipse}>Volver</button>
-        </div>
-      )}
+      {encuentro && <FusionPlanetas encuentro={encuentro} yo={yo} alSeparar={acciones.separar} />}
 
       {createPortal(
         <dialog ref={escribirRef} className="lectura escribir" aria-labelledby="escribir-titulo"

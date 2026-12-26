@@ -83,6 +83,6 @@ marcarla como ✅ Completada.
 
 ### 15. Señal entre planetas («¿Estás pensando en mí?»)
 - Estado: 🔎 Parte visual lista en el PR 2; falta conectarla
-- Mantener presionado el planeta propio envía una estrella con un mensaje propio o al azar. Recarga de 6 horas que se ve como una luna. Si las dos señales salen con menos de 10 minutos de diferencia, hay eclipse.
-- Pendiente: guardar señales y eclipses en Supabase, validar la recarga en el servidor, avisar por correo y quitar `EN_PRUEBAS` en `modules/senal/components/SenalPlanetas.tsx`.
+- Mantener presionado el planeta propio envía una estrella con un mensaje propio o al azar. Recarga de 6 horas que se ve como una luna. Si las dos señales salen con menos de 10 minutos de diferencia, los planetas se funden en un corazón que late, con el mensaje de cada quien a un lado (reemplaza al eclipse, a pedido de ricardo).
+- Pendiente: guardar señales y encuentros en Supabase, validar la recarga en el servidor, avisar por correo y quitar `EN_PRUEBAS` en `modules/senal/components/SenalPlanetas.tsx`.
 - **Correos: no enviar ninguno a Sarai mientras sean pruebas.** Si hace falta probar, solo a Ricardo.

@@ -27,8 +27,8 @@ export interface Composicion {
   galeria: Circulo & { giro: number; inclinacion: number };
   rosa: Circulo;
   eclipse: Circulo;
-  /** Señal: el planeta propio, el de la otra persona, la curva que los une y su eclipse. */
-  senal: { mia: Circulo; suya: Circulo; curva: { x: number; y: number }; eclipse: Circulo };
+  /** Señal: el planeta propio, el de la otra persona, la curva que los une y el corazón que forman al fundirse. */
+  senal: { mia: Circulo; suya: Circulo; curva: { x: number; y: number }; corazon: Circulo };
 }
 
 type Trio = [number, number, number];
@@ -65,10 +65,14 @@ function repartirSenal(ancho: number, alto: number, u: number, oy: number): Comp
   const lejos = r * 0.46;
   const mia = { x: ancho * 0.4, y: abajo - r * 1.35, r };
   const suya = { x: ancho * 0.83, y: arriba + lejos + letra * 0.6, r: lejos };
+  // El corazón queda entre el título y los dos mensajes.
+  const alta = Math.max(oy + 84 * u, 74) + 84;
+  const baja = alto - 76 - letra * 11.5;
+  const rc = Math.max(46, Math.min((baja - alta) * 0.38, ancho * 0.24));
   return {
     mia, suya,
     curva: { x: ancho * 0.86, y: mia.y + r * 0.2 },
-    eclipse: { x: ancho / 2, y: alto * 0.4, r: Math.min(ancho * 0.27, alto * 0.17) },
+    corazon: { x: ancho / 2, y: (alta + baja) / 2 + rc * 0.08, r: rc },
   };
 }
 
@@ -113,7 +117,7 @@ export function componer(ancho: number, alto: number): Composicion {
     eclipse: c([720, 318, 168]),
     senal: {
       mia: c([420, 470, 122]), suya: c([1140, 226, 58]),
-      curva: { x: ox + 900 * u, y: oy + 500 * u }, eclipse: c([720, 330, 160]),
+      curva: { x: ox + 900 * u, y: oy + 500 * u }, corazon: c([720, 350, 128]),
     },
   };
 }

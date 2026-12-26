@@ -8,7 +8,13 @@ export const recorrido = {
   destino: 0,
   /** Vueltas por arrastre lateral, en radianes: mueve los anillos y los planetas. */
   giro: 0,
+  /** Mientras dura la fusión de los planetas no se cambia de escena. */
+  bloqueado: false,
 };
+
+export function bloquearRecorrido(bloqueado: boolean) {
+  recorrido.bloqueado = bloqueado;
+}
 
 /** Distancia más corta de la posición a una escena, en el rango [-n/2, n/2). */
 export function distancia(posicion: number, escena: number, total: number) {
@@ -52,6 +58,7 @@ export function iniciarRecorrido(escenario: HTMLElement, { movimientoReducido, a
   function alGirar(e: WheelEvent) {
     if (e.ctrlKey) return; // zoom del navegador
     e.preventDefault();
+    if (recorrido.bloqueado) return;
     const px = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
     empujar(limitar(px / window.innerHeight, -0.4, 0.4) * 0.8);
     window.clearTimeout(espera);
@@ -59,7 +66,7 @@ export function iniciarRecorrido(escenario: HTMLElement, { movimientoReducido, a
   }
   function alPresionar(e: PointerEvent) {
     evitarClic = false;
-    if (!e.isPrimary || e.button !== 0) return;
+    if (!e.isPrimary || e.button !== 0 || recorrido.bloqueado) return;
     // Los planetas se arrastran por su cuenta.
     if ((e.target as Element).closest('[data-arrastre]')) return;
     window.clearTimeout(espera);
@@ -106,7 +113,7 @@ export function iniciarRecorrido(escenario: HTMLElement, { movimientoReducido, a
   }
   function alTeclear(e: KeyboardEvent) {
     const destino = e.target as HTMLElement;
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (recorrido.bloqueado || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (destino.closest('input, textarea, select, [role="dialog"], dialog, .barra')) return;
     if (e.key === ' ' && destino.closest('a, button')) return;
     const paso = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];

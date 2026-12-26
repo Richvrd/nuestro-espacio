@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { bloquearRecorrido } from '@/modules/cielo/recorrido';
 import { VUELO, cambiarSenal, senal } from '@/modules/cielo/senal';
 
 /** Lo que tarda el planeta en volver a cargarse. */
 export const RECARGA = 6 * 3_600_000;
-/** Si las dos señales salen con menos de este tiempo entre sí, hay eclipse. */
+/** Si las dos señales salen con menos de este tiempo entre sí, los planetas se funden. */
 const COINCIDENCIA = 10 * 60_000;
-const DURA_ECLIPSE = 12_000;
+/** Alcanza para leer los dos mensajes; también se puede cerrar antes. */
+const DURA_FUSION = 26_000;
 
 interface Registro {
   /** Momento en que el planeta vuelve a estar listo. */
@@ -16,22 +18,27 @@ interface Registro {
   enviado: string;
   /** Mensaje de la otra persona que falta leer. */
   recibido: string;
+  /** El último que llegó, aunque ya se haya leído. */
+  suyo: string;
 }
 
 /* Todavía no hay base de datos ni correos: esto dura hasta recargar la página. */
-const memoria: Registro = { listaEn: 0, enviadas: 0, enviadaEn: 0, recibidaEn: 0, enviado: '', recibido: '' };
+const memoria: Registro = { listaEn: 0, enviadas: 0, enviadaEn: 0, recibidaEn: 0, enviado: '', recibido: '', suyo: '' };
 function recordar(cambios: Partial<Registro>): Registro {
   return { ...Object.assign(memoria, cambios) };
 }
 const avisar = () => window.dispatchEvent(new Event('inicio:avance'));
 
-/** Envío, llegada, recarga y eclipse de la señal. */
+export interface Encuentro { en: number; mio: string; suyo: string }
+
+/** Envío, llegada, recarga y fusión de los planetas. */
 export function useSenal() {
   const [registro, setRegistro] = useState<Registro>(() => ({ ...memoria }));
   const [ahora, setAhora] = useState(0);
   const [vuelo, setVuelo] = useState<'ida' | 'vuelta' | null>(null);
-  /** Momento del eclipse que se está viendo. */
-  const [eclipse, setEclipse] = useState<number | null>(null);
+  /** La fusión que se está viendo, con el mensaje de cada quien. */
+  const [encuentro, setEncuentro] = useState<Encuentro | null>(null);
+  const finRef = useRef(0);
   const esperasRef = useRef<number[]>([]);
 
   const guardar = useCallback((cambios: Partial<Registro>) => {
@@ -51,16 +58,30 @@ export function useSenal() {
       window.clearInterval(id);
       window.clearTimeout(primera);
       esperas.forEach(e => window.clearTimeout(e));
-      cambiarSenal({ carga: 0, vuelo: null, eclipse: false });
+      window.clearTimeout(finRef.current);
+      bloquearRecorrido(false);
+      cambiarSenal({ carga: 0, vuelo: null, fusion: null });
     };
   }, [guardar]);
 
   const luego = (ms: number, hacer: () => void) => { esperasRef.current.push(window.setTimeout(hacer, ms)); };
 
-  function terminarEclipse() {
-    cambiarSenal({ eclipse: false });
-    setEclipse(null);
+  const separar = useCallback(() => {
+    window.clearTimeout(finRef.current);
+    if (senal.fusion && !senal.fusion.fin) cambiarSenal({ fusion: { ...senal.fusion, fin: performance.now() } });
+    bloquearRecorrido(false);
+    setEncuentro(null);
     avisar();
+  }, []);
+
+  function fundir() {
+    const { enviado: mio, suyo } = memoria;
+    bloquearRecorrido(true);
+    cambiarSenal({ fusion: { inicio: performance.now(), fin: 0 } });
+    setEncuentro({ en: Date.now(), mio, suyo });
+    // Los dos mensajes se leen junto al corazón.
+    guardar({ enviadaEn: 0, recibidaEn: 0, recibido: '' });
+    finRef.current = window.setTimeout(separar, DURA_FUSION);
   }
 
   function volar(sentido: 1 | -1, alLlegar: () => void) {
@@ -72,18 +93,12 @@ export function useSenal() {
       setVuelo(null);
       const { enviadaEn, recibidaEn } = memoria;
       if (!enviadaEn || !recibidaEn || Math.abs(enviadaEn - recibidaEn) > COINCIDENCIA) return;
-      luego(quieto ? 0 : 1100, () => {
-        guardar({ enviadaEn: 0, recibidaEn: 0 });
-        cambiarSenal({ eclipse: true });
-        setEclipse(Date.now());
-        avisar();
-        luego(DURA_ECLIPSE, terminarEclipse);
-      });
+      luego(quieto ? 0 : 700, fundir);
     });
   }
 
   return {
-    registro, vuelo, eclipse, terminarEclipse,
+    registro, vuelo, encuentro, separar,
     falta: Math.max(0, registro.listaEn - ahora),
     enviar(texto: string) {
       const t = Date.now();
@@ -91,7 +106,7 @@ export function useSenal() {
       volar(1, () => guardar({ enviadas: memoria.enviadas + 1 }));
     },
     recibir(texto: string) {
-      volar(-1, () => guardar({ recibido: texto, recibidaEn: Date.now() }));
+      volar(-1, () => guardar({ recibido: texto, suyo: texto, recibidaEn: Date.now() }));
     },
     leer() { guardar({ recibido: '' }); },
     /** Solo para pruebas: llena el planeta en unos segundos. */

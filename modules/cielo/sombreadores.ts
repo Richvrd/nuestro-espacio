@@ -72,6 +72,14 @@ export const NEBULOSA_FRAG = /* glsl */ `
   }
 `;
 
+/* Ondas que salen del corazón con cada latido: radio y fuerza de cada una. */
+const ONDAS = /* glsl */ `
+  uniform vec2 uCentro, uOnda0, uOnda1, uOnda2;
+  uniform float uAnchoOnda;
+  float cresta(float d, vec2 onda, float ancho) { float x = (d - onda.x) / ancho; return exp(-x * x) * onda.y; }
+  float ondas(float d, float ancho) { return cresta(d, uOnda0, ancho) + cresta(d, uOnda1, ancho) + cresta(d, uOnda2, ancho); }
+`;
+
 export const FONDO_FRAG = /* glsl */ `
   uniform sampler2D uMapa;
   uniform vec2 uDesvio, uAspecto, uTamano;
@@ -81,9 +89,14 @@ export const FONDO_FRAG = /* glsl */ `
   varying vec2 vUv;
   ${AZAR}
   ${PALETA}
+  ${ONDAS}
   void main() {
     vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uTamano;
     vec2 uv = (vUv - 0.5) * uAspecto + 0.5 + uDesvio * 0.12;
+    // La onda empuja la nebulosa como si el espacio fuera agua.
+    vec2 afuera = px - uCentro;
+    float lejos = length(afuera), onda = ondas(lejos, uAnchoOnda);
+    uv -= vec2(afuera.x, -afuera.y) / max(lejos, 1.0) * onda * 0.035;
     vec4 m = texture2D(uMapa, uv);
     vec2 d1 = (px - uFoco.xy) / uFoco.zw;
     vec2 d2 = (px - uFoco2.xy) / uFoco2.z;
@@ -96,6 +109,7 @@ export const FONDO_FRAG = /* glsl */ `
     c += vec3(0.84, 0.60, 0.40) * pow(smoothstep(0.34, 0.78, m.g), 1.5) * (f1 * 0.62 + f2 * 0.42) * i;
     c += TURQUESA * smoothstep(0.45, 0.8, m.a) * f2 * 0.30 * i;
     c *= mix(1.0, 0.45, smoothstep(0.5, 0.72, m.a) * 0.8);
+    c = c * (1.0 + onda * 0.9) + vec3(0.92, 0.55, 0.46) * (onda * 0.07 + ondas(lejos, uAnchoOnda * 0.09) * 0.20);
     c += (azar2(gl_FragCoord.xy * 0.01) - 0.5) / 140.0; // evita bandas en los degradados
     gl_FragColor = vec4(c, 1.0);
   }
@@ -109,12 +123,17 @@ export const ESTRELLAS_VERT = /* glsl */ `
   attribute vec3 rasgos; // magnitud, ritmo del parpadeo, fase
   uniform vec2 uDesvio, uAspecto;
   uniform float uTiempo, uPixel, uBrillo;
+  uniform vec2 uTamano;
   varying vec4 vColor;
   varying float vGrande;
   ${AZAR}
+  ${ONDAS}
   void main() {
     vec2 p = fract((position.xy + uDesvio * (0.12 + position.z * 0.5) - 0.5) / uAspecto + 0.5);
-    gl_Position = vec4(p * 2.1 - 1.05, 0.0, 1.0);
+    vec2 afuera = vec2(p.x * 1.05 - 0.025, 1.025 - p.y * 1.05) * uTamano - uCentro;
+    float lejos = length(afuera), onda = ondas(lejos, uAnchoOnda);
+    vec2 empuje = afuera / max(lejos, 1.0) * onda * uAnchoOnda * 0.22;
+    gl_Position = vec4(p * 2.1 - 1.05 + vec2(empuje.x, -empuje.y) / uTamano * 2.0, 0.0, 1.0);
     // Parpadeo irregular: cada estrella salta entre brillos al azar, sin compás.
     float t = uTiempo * rasgos.y + rasgos.z * 100.0;
     float i = floor(t), f = smoothstep(0.0, 1.0, fract(t));
@@ -122,7 +141,7 @@ export const ESTRELLAS_VERT = /* glsl */ `
     float hondo = 0.25 + 0.65 * step(0.72, rasgos.z);
     float m = rasgos.x;
     vGrande = smoothstep(0.55, 0.9, m);
-    float brillo = (0.2 + m * 1.1) * (1.0 - hondo * titileo) * (1.0 + uBrillo);
+    float brillo = (0.2 + m * 1.1) * (1.0 - hondo * titileo) * (1.0 + uBrillo + onda * 2.0);
     gl_PointSize = (1.4 + m * 2.8 + vGrande * 22.0) * uPixel;
     vColor = vec4(color, min(brillo, 1.0));
   }
@@ -431,6 +450,68 @@ export const CORONA_FRAG = /* glsl */ `
   }
 `;
 
+/* ── Fusión ──
+   Un volumen definido por una función: dos esferas que se unen como gotas y
+   terminan en un corazón. Se recorre en profundidad y se ilumina como un planeta.
+   Aquí el eje vertical apunta hacia arriba. */
+export const FUSION_VERT = /* glsl */ `
+  uniform vec3 uLugar;
+  varying vec2 vP;
+  ${A_PANTALLA}
+  void main() { vP = position.xy * vec2(2.4, -2.4); gl_Position = aPantalla(uLugar.xy + position.xy * 2.4 * uLugar.z); }
+`;
+export const FUSION_FRAG = /* glsl */ `
+  uniform sampler2D uMapaA, uMapaB;
+  uniform vec3 uLugar, uA, uB;
+  uniform float uForma, uAlfa, uLatido, uTiempo;
+  varying vec2 vP;
+  float esfera(vec3 p, vec3 c) { p.xy -= c.xy; return dot(p, p) / (c.z * c.z) - 1.0; }
+  float campo(vec3 p) {
+    float a = esfera(p, uA), b = esfera(p, uB);
+    float h = clamp(0.5 + 0.5 * (b - a) / 0.7, 0.0, 1.0);
+    float gotas = mix(b, a, h) - 0.7 * h * (1.0 - h);
+    vec3 q = p; q.y += 0.12;
+    float corazon = dot(q, q * vec3(1.0, 1.0, 2.25)) - 1.0 - q.y * pow(q.x * q.x + 0.1125 * q.z * q.z + 0.0004, 1.0 / 3.0);
+    return mix(gotas, corazon, uForma);
+  }
+  vec3 leer(sampler2D mapa, vec3 d, float giro) {
+    return texture2D(mapa, vec2(atan(d.x, d.z) / 6.2831853 + giro, 0.5 + asin(clamp(d.y, -1.0, 1.0)) / 3.14159265)).rgb;
+  }
+  void main() {
+    float f0 = campo(vec3(vP, 0.0));
+    float cubre = clamp(0.5 - f0 / max(fwidth(f0), 0.0001), 0.0, 1.0);
+    float halo = exp(-max(f0, 0.0) * 2.6) * (0.30 + 0.45 * uLatido) + exp(-max(f0, 0.0) * 0.8) * (0.05 + 0.13 * uLatido);
+    vec4 o = vec4(vec3(1.0, 0.62, 0.50) * halo * smoothstep(2.4, 1.5, length(vP)), 0.0) * (1.0 - cubre);
+    if (cubre > 0.0) {
+      // Avanza hasta la superficie y afina a la mitad.
+      float z = 0.9, paso = 0.9 / 18.0;
+      for (int i = 0; i < 18; i++) { if (campo(vec3(vP, z)) < 0.0) break; z -= paso; }
+      float d = paso;
+      for (int i = 0; i < 6; i++) { d *= 0.5; z += campo(vec3(vP, z + d)) < 0.0 ? d : 0.0; }
+      vec3 p = vec3(vP, max(z, 0.0));
+      vec2 e = vec2(0.012, 0.0);
+      vec3 n = normalize(vec3(campo(p + e.xyy) - campo(p - e.xyy), campo(p + e.yxy) - campo(p - e.yxy), campo(p + e.yyx) - campo(p - e.yyx)) + vec3(0.0, 0.0, 0.0001));
+      // Cada mitad conserva la superficie de su planeta y se mezclan en remolino.
+      vec3 dir = normalize(p * vec3(1.0, 1.0, 1.5) + vec3(0.0, 0.0, 0.25));
+      vec3 da = normalize(mix((p - vec3(uA.xy, 0.0)) / uA.z, dir, uForma)), db = normalize(mix((p - vec3(uB.xy, 0.0)) / uB.z, dir, uForma));
+      vec3 ca = leer(uMapaA, da, uTiempo * 0.012 + 0.1), cb = leer(uMapaB, db, uTiempo * 0.012 + 0.3);
+      float onda = 0.20 * sin(p.y * 4.2 + uTiempo * 0.5) + 0.10 * sin(p.y * 9.0 - uTiempo * 0.7) + (ca.r - 0.6) * 0.35;
+      float lado = mix((esfera(p, uA) - esfera(p, uB)) * 0.4, p.x + onda, uForma);
+      vec3 c = mix(ca, cb, smoothstep(-0.32, 0.32, lado));
+      vec3 l = normalize(vec3(0.45, 0.5, 0.74));
+      float dia = pow(smoothstep(-0.35, 0.95, dot(n, l)), 1.15);
+      c *= mix(vec3(0.30, 0.13, 0.15), vec3(1.12), dia);
+      c += vec3(1.0, 0.86, 0.74) * pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 26.0) * 0.16;
+      c += vec3(1.0, 0.64, 0.52) * pow(1.0 - max(n.z, 0.0), 2.4) * (0.55 + 0.5 * uLatido);
+      // La unión guarda luz y se enciende al latir.
+      c += vec3(1.0, 0.76, 0.56) * exp(-lado * lado * 26.0) * (0.12 + 0.26 * uLatido) * uForma;
+      c *= 1.0 + 0.10 * uLatido;
+      o += vec4(c, 1.0) * cubre;
+    }
+    gl_FragColor = o * uAlfa;
+  }
+`;
+
 /* ── Cometa de la señal ── position.x recorre la estela y position.y es el ancho. */
 export const COMETA_VERT = /* glsl */ `
   uniform vec2 uDesde, uCurva, uHasta;
@@ -468,7 +549,8 @@ const FORMAS = /* glsl */ `
   uniform vec4 uAnillos; // centro, radio e inclinación
   uniform float uGiroAnillos;
   uniform vec3 uMia, uSuya; // planetas de la señal
-  uniform vec2 uCurva, uSenal; // codo del camino; carga y visibilidad
+  uniform vec2 uCurva, uSenal; // codo del camino; carga y fusión
+  uniform vec3 uFundido; // corazón que forman los planetas
   uniform vec2 uPuntero;
   ${A_PANTALLA}
   const float VUELTA = 6.2831853;
@@ -520,16 +602,23 @@ export const POLVO_VERT = /* glsl */ `
       return vec4(uRosa.xy + vec2(cos(a), sin(a)) * r, 1.0, 0.75);
     }
     if (k < 4.5) {
-      // Un tercio rodea el planeta propio y se junta al cargar; el resto marca el camino.
+      // Un tercio rodea el planeta propio y se junta al cargar; el resto marca el camino. En la fusión, todo rodea el corazón.
+      vec4 o;
       if (suerte.y < 0.34) {
         float a = lugar * VUELTA + uTiempo * (0.10 + uSenal.x * 0.5) * (0.5 + suerte.x);
         float r = uMia.z * mix(1.3 + 0.75 * suerte.x, 1.08 + 0.12 * suerte.x, uSenal.x);
-        return vec4(uMia.xy + vec2(cos(a), sin(a)) * r, 1.0, (0.55 + uSenal.x * 0.8) * uSenal.y);
+        o = vec4(uMia.xy + vec2(cos(a), sin(a)) * r, 1.0, 0.55 + uSenal.x * 0.8);
+      } else {
+        float t = fract(lugar + uTiempo * 0.012), q = 1.0 - t;
+        vec2 p = q * q * uMia.xy + 2.0 * q * t * uCurva + t * t * uSuya.xy;
+        float fuera = smoothstep(uMia.z * 1.1, uMia.z * 1.4, distance(p, uMia.xy)) * smoothstep(uSuya.z * 1.1, uSuya.z * 1.6, distance(p, uSuya.xy));
+        o = vec4(p + dispersion * (5.0 + 22.0 * t * q) * uU, 1.0, 0.7 * fuera);
       }
-      float t = fract(lugar + uTiempo * 0.012), q = 1.0 - t;
-      vec2 p = q * q * uMia.xy + 2.0 * q * t * uCurva + t * t * uSuya.xy;
-      float fuera = smoothstep(uMia.z * 1.1, uMia.z * 1.4, distance(p, uMia.xy)) * smoothstep(uSuya.z * 1.1, uSuya.z * 1.6, distance(p, uSuya.xy));
-      return vec4(p + dispersion * (5.0 + 22.0 * t * q) * uU, 1.0, 0.7 * fuera * uSenal.y);
+      if (uSenal.y > 0.0) {
+        vec2 h = corazon(lugar + uTiempo * 0.01, vec3(uFundido.x, uFundido.y - uFundido.z * 0.34, uFundido.z * (1.5 + 0.35 * suerte.x)));
+        o = mix(o, vec4(h + dispersion * 7.0 * uU, 1.0, 0.75), uSenal.y);
+      }
+      return o;
     }
     float a = lugar * VUELTA + dispersion.x * 0.02;
     float v = fract(suerte.x + uTiempo * 0.035);

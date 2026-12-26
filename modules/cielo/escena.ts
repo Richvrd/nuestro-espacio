@@ -4,6 +4,7 @@ import { crearAstros, ESCENAS, suave } from './astros';
 import { componer, type Composicion } from './composicion';
 import { crearFondo } from './fondo';
 import { distancia, recorrido } from './recorrido';
+import { leerFusion } from './senal';
 
 export interface EscenaCielo {
   /** Cambia de página: en Inicio se ven los astros; en el resto, solo el cielo. */
@@ -121,6 +122,7 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
       -avance * 0.55 + y * 0.02,
     );
     iluminar(hacia(3));
+    if (comp) fondo.ondular(comp.senal.corazon.x, comp.senal.corazon.y, leerFusion(ahora, movimientoReducido).ondas);
 
     astros.grupo.visible = enInicio && entrada !== null;
     if (enInicio && entrada !== null) {
