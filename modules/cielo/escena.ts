@@ -1,9 +1,9 @@
 import { Camera, LineSegments, Mesh, Points, Scene, Vector2, WebGLRenderer } from 'three';
 import { COUPLE } from '@/lib/constants';
-import { crearAstros, ESCENAS, suave } from './astros';
+import { crearAstros, suave } from './astros';
 import { componer, type Composicion } from './composicion';
 import { crearFondo } from './fondo';
-import { distancia, recorrido } from './recorrido';
+import { ESCENAS, distancia, recorrido } from './recorrido';
 import { leerFusion } from './senal';
 
 export interface EscenaCielo {

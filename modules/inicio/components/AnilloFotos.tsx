@@ -1,7 +1,7 @@
 'use client';
 
 import { type ReactNode, use, useEffect, useRef } from 'react';
-import { distancia, recorrido } from '@/modules/cielo/recorrido';
+import { ESCENAS, distancia, recorrido } from '@/modules/cielo/recorrido';
 import { ComposicionContext } from './ComposicionContext';
 
 const ESCENA = 2;
@@ -14,7 +14,7 @@ export function AnilloFotos({ fotos }: { fotos: { id: string; imagen: ReactNode 
   useEffect(() => {
     if (!comp) return;
     const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const { galeria: g, u, vertical } = comp;
+    const { galeria: g, vertical } = comp;
     const radioX = g.r * (vertical ? 1.52 : 2.4);
     const radioY = g.r * (vertical ? 1.18 : 0.72);
     const centroY = g.y + g.r * (vertical ? 0.86 : 0.55);
@@ -24,7 +24,7 @@ export function AnilloFotos({ fotos }: { fotos: { id: string; imagen: ReactNode 
 
     const animar = (ahora: number) => {
       cuadro = requestAnimationFrame(animar);
-      const d = Math.abs(distancia(recorrido.posicion, ESCENA, 5));
+      const d = Math.abs(distancia(recorrido.posicion, ESCENA, ESCENAS));
       if (d > 0.62) { inicio = ahora; return; } // al volver, la primera foto está al frente
       if (reducido && dibujado) return;
       dibujado = true;

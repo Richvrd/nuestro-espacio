@@ -3,14 +3,13 @@ import { PLANO, cuerpo, geometria, hornear, luz } from './base';
 import { type Circulo, type Composicion } from './composicion';
 import { puntosDeLetras } from './letras';
 import { pareja } from './pareja';
-import { distancia, recorrido } from './recorrido';
+import { ESCENAS, distancia, recorrido } from './recorrido';
 import { FORMADO, VUELO, leerFusion, senal } from './senal';
 import {
   COMETA_FRAG, COMETA_VERT, CORONA_FRAG, CORONA_VERT, FLOR_FRAG, FLOR_VERT, FUSION_FRAG, FUSION_VERT, HILO_FRAG, HILO_VERT, LUCERO_FRAG, LUCERO_VERT,
   PLANETA_FRAG, PLANETA_VERT, POLVO_FRAG, POLVO_VERT, ROSA_FRAG, SUPERFICIE_FRAG,
 } from './sombreadores';
 
-export const ESCENAS = 6;
 const SENAL = 4;
 
 /** Reparto de la entrada: los nombres se escriben entre estos dos momentos (de 0 a 1). */
