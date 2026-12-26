@@ -1,3 +1,5 @@
+[HISTÓRICO: no describe el estado actual. Ver AGENTS.md y docs/cielo-e-inicio.md]
+
 # NUESTRO ESPACIO — Proyecto completo
 
 Web app privada de pareja (Sarai ♥ Ricardo). Todo el UI en español.

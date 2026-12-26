@@ -1,10 +1,33 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import NextTopLoader from "nextjs-toploader";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { LoadingProvider } from "@/contexts/LoadingContext";
 import { ToastContainer } from "@/components/ui/ToastContainer";
 import { LoadingOverlay } from "@/components/ui/LoadingOverlay";
+
+// Nombres y palabras manuscritas
+const firma = localFont({ src: "./fuentes/mea-culpa.woff2", weight: "400", variable: "--fuente-firma", adjustFontFallback: false });
+// Títulos, contador e Inicio
+const titulo = localFont({
+  src: [
+    { path: "./fuentes/cormorant-400.woff2", weight: "400" },
+    { path: "./fuentes/cormorant-500.woff2", weight: "500" },
+    { path: "./fuentes/cormorant-500-cursiva.woff2", weight: "500", style: "italic" },
+  ],
+  variable: "--fuente-titulo",
+  adjustFontFallback: "Times New Roman",
+});
+// Lectura y textos pequeños
+const texto = localFont({
+  src: [
+    { path: "./fuentes/lora.woff2", weight: "400 700" },
+    { path: "./fuentes/lora-cursiva.woff2", weight: "400 700", style: "italic" },
+  ],
+  variable: "--fuente-texto",
+  adjustFontFallback: "Times New Roman",
+});
 
 export const metadata: Metadata = {
   title: "Nuestro Espacio ✦",
@@ -17,12 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Lora:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Mono:wght@200;300;400&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="es" className={`${firma.variable} ${titulo.variable} ${texto.variable}`}>
       <body>
         <NextTopLoader
           color="var(--gold, #c9a96e)"

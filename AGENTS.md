@@ -10,6 +10,11 @@ Before creating, modifying, or adding anything to the system (features, modules,
 
 **`pendientes_implementar.md` is the PRIORITY list of pending implementations and their status** — it must be reviewed before executing any change to the whole project, and its completed tasks marked as done after each implementation.
 
+## Leer según lo que se vaya a tocar
+- Cielo 3D, Inicio, Señal o barra superior: `docs/cielo-e-inicio.md` (decisiones de diseño de ricardo, cómo se conecta el 3D con el HTML y errores que no hay que repetir).
+- Al terminar un cambio, actualizar esa guía, este archivo y `pendientes_implementar.md` en el mismo pull request.
+- `main` se publica solo en Vercel. No fusionar un pull request sin que ricardo lo pida.
+
 ## Project
 Private couple's web app (Sarai ♥ Ricardo). All UI text is in Spanish. Features: photo gallery/albums, love letters, memory game, time capsule, and a "time together" counter.
 
@@ -21,15 +26,16 @@ Private couple's web app (Sarai ♥ Ricardo). All UI text is in Spanish. Feature
 
 ## Architecture
 - **Next.js 16.2.6 + React 19.2.4 + Tailwind CSS v4** (via `@tailwindcss/postcss`)
-- **App Router** with route groups: `(app)/` = protected (Sidebar + ToastProvider + StarField layout), `auth/` = public
+- **App Router** with route groups: `(app)/` = protected (BarraSuperior + CieloEspacial layout), `auth/` = public
 - **Supabase**: `@supabase/ssr` for cookie-based auth; clients at `lib/supabase/client.ts` (browser) and `lib/supabase/server.ts` (server). Auth: login page + OAuth callback. Route protection in `(app)/` layout.
 - **Env**: `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`
 - **Supabase MCP**: this project uses `supabase_espacio` (project `xcrzztzqbatblxwxsqpn`, same as `NEXT_PUBLIC_SUPABASE_URL`); `supabase_falabella` belongs to another project — ignore it. `vercel_mcp` is also available.
+- **Permisos de datos**: cartas, fotos, álbumes, momentos, cápsulas, señales y el depósito `photos` solo admiten a las dos cuentas de la pareja (`supabase/migrations/`). Toda tabla nueva debe seguir la misma regla; nunca una política `true` para `public`. Guardar cada migración en esa carpeta con el mismo nombre que en Supabase.
 - **Path alias**: `@/*` maps to project root
 - **Dev LAN access**: `allowedDevOrigins: ['192.168.0.12', '*']` in `next.config.ts`
 - **Server action limit**: `bodySizeLimit: '10mb'` (for image uploads)
 - **Image compression**: client-side Canvas API at `lib/compressImage.ts` (WebP, max 1920px, ~200-400KB output). Falls back to original on error.
-- **Styling**: Custom CSS in `app/globals.css` (CSS custom properties — `--gold`, `--rose`, `--surface`, etc.; serif/body/mono font stacks). Tailwind is installed but unused in templates.
+- **Styling**: Custom CSS in `app/globals.css` (CSS custom properties — `--gold`, `--rose`, `--surface`, etc.; `--firma` Mea Culpa, `--serif` Cormorant Garamond, `--body`/`--mono` Lora, all local in `app/fuentes/`). Tailwind is installed but unused in templates.
 
 ## Module architecture (target from `estructura.txt`)
 Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.ts` (`'use server'`), `types.ts`, and barrel `index.ts`.
@@ -37,16 +43,18 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 | Module | Status | Key files |
 |--------|--------|-----------|
 | `galeria` | Complete | types.ts, actions.ts (CRUD), useFotos.ts, GaleriaGrid/FotoCard/AlbumCard/FotoModal/AlbumModal/UploadModal/Lightbox |
-| `inicio` | Has components | OrbitCanvas, HeroCounter, CounterDisplay, StatCard, WishButton (used in `app/(app)/inicio/page.tsx`) |
+| `inicio` | Has components | InicioInfinito (recorrido + escenas), Pareja (nombres y planetas), Contador, ConstelacionMomentos, AnilloFotos, Escena/Fila, Luna, AnniversaryEvent (used in `app/(app)/inicio/page.tsx`) |
+| `cielo` | Complete | escena.ts (three.js, un solo lienzo en el layout), fondo.ts (nebulosa, estrellas, destellos, fugaces), astros.ts (planetas, órbita, rosa, eclipse, polvo), composicion.ts (posiciones compartidas entre 3D y HTML), pareja.ts (nombre encendido, arrastre, encuentro), letras.ts, recorrido.ts (desplazamiento infinito y giro), sombreadores.ts (GLSL), CieloEspacial |
+| `senal` | Complete (sin correos) | types.ts, actions.ts, consulta.ts, entorno.ts (pruebas fuera de producción), useSenal.ts, mensajes.ts, SenalPlanetas (mantener presionado, recarga), CampoMensaje (máximo 400 caracteres), Mensaje («Leer completo»), FusionPlanetas (corazón si ambos envían casi a la vez). Tabla `public.senales` |
 | `capsula` | Complete | types.ts, actions.ts (CRUD + encryption), useCapsulas.ts, CapsulasApp/CapsulaCard/NuevaCapsulaModal/ConfirmModal/SealedModal/ReaderModal/CosmosModal |
 | `cartas` | Complete | types.ts, actions.ts (CRUD), CartasApp, LetterReaderModal, WriteLetterModal |
 | `timeline` | Complete | types.ts, actions.ts (CRUD), useMoments.ts, TimelineApp/YearFilter/TimelineView/MomentCard/MomentNode/AddBetweenButton/YearSeparator/MomentModal/DeleteConfirmModal |
-| `musica` | Scaffold only | Empty `components/` + `hooks/` |
-| `peliculas` | Scaffold only | types.ts, actions.ts (CRUD), index.ts, empty `components/` + `hooks/` |
-| `juegos` | Scaffold only | Empty `components/` + `hooks/` |
+| `musica` | No module | Solo `app/(app)/musica/page.tsx`; la música suena desde `components/layout/AudioPlayer.tsx` |
+| `peliculas` | Has components | types.ts, actions.ts (CRUD), index.ts, PeliculasApp/PeliculasContent/PeliculasSearchOverlay/PeliculaModal/PeliculasSkeleton; búsqueda en `app/api/movies/` |
+| `juegos` | No module | Solo `app/(app)/juegos/page.tsx` |
 
 ## Gotchas
-- `estructura.txt` describes the **target** architecture — some listed files (`middleware.ts`, `lib/utils.ts`, `styles/animations.css`, `types/database.types.ts`, `hooks/useTheme.ts`, `modules/*/index.ts`) don't exist yet and need to be built.
-- No barrel `index.ts` files exist — import directly from subpaths.
-- No middleware, no CI, no pre-commit hooks, no tests.
-- **Every visual modification must also be made responsive.** Check and adapt layouts for <768px screens (sidebar becomes bottom nav, grids collapse to single column, modals use 96vw width). Add/update CSS in `@media (max-width: 768px)` block in `app/globals.css`.
+- `estructura.txt` describes the **target** architecture — some listed files (`lib/utils.ts`, `styles/animations.css`, `types/database.types.ts`, `hooks/useTheme.ts`) don't exist yet and need to be built.
+- Only `capsula`, `peliculas` and `timeline` have a barrel `index.ts` — elsewhere import directly from subpaths.
+- `middleware.ts` refreshes the Supabase session. No CI, no pre-commit hooks, no tests.
+- **Every visual modification must also be made responsive.** Check and adapt layouts for <768px screens (top bar collapses to a full-screen menu, grids collapse to single column, modals use 96vw width). Add/update CSS in `@media (max-width: 768px)` block in `app/globals.css`.

@@ -1,15 +1,13 @@
 import { ReactNode } from 'react';
-import { Sidebar } from '@/components/layout/Sidebar';
-import { StarField } from '@/components/shared/StarField';
-import { ShootingStars } from '@/components/shared/ShootingStars';
+import { BarraSuperior } from '@/components/layout/BarraSuperior';
+import { CieloEspacial } from '@/modules/cielo/components/CieloEspacial';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <StarField />
-      <ShootingStars />
+      <CieloEspacial />
       <div id="app">
-        <Sidebar />
+        <BarraSuperior />
         <main id="main">
           {children}
         </main>

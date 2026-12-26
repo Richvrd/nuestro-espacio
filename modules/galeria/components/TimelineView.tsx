@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { getMonthYear } from '@/lib/constants';
 import type { Photo, Album, GaleriaItem } from '../types';
+import { Miniatura } from './Miniatura';
 
 interface TimelineViewProps {
   items: GaleriaItem[];
@@ -143,7 +144,7 @@ export function TimelineView({ items, onPhotoClick, onAlbumClick, onToggleSpecia
               {hasFeatured && (
                 <div className="featured-photo" onClick={() => onPhotoClick(featured!)}>
                   {featured!.url ? (
-                    <img src={featured!.url} alt={featured!.title || 'Foto destacada'} />
+                    <Miniatura src={featured!.url} alt={featured!.title || 'Foto destacada'} sizes="(max-width: 768px) 100vw, 480px" />
                   ) : (
                     <div
                       className="photo-placeholder-inner"
@@ -169,7 +170,7 @@ export function TimelineView({ items, onPhotoClick, onAlbumClick, onToggleSpecia
                       return (
                         <div className="photo-card" key={p.id} onClick={() => onPhotoClick(p)}>
                           {p.url ? (
-                            <img src={p.url} alt={p.title || 'Foto'} className="photo-thumb" />
+                            <Miniatura src={p.url} alt={p.title || 'Foto'} className="photo-thumb" sizes="(max-width: 768px) 34vw, 200px" />
                           ) : (
                             <div
                               className="photo-thumb-placeholder"
@@ -196,13 +197,13 @@ export function TimelineView({ items, onPhotoClick, onAlbumClick, onToggleSpecia
                     return (
                       <div className="photo-card album-card" key={a.id} onClick={() => onAlbumClick(a)}>
                         <div className="album-stack">
-                          {cover[1] && (
+                          {cover[1]?.url && (
                             <div className="album-stack-back">
-                              <img src={cover[1].url || ''} alt="" />
+                              <Miniatura src={cover[1].url} alt="" sizes="(max-width: 768px) 34vw, 200px" />
                             </div>
                           )}
                           <div className="album-stack-front">
-                            <img src={cover[0].url || ''} alt={a.title} />
+                            {cover[0]?.url && <Miniatura src={cover[0].url} alt={a.title} sizes="(max-width: 768px) 34vw, 200px" />}
                           </div>
                         </div>
                         <div className="photo-overlay">

@@ -53,3 +53,43 @@ marcarla como ✅ Completada.
 - **Problema**: tras login correcto aparecía un error (había que recargar para ver la sesión activa) y nunca se registraban `exito: true` en `accesos`. Causa: `LoginForm.tsx` hacía `signInWithPassword` en el navegador y luego llamaba a la server action `logAcceso(email, true, '/login')`; ese roundtrip con la sesión recién creada se rechazaba a nivel de transporte → caía al `catch` (error visible) y el insert de `exito: true` nunca se ejecutaba.
 - **Solución**: mover el login a una server action `loginAction(email, password)` en `app/(auth)/login/actions.ts` que hace `signInWithPassword`, registra `logAcceso` (true/false) y redirige con `redirect('/inicio')` (patrón oficial de Supabase). `LoginForm.tsx` ya no toca Supabase: solo llama a `loginAction` y muestra el mensaje de error si lo hay.
 - Verificar: `npm run lint`, `npm run build`, prueba manual (login correcto → redirect directo + fila `exito: true`; credenciales incorrectas → mensaje + `exito: false`).
+
+### 10. Correcciones de Inicio y galería
+- Estado: ✅ Completada
+- Paneles de Inicio con el alto del contenedor (en celular la barra inferior dejaba 70 px fuera de vista).
+- «Registrar un momento» apunta a `/linea-de-tiempo` (antes `/momentos`, 404).
+- `Miniatura.tsx`: fotos de galería e Inicio reducidas con `next/image` y carga diferida.
+- Verificar: `npm run build`, revisión visual en celular y computadora.
+
+### 11. Cielo 3D con three.js e Inicio interactivo
+- Estado: ♻️ El cielo sigue vigente; el Inicio de los dos soles lo reemplazó la tarea 14
+- Módulo `modules/cielo/`: un solo lienzo en `app/(app)/layout.tsx`, cargado después del contenido.
+- Respaldo (`StarField` y planetas en CSS) si no hay WebGL; imagen fija con movimiento reducido.
+
+### 12. Constelación en la línea de tiempo
+- Estado: ⏳ Pendiente
+
+### 13. Cápsulas en órbita
+- Estado: ⏳ Pendiente
+
+### 14. Inicio de los dos planetas
+- Estado: 🔎 En revisión en el PR 2 (rama `inicio-dos-planetas`); no fusionar hasta que ricardo lo pida
+- Reemplaza el Inicio de la tarea 11 y el concepto «reloj orbital», que no se aprobó.
+- Dos planetas en una órbita de infinito que se vuelve corazón, nombres interactivos en caligrafía, entrada animada, contador de años, meses, días y hora, desplazamiento infinito y barra superior.
+- Fuentes en `app/fuentes/` (Mea Culpa, Cormorant Garamond, Lora) y paleta original en `app/globals.css`.
+- Ajustes pedidos tras probarlo en celular: lectura con fondo oscuro al tocar una estrella, más separación en Momentos, sin recuadro azul al tocar y «Escrito para ti» solo con cartas dedicadas a la sesión.
+- También: nebulosa sin cortes en celulares, «X» para cerrar el menú y «Volver a la Tierra» para cerrar sesión. Detalle y causas en `docs/cielo-e-inicio.md`.
+- Pendiente: probar en Safari y que ricardo confirme la nebulosa en su celular.
+
+### 15. Señal entre planetas («¿Estás pensando en mí?»)
+- Estado: 🔎 Funciona y guarda señales en el PR 2; faltan los correos
+- Mantener presionado el planeta propio envía una estrella con un mensaje propio o al azar. Recarga de 6 horas que se ve como una luna. Si las dos señales salen con menos de 10 minutos de diferencia, los planetas se funden en un corazón que late, con el mensaje de cada quien a un lado (reemplaza al eclipse, a pedido de ricardo).
+- Mensaje propio de hasta 400 caracteres, con el límite a la vista en el campo. Los largos se leen con «Leer completo».
+- Tabla `public.senales` creada en Supabase el 2026-12-26: recarga de 6 horas validada en la base de datos y acceso solo para las dos cuentas.
+- Pendiente: avisar por correo. Al publicar, comprobar que no se vean los controles de prueba.
+- **Correos: no enviar ninguno a Sarai mientras sean pruebas.** Si hace falta probar, solo a Ricardo.
+
+### 16. Datos solo para las dos cuentas
+- Estado: ✅ Completada (2026-12-26, en la base de datos real)
+- Cartas, fotos, álbumes, momentos, cápsulas y el depósito de fotos exigen una de las dos cuentas.
+- Verificado: sin sesión no se ve ninguna fila; con cada cuenta se ven todas.

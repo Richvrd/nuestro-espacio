@@ -34,9 +34,10 @@ function parseTrack(name: string): { title: string; artist: string } {
 export function AudioPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
+  const cajaRef = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(0.4);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [panelAbierto, setPanelAbierto] = useState(false);
   const [playlist, setPlaylist] = useState<string[]>([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
@@ -132,6 +133,19 @@ export function AudioPlayer() {
     return () => { cancelAnimationFrame(id); if (el) el.style.transform = ''; };
   }, [scrollDist]);
 
+  useEffect(() => {
+    if (!panelAbierto) return;
+    const cerrar = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !cajaRef.current?.contains(e.target as Node)) setPanelAbierto(false);
+    };
+    document.addEventListener('pointerdown', cerrar);
+    document.addEventListener('keydown', cerrar);
+    return () => {
+      document.removeEventListener('pointerdown', cerrar);
+      document.removeEventListener('keydown', cerrar);
+    };
+  }, [panelAbierto]);
+
   const play = useCallback(() => {
     audioRef.current?.play().catch(() => {});
     setPlaying(true);
@@ -176,7 +190,7 @@ export function AudioPlayer() {
   }, []);
 
   const playerContent = (
-    <div className={`ap-inner ${mobileOpen ? 'open' : ''}`}>
+    <div className="ap-inner">
       <div className="ap-track-info">
         {(() => {
           const { title, artist } = currentSrc ? parseTrack(playlist[currentIdx]) : { title: '—', artist: '' };
@@ -230,18 +244,13 @@ export function AudioPlayer() {
           }} />
       )}
 
-      <div className="audio-player" onClick={e => e.stopPropagation()}>
-        {playerContent}
-      </div>
-
-      <button className="ap-mobile-trigger" onClick={() => setMobileOpen(o => !o)}
-        aria-label="Reproductor de música">
-        {playing ? '🎶' : '🎶'}
-      </button>
-      <div className={`ap-mobile-overlay ${mobileOpen ? 'open' : ''}`}
-        onClick={() => setMobileOpen(false)}>
-        <div className="ap-mobile-panel" onClick={e => e.stopPropagation()}>
-          <button className="ap-mobile-close" onClick={() => setMobileOpen(false)}>✕</button>
+      <div className={`musica${playing ? ' sonando' : ''}`} ref={cajaRef}>
+        <button type="button" className="musica-boton" aria-expanded={panelAbierto} aria-label="Reproductor de música"
+          onClick={() => setPanelAbierto(o => !o)}>
+          <span className="musica-barras" aria-hidden="true"><i /><i /><i /><i /></span>
+          <span className="musica-texto">Música</span>
+        </button>
+        <div className={`musica-panel${panelAbierto ? ' abierto' : ''}`} inert={!panelAbierto}>
           {playerContent}
         </div>
       </div>
