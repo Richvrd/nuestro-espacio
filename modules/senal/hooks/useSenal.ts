@@ -6,8 +6,8 @@ import { VUELO, cambiarSenal, senal } from '@/modules/cielo/senal';
 export const RECARGA = 6 * 3_600_000;
 /** Si las dos señales salen con menos de este tiempo entre sí, los planetas se funden. */
 const COINCIDENCIA = 10 * 60_000;
-/** Alcanza para leer los dos mensajes; también se puede cerrar antes. */
-const DURA_FUSION = 26_000;
+/** Alcanza para leer los dos mensajes con calma; también se puede cerrar antes. */
+const duraFusion = (mio: string, suyo: string) => Math.max(26_000, 12_000 + (mio.length + suyo.length) * 85);
 
 interface Registro {
   /** Momento en que el planeta vuelve a estar listo. */
@@ -74,6 +74,13 @@ export function useSenal() {
     avisar();
   }, []);
 
+  const pausar = useCallback(() => window.clearTimeout(finRef.current), []);
+  const reanudar = useCallback(() => {
+    window.clearTimeout(finRef.current);
+    if (!senal.fusion || senal.fusion.fin) return;
+    finRef.current = window.setTimeout(separar, duraFusion(memoria.enviado, memoria.suyo));
+  }, [separar]);
+
   function fundir() {
     const { enviado: mio, suyo } = memoria;
     bloquearRecorrido(true);
@@ -81,7 +88,7 @@ export function useSenal() {
     setEncuentro({ en: Date.now(), mio, suyo });
     // Los dos mensajes se leen junto al corazón.
     guardar({ enviadaEn: 0, recibidaEn: 0, recibido: '' });
-    finRef.current = window.setTimeout(separar, DURA_FUSION);
+    reanudar();
   }
 
   function volar(sentido: 1 | -1, alLlegar: () => void) {
@@ -98,7 +105,7 @@ export function useSenal() {
   }
 
   return {
-    registro, vuelo, encuentro, separar,
+    registro, vuelo, encuentro, separar, pausar, reanudar,
     falta: Math.max(0, registro.listaEn - ahora),
     enviar(texto: string) {
       const t = Date.now();

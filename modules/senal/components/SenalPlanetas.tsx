@@ -11,11 +11,12 @@ import { Titulo, orden } from '@/modules/inicio/components/Escena';
 import { Luna } from '@/modules/inicio/components/Luna';
 import { RECARGA, useSenal } from '../hooks/useSenal';
 import { otroMensaje } from '../mensajes';
+import { CampoMensaje } from './CampoMensaje';
 import { FusionPlanetas } from './FusionPlanetas';
+import { Mensaje } from './Mensaje';
 
 /** Mientras no se guarde ni se envíe nada, se muestra el aviso y los controles de prueba. */
 const EN_PRUEBAS = true;
-const LARGO = 140;
 /** Milisegundos que hay que mantener presionado. */
 const CARGA = 1500;
 
@@ -26,11 +27,6 @@ function espera(ms: number) {
   const minutos = Math.ceil(ms / 60_000);
   const horas = Math.floor(minutos / 60);
   return [horas && `${horas} h`, minutos % 60 && `${minutos % 60} min`].filter(Boolean).join(' ');
-}
-
-/** Los mensajes largos se escriben más pequeños para que quepan. */
-function Mensaje({ texto }: { texto: string }) {
-  return <blockquote className={texto.length > 80 ? 'largo' : undefined}>{texto}</blockquote>;
 }
 
 /** Mantener presionado el planeta propio lanza una estrella hacia el de la otra persona. */
@@ -150,43 +146,40 @@ export function SenalPlanetas({ yo }: { yo: 0 | 1 }) {
           {leyendo ? (
             <>
               <p className="senal-rotulo">{suNombre} está pensando en ti</p>
-              <Mensaje key={registro.recibido} texto={registro.recibido} />
-              <div className="senal-acciones">
+              <Mensaje key={registro.recibido} texto={registro.recibido} titulo={`Mensaje de ${suNombre}`}>
                 <button type="button" className="enlace-inicio" onClick={acciones.leer}>{falta > 0 ? 'Cerrar' : 'Responder'}</button>
-              </div>
+              </Mensaje>
             </>
           ) : falta > 0 ? (
             <>
               <p className="senal-rotulo">{vuelo === 'ida' ? 'Tu mensaje' : `Tu último mensaje para ${suNombre}`}</p>
-              <Mensaje key={registro.enviado} texto={registro.enviado} />
-              <p className="senal-total">{registro.enviadas > 0 && `Señales enviadas: ${registro.enviadas}`}</p>
+              <Mensaje key={registro.enviado} texto={registro.enviado} titulo={`Tu mensaje para ${suNombre}`}>
+                <p className="senal-total">{registro.enviadas > 0 && `Señales enviadas: ${registro.enviadas}`}</p>
+              </Mensaje>
             </>
           ) : (
             <>
               <p className="senal-rotulo">Tu mensaje para {suNombre}</p>
-              <Mensaje key={mensaje.texto} texto={mensaje.texto} />
-              <div className="senal-acciones">
+              <Mensaje key={mensaje.texto} texto={mensaje.texto}>
                 <button type="button" className="enlace-inicio" onClick={() => escribirRef.current?.showModal()}>
                   {mensaje.propio ? 'Editar' : 'Escribir el mío'}
                 </button>
                 <button type="button" className="enlace-inicio"
                   onClick={() => setMensaje({ texto: otroMensaje(mensaje.texto), propio: false })}>Uno al azar</button>
-              </div>
+              </Mensaje>
             </>
           )}
         </div>
       </div>
 
-      {encuentro && <FusionPlanetas encuentro={encuentro} yo={yo} alSeparar={acciones.separar} />}
+      {encuentro && <FusionPlanetas encuentro={encuentro} yo={yo} alSeparar={acciones.separar} alLeer={acciones.pausar} alTerminarDeLeer={acciones.reanudar} />}
 
       {createPortal(
         <dialog ref={escribirRef} className="lectura escribir" aria-labelledby="escribir-titulo"
           onClick={e => { if (e.target === e.currentTarget) escribirRef.current?.close(); }}>
           <form className="lectura-caja" onSubmit={guardarPropio}>
             <h3 id="escribir-titulo">Tu mensaje para {suNombre}</h3>
-            <textarea key={mensaje.texto} name="mensaje" rows={4} maxLength={LARGO} required autoFocus
-              defaultValue={mensaje.propio ? mensaje.texto : ''} aria-labelledby="escribir-titulo" aria-describedby="escribir-limite" />
-            <p id="escribir-limite" className="lectura-fecha">Hasta {LARGO} caracteres</p>
+            <CampoMensaje key={mensaje.texto} inicial={mensaje.propio ? mensaje.texto : ''} />
             <div className="senal-acciones">
               <button type="submit" className="enlace-inicio">Usar este mensaje</button>
               <button type="button" className="enlace-inicio" onClick={() => escribirRef.current?.close()}>Cancelar</button>

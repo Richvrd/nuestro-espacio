@@ -62,10 +62,9 @@ marcarla como ✅ Completada.
 - Verificar: `npm run build`, revisión visual en celular y computadora.
 
 ### 11. Cielo 3D con three.js e Inicio interactivo
-- Estado: ✅ Completada (falta probar la fluidez en un celular real)
+- Estado: ♻️ El cielo sigue vigente; el Inicio de los dos soles lo reemplazó la tarea 14
 - Módulo `modules/cielo/`: un solo lienzo en `app/(app)/layout.tsx`, cargado después del contenido.
-- Inicio: dos soles en órbita, giro con arrastre horizontal, un planeta por sección y corazón en el aniversario.
-- Respaldo 2D (`StarField` + `OrbitCanvas`) si no hay WebGL; imagen fija con movimiento reducido.
+- Respaldo (`StarField` y planetas en CSS) si no hay WebGL; imagen fija con movimiento reducido.
 
 ### 12. Constelación en la línea de tiempo
 - Estado: ⏳ Pendiente
@@ -79,10 +78,12 @@ marcarla como ✅ Completada.
 - Dos planetas en una órbita de infinito que se vuelve corazón, nombres interactivos en caligrafía, entrada animada, contador de años, meses, días y hora, desplazamiento infinito y barra superior.
 - Fuentes en `app/fuentes/` (Mea Culpa, Cormorant Garamond, Lora) y paleta original en `app/globals.css`.
 - Ajustes pedidos tras probarlo en celular: lectura con fondo oscuro al tocar una estrella, más separación en Momentos, sin recuadro azul al tocar y «Escrito para ti» solo con cartas dedicadas a la sesión.
-- Pendiente: probar en Safari.
+- También: nebulosa sin cortes en celulares, «X» para cerrar el menú y «Volver a la Tierra» para cerrar sesión. Detalle y causas en `docs/cielo-e-inicio.md`.
+- Pendiente: probar en Safari y que ricardo confirme la nebulosa en su celular.
 
 ### 15. Señal entre planetas («¿Estás pensando en mí?»)
 - Estado: 🔎 Parte visual lista en el PR 2; falta conectarla
 - Mantener presionado el planeta propio envía una estrella con un mensaje propio o al azar. Recarga de 6 horas que se ve como una luna. Si las dos señales salen con menos de 10 minutos de diferencia, los planetas se funden en un corazón que late, con el mensaje de cada quien a un lado (reemplaza al eclipse, a pedido de ricardo).
+- Mensaje propio de hasta 400 caracteres, con el límite a la vista en el campo. Los largos se leen con «Leer completo».
 - Pendiente: guardar señales y encuentros en Supabase, validar la recarga en el servidor, avisar por correo y quitar `EN_PRUEBAS` en `modules/senal/components/SenalPlanetas.tsx`.
 - **Correos: no enviar ninguno a Sarai mientras sean pruebas.** Si hace falta probar, solo a Ricardo.

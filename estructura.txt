@@ -1,3 +1,5 @@
+[HISTÓRICO: no describe el estado actual. Ver AGENTS.md y docs/cielo-e-inicio.md]
+
 nuestro-espacio/
 │
 ├── app/                          # Next.js App Router (rutas = carpetas)

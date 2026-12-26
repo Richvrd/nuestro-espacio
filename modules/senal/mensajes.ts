@@ -1,3 +1,6 @@
+/** Máximo de caracteres de un mensaje. */
+export const LARGO = 400;
+
 /** Mensajes para cuando no se quiere escribir uno propio. Sirven para los dos. */
 export const MENSAJES = [
   'Entre tantas estrellas, hoy volví a pensar en ti.',

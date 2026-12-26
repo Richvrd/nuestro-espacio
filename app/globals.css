@@ -3134,7 +3134,7 @@ body::before {
   --u: 1px; --ox: 0px; --oy: 0px;
   --entrada: 4.4s; /* igual que ENTRADA en modules/cielo/escena.ts */
   position: absolute; inset: 0;
-  overflow: hidden;
+  overflow: clip; /* con "hidden", enfocar algo fuera de la vista podía correr toda la escena */
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -3428,6 +3428,10 @@ body::before {
   animation: aparecer 0.7s ease both;
 }
 .senal-mensaje blockquote.largo { font-size: 1.2em; line-height: 1.25; min-height: 4.5em; text-wrap: pretty; }
+.senal-mensaje blockquote.extenso { font-size: 1.05em; }
+/* Lo que no cabe se lee completo aparte */
+:is(.senal-mensaje, .fusion-mensaje) blockquote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lineas); overflow: hidden; }
+.senal-mensaje { --lineas: 7; }
 .senal-acciones { display: flex; flex-wrap: wrap; gap: 0 1.8rem; }
 .senal-total { min-height: 44px; display: flex; align-items: center; color: var(--suave); }
 .senal-pruebas { position: absolute; left: calc(var(--ox) + 110 * var(--u)); top: calc(var(--oy) + 204 * var(--u)); display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.3rem; }
@@ -3442,13 +3446,15 @@ body::before {
 .fusion-titulo { position: absolute; left: 1.5rem; right: 1.5rem; top: calc(var(--oy) + 574 * var(--u)); }
 .fusion h2 { font-size: calc(46 * var(--u)); }
 .fusion-titulo p { margin-top: 0.4rem; font-style: italic; color: var(--rosa-claro); }
-.fusion-mensaje { --k: 1; position: absolute; top: calc(var(--oy) + 350 * var(--u)); width: calc(380 * var(--u)); translate: 0 -50%; }
+.fusion-mensaje { --k: 1; --lineas: 16; position: absolute; top: calc(var(--oy) + 350 * var(--u)); width: calc(380 * var(--u)); translate: 0 -50%; }
 .fusion-1 { --k: 2; }
 .fusion-0 { left: calc(var(--ox) + 90 * var(--u)); text-align: right; }
 .fusion-1 { right: calc(var(--ox) + 90 * var(--u)); text-align: left; }
 .fusion-mensaje figcaption { font-family: var(--firma); font-size: max(2em, calc(56 * var(--u))); line-height: 1; color: #f3dcc0; }
 .fusion-mensaje blockquote { margin-top: 0.4rem; font-size: 1.4em; line-height: 1.25; color: var(--claro); text-wrap: balance; overflow-wrap: anywhere; text-shadow: 0 0 14px rgba(12,11,16,0.9); }
 .fusion-mensaje .largo { font-size: 1.2em; }
+.fusion-mensaje .extenso { font-size: 1.05em; }
+.fusion-0 .senal-acciones { justify-content: flex-end; }
 .fusion > .enlace-inicio { --k: 4; position: absolute; left: 50%; bottom: max(0.8rem, env(safe-area-inset-bottom)); translate: -50% 0; }
 .fusion-respaldo { position: absolute; left: 50%; top: calc(var(--oy) + 350 * var(--u)); width: calc(280 * var(--u)); translate: -50% -50%; animation: aparecer 1.6s ease both; }
 .fusion-respaldo svg { display: block; width: 100%; filter: drop-shadow(0 0 24px rgba(240,160,135,0.6)); animation: latir 1.6s ease-in-out infinite; }
@@ -3456,13 +3462,18 @@ body::before {
 .fusion-respaldo i + i { animation-delay: 1.6s; }
 @keyframes latir { 0%, 40%, 100% { scale: 1; } 8% { scale: 1.06; } 26% { scale: 1.035; } }
 @keyframes expandir { from { scale: 0.6; opacity: 0.7; } to { scale: 7; opacity: 0; } }
-.escribir { place-items: start center; padding-top: min(18vh, 9rem); }
+.escribir { place-items: start center; padding-top: min(12vh, 9rem); }
+.escribir .lectura-caja { max-height: calc(100dvh - min(12vh, 9rem) - 0.5rem); }
 .escribir textarea {
-  width: 100%; margin-top: 1.2rem; padding: 0.8rem 1rem;
+  flex: 0 1 auto; min-height: 4.5em;
+  width: 100%; margin-top: 0.4rem; padding: 0.8rem 1rem;
   border: 1px solid rgba(201,169,110,0.45); border-radius: 12px;
   background: rgba(240,205,160,0.05); color: var(--claro);
   font: inherit; font-size: 1.15em; line-height: 1.35; resize: none;
 }
+.escribir-limite { display: flex; justify-content: space-between; gap: 1rem; width: 100%; margin-top: 0.8rem; font-style: italic; color: var(--rosa-claro); }
+.escribir-limite span + span { font-style: normal; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.escribir-limite.lleno { color: var(--oro-claro); }
 .lectura textarea:focus-visible { outline: none; border-color: var(--gold); }
 
 /* ── Lunas: marcan el avance y llevan a cada escena ── */
@@ -3526,11 +3537,11 @@ body::before {
   .senal-pruebas { left: max(24px, 50vw - 240px); top: calc(var(--titulo) + max(36 * var(--u), min(8.8vw, 34px)) * 1.1 + 0.9em); width: 62%; font-size: 0.95em; line-height: 1.2; gap: 0 1rem; }
   .senal-estado, .senal-mensaje { left: max(24px, 50vw - 240px); right: max(24px, 50vw - 240px); width: auto; top: auto; }
   .senal-estado { font-size: 1.05em; height: 2.6em; bottom: calc(64px + 10em); }
-  .senal-mensaje { bottom: 64px; height: 9em; }
+  .senal-mensaje { --lineas: 3; bottom: 64px; height: 9em; }
   .senal-mensaje blockquote, .senal-mensaje blockquote.largo { margin-top: 0.15rem; font-size: 1.15em; min-height: 3.75em; line-height: 1.25; text-wrap: pretty; }
   .fusion-titulo { top: var(--titulo); }
   .fusion h2 { top: 0; font-size: max(calc(32 * var(--u)), 27px); text-wrap: balance; }
-  .fusion-mensaje { top: auto; bottom: 76px; height: 11em; width: calc(min(50vw, 270px) - 36px); translate: none; }
+  .fusion-mensaje { --lineas: 5; top: auto; bottom: 76px; height: 11em; width: calc(min(50vw, 270px) - 36px); translate: none; }
   .fusion-0 { left: max(18px, 50vw - 252px); }
   .fusion-1 { right: max(18px, 50vw - 252px); }
   .fusion-mensaje blockquote, .fusion-mensaje .largo { font-size: 1.05em; line-height: 1.2; text-wrap: pretty; }
@@ -3551,15 +3562,22 @@ body::before {
 @media (max-aspect-ratio: 19/20) and (max-height: 600px) {
   .escena-momentos .entradilla { display: none; }
 }
+@media (max-height: 760px) and (min-aspect-ratio: 19/20) {
+  .senal-mensaje { --lineas: 5; }
+}
+@media (max-aspect-ratio: 19/20) {
+  .escribir textarea { max-height: 28vh; }
+}
 /* Ventanas muy bajas: los rótulos ya no caben junto a las lunas */
 @media (max-height: 520px) and (min-aspect-ratio: 19/20) {
   .lunas button span, .pista, .escena .entradilla { display: none; }
   .escena .fila:nth-child(n+3) { display: none; }
-  .senal-mensaje { top: calc(var(--oy) + 390 * var(--u)); }
+  .senal-mensaje { --lineas: 3; top: calc(var(--oy) + 390 * var(--u)); }
   .senal-mensaje blockquote, .senal-mensaje blockquote.largo { font-size: 1.05em; min-height: 0; }
   .senal-estado { left: calc(var(--ox) + 90 * var(--u)); width: calc(660 * var(--u)); }
   .senal-pruebas p { display: none; }
   .fusion-titulo p { display: none; }
+  .fusion-mensaje { --lineas: 6; }
   .fusion-mensaje blockquote, .fusion-mensaje .largo { font-size: 1.05em; }
   .lunas { left: auto; right: 0.5rem; bottom: 50%; transform: translateY(50%); flex-direction: column; gap: 0; }
 }

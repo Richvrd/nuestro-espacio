@@ -10,6 +10,11 @@ Before creating, modifying, or adding anything to the system (features, modules,
 
 **`pendientes_implementar.md` is the PRIORITY list of pending implementations and their status** — it must be reviewed before executing any change to the whole project, and its completed tasks marked as done after each implementation.
 
+## Leer según lo que se vaya a tocar
+- Cielo 3D, Inicio, Señal o barra superior: `docs/cielo-e-inicio.md` (decisiones de diseño de ricardo, cómo se conecta el 3D con el HTML y errores que no hay que repetir).
+- Al terminar un cambio, actualizar esa guía, este archivo y `pendientes_implementar.md` en el mismo pull request.
+- `main` se publica solo en Vercel. No fusionar un pull request sin que ricardo lo pida.
+
 ## Project
 Private couple's web app (Sarai ♥ Ricardo). All UI text is in Spanish. Features: photo gallery/albums, love letters, memory game, time capsule, and a "time together" counter.
 
@@ -39,16 +44,16 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 | `galeria` | Complete | types.ts, actions.ts (CRUD), useFotos.ts, GaleriaGrid/FotoCard/AlbumCard/FotoModal/AlbumModal/UploadModal/Lightbox |
 | `inicio` | Has components | InicioInfinito (recorrido + escenas), Pareja (nombres y planetas), Contador, ConstelacionMomentos, AnilloFotos, Escena/Fila, Luna, AnniversaryEvent (used in `app/(app)/inicio/page.tsx`) |
 | `cielo` | Complete | escena.ts (three.js, un solo lienzo en el layout), fondo.ts (nebulosa, estrellas, destellos, fugaces), astros.ts (planetas, órbita, rosa, eclipse, polvo), composicion.ts (posiciones compartidas entre 3D y HTML), pareja.ts (nombre encendido, arrastre, encuentro), letras.ts, recorrido.ts (desplazamiento infinito y giro), sombreadores.ts (GLSL), CieloEspacial |
-| `senal` | Visual only | SenalPlanetas (mantener presionado, recarga), FusionPlanetas (los planetas laten como un corazón si ambos envían casi a la vez), useSenal (estado en memoria), mensajes.ts. Sin base de datos ni correos: `EN_PRUEBAS` muestra el aviso y los controles de prueba |
+| `senal` | Visual only | SenalPlanetas (mantener presionado, recarga), CampoMensaje (máximo 400 caracteres), Mensaje (corta y ofrece «Leer completo»), FusionPlanetas (los planetas laten como un corazón si ambos envían casi a la vez), useSenal (estado en memoria), mensajes.ts. Sin base de datos ni correos: `EN_PRUEBAS` muestra el aviso y los controles de prueba |
 | `capsula` | Complete | types.ts, actions.ts (CRUD + encryption), useCapsulas.ts, CapsulasApp/CapsulaCard/NuevaCapsulaModal/ConfirmModal/SealedModal/ReaderModal/CosmosModal |
 | `cartas` | Complete | types.ts, actions.ts (CRUD), CartasApp, LetterReaderModal, WriteLetterModal |
 | `timeline` | Complete | types.ts, actions.ts (CRUD), useMoments.ts, TimelineApp/YearFilter/TimelineView/MomentCard/MomentNode/AddBetweenButton/YearSeparator/MomentModal/DeleteConfirmModal |
-| `musica` | Scaffold only | Empty `components/` + `hooks/` |
-| `peliculas` | Scaffold only | types.ts, actions.ts (CRUD), index.ts, empty `components/` + `hooks/` |
-| `juegos` | Scaffold only | Empty `components/` + `hooks/` |
+| `musica` | No module | Solo `app/(app)/musica/page.tsx`; la música suena desde `components/layout/AudioPlayer.tsx` |
+| `peliculas` | Has components | types.ts, actions.ts (CRUD), index.ts, PeliculasApp/PeliculasContent/PeliculasSearchOverlay/PeliculaModal/PeliculasSkeleton; búsqueda en `app/api/movies/` |
+| `juegos` | No module | Solo `app/(app)/juegos/page.tsx` |
 
 ## Gotchas
-- `estructura.txt` describes the **target** architecture — some listed files (`middleware.ts`, `lib/utils.ts`, `styles/animations.css`, `types/database.types.ts`, `hooks/useTheme.ts`, `modules/*/index.ts`) don't exist yet and need to be built.
-- No barrel `index.ts` files exist — import directly from subpaths.
-- No middleware, no CI, no pre-commit hooks, no tests.
+- `estructura.txt` describes the **target** architecture — some listed files (`lib/utils.ts`, `styles/animations.css`, `types/database.types.ts`, `hooks/useTheme.ts`) don't exist yet and need to be built.
+- Only `capsula`, `peliculas` and `timeline` have a barrel `index.ts` — elsewhere import directly from subpaths.
+- `middleware.ts` refreshes the Supabase session. No CI, no pre-commit hooks, no tests.
 - **Every visual modification must also be made responsive.** Check and adapt layouts for <768px screens (top bar collapses to a full-screen menu, grids collapse to single column, modals use 96vw width). Add/update CSS in `@media (max-width: 768px)` block in `app/globals.css`.

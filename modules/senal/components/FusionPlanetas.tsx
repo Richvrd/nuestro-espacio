@@ -4,20 +4,27 @@ import { useEffect } from 'react';
 import { COUPLE } from '@/lib/constants';
 import { useEstadoCielo } from '@/modules/cielo/estado';
 import type { Encuentro } from '../hooks/useSenal';
+import { Mensaje } from './Mensaje';
 
 interface FusionPlanetasProps {
   encuentro: Encuentro;
   yo: 0 | 1;
   alSeparar: () => void;
+  /** Mientras se lee un mensaje completo, los planetas siguen juntos. */
+  alLeer: () => void;
+  alTerminarDeLeer: () => void;
 }
 
 /** Los planetas laten como un solo corazón, con el mensaje de cada quien a un lado. */
-export function FusionPlanetas({ encuentro, yo, alSeparar }: FusionPlanetasProps) {
+export function FusionPlanetas({ encuentro, yo, alSeparar, alLeer, alTerminarDeLeer }: FusionPlanetasProps) {
   const sinWebGL = useEstadoCielo() === 'respaldo';
   const mensajes = yo === 0 ? [encuentro.mio, encuentro.suyo] : [encuentro.suyo, encuentro.mio];
 
   useEffect(() => {
-    const alTeclear = (e: KeyboardEvent) => { if (e.key === 'Escape') alSeparar(); };
+    const alTeclear = (e: KeyboardEvent) => { 
+      // Con un mensaje abierto, Escape solo cierra el mensaje.
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) alSeparar();
+    };
     window.addEventListener('keydown', alTeclear);
     return () => window.removeEventListener('keydown', alTeclear);
   }, [alSeparar]);
@@ -40,7 +47,7 @@ export function FusionPlanetas({ encuentro, yo, alSeparar }: FusionPlanetasProps
       {[COUPLE.name1, COUPLE.name2].map((nombre, i) => (
         <figure key={nombre} className={`fusion-mensaje fusion-${i}`}>
           <figcaption>{nombre}</figcaption>
-          <blockquote className={mensajes[i].length > 80 ? 'largo' : undefined}>{mensajes[i]}</blockquote>
+          <Mensaje texto={mensajes[i]} titulo={`Mensaje de ${nombre}`} alAbrir={alLeer} alCerrar={alTerminarDeLeer} />
         </figure>
       ))}
       <button type="button" className="enlace-inicio" onClick={alSeparar}>Volver</button>
