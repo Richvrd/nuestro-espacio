@@ -1,4 +1,4 @@
-import { Group, LineSegments, Mesh, Object3D, Points, Vector2, Vector3, Vector4, WebGLRenderer } from 'three';
+import { Group, LineSegments, Mesh, Object3D, Points, Texture, Vector2, Vector3, Vector4, WebGLRenderer } from 'three';
 import { PLANO, cuerpo, geometria, hornear, luz } from './base';
 import { type Circulo, type Composicion } from './composicion';
 import { puntosDeLetras } from './letras';
@@ -152,6 +152,7 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
 
   return {
     grupo, uTiempo, uPixel, uPuntero,
+    mapas: [mapas[0].texture, mapas[1].texture] as [Texture, Texture],
     ajustar(c: Composicion) {
       comp = c;
       poses = crearPoses(c);

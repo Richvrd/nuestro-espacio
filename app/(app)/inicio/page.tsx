@@ -167,7 +167,7 @@ export default async function InicioPage() {
 
   return (
     <div id="page-home" className="page active">
-      <InicioInfinito escenas={escenas} currentUserName={currentUserName} />
+      <InicioInfinito escenas={escenas} />
     </div>
   );
 }

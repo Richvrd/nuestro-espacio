@@ -14,7 +14,7 @@ const PALETA = /* glsl */ `
   const vec3 TURQUESA = vec3(0.353, 0.608, 0.647);
 `;
 
-const RUIDO3 = /* glsl */ `
+export const RUIDO3 = /* glsl */ `
   float azar3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
   float ruido3(vec3 p) {
     vec3 i = floor(p), f = fract(p);
@@ -31,7 +31,7 @@ const RUIDO3 = /* glsl */ `
   }
 `;
 
-const A_PANTALLA = /* glsl */ `
+export const A_PANTALLA = /* glsl */ `
   uniform vec2 uTamano;
   vec4 aPantalla(vec2 p) { return vec4(p.x / uTamano.x * 2.0 - 1.0, 1.0 - p.y / uTamano.y * 2.0, 0.0, 1.0); }
 `;
@@ -85,7 +85,7 @@ export const FONDO_FRAG = /* glsl */ `
   uniform vec2 uDesvio, uAspecto, uTamano;
   uniform vec4 uFoco;     // centro y radios de la nube principal
   uniform vec3 uFoco2;    // centro y radio de la segunda
-  uniform float uBrillo, uFuerza;
+  uniform float uFuerza;
   varying vec2 vUv;
   ${AZAR}
   ${PALETA}
@@ -101,7 +101,7 @@ export const FONDO_FRAG = /* glsl */ `
     vec2 d1 = (px - uFoco.xy) / uFoco.zw;
     vec2 d2 = (px - uFoco2.xy) / uFoco2.z;
     float f1 = exp(-dot(d1, d1)), f2 = exp(-dot(d2, d2));
-    float nube = m.r, i = uFuerza * (1.0 + uBrillo * 0.7);
+    float nube = m.r, i = uFuerza;
     vec3 c = NOCHE;
     c += vec3(0.085, 0.055, 0.085) * nube * (0.35 + f1 + 0.6 * f2);
     c += ROSA * nube * nube * (f1 * 0.95 + 0.10) * smoothstep(0.38, 0.66, m.g) * i;
@@ -122,7 +122,7 @@ export const ESTRELLAS_VERT = /* glsl */ `
   attribute vec3 color;
   attribute vec3 rasgos; // magnitud, ritmo del parpadeo, fase
   uniform vec2 uDesvio, uAspecto;
-  uniform float uTiempo, uPixel, uBrillo;
+  uniform float uTiempo, uPixel;
   uniform vec2 uTamano;
   varying vec4 vColor;
   varying float vGrande;
@@ -141,7 +141,7 @@ export const ESTRELLAS_VERT = /* glsl */ `
     float hondo = 0.25 + 0.65 * step(0.72, rasgos.z);
     float m = rasgos.x;
     vGrande = smoothstep(0.55, 0.9, m);
-    float brillo = (0.2 + m * 1.1) * (1.0 - hondo * titileo) * (1.0 + uBrillo + onda * 2.0);
+    float brillo = (0.2 + m * 1.1) * (1.0 - hondo * titileo) * (1.0 + onda * 2.0);
     gl_PointSize = (1.4 + m * 2.8 + vGrande * 22.0) * uPixel;
     vColor = vec4(color, min(brillo, 1.0));
   }
@@ -218,20 +218,19 @@ export const LUCERO_FRAG = /* glsl */ `
 /* Estrellas fugaces: position.x avanza por la estela (0 cola, 1 cabeza),
    position.y es el ancho y position.z el número de la estrella. */
 export const FUGACES_VERT = /* glsl */ `
-  uniform float uTiempo, uLluvia;
+  uniform float uTiempo;
   uniform vec2 uTamano;
   varying vec2 vLugar;
   varying vec3 vVida; // avance, brillo, tono
   ${AZAR}
   void main() {
     float n = position.z;
-    float lluvia = step(1.5, n);
-    float periodo = mix(8.0 + n * 5.3, 1.1 + azar(n) * 0.9, lluvia);
+    float periodo = 8.0 + n * 5.3;
     float t = uTiempo / periodo + azar(n * 3.7);
     float ciclo = floor(t) + n * 57.0;
     float dura = 0.75 + azar(ciclo + 1.0) * 0.7;
     float f = fract(t) * periodo / dura;
-    float activa = step(f, 1.0) * mix(1.0, uLluvia, lluvia);
+    float activa = step(f, 1.0);
     float lado = azar(ciclo + 2.0) < 0.5 ? -1.0 : 1.0;
     float angulo = 0.3 + azar(ciclo + 3.0) * 0.5;
     vec2 dir = vec2(lado * cos(angulo), -sin(angulo));

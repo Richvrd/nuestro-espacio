@@ -1,6 +1,6 @@
-# Cielo 3D, Inicio y Señal: guía para quien siga
+# Cielo 3D, Inicio, Señal y cumple mes: guía para quien siga
 
-Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, la barra superior o los estilos de Inicio. El estado de cada tarea está en `pendientes_implementar.md` (11, 14 y 15).
+Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, `modules/cumplemes/`, la barra superior o los estilos de Inicio. El estado de cada tarea está en `pendientes_implementar.md` (11, 14, 15 y 17).
 
 ## Estado
 - Todo vive en la rama `inicio-dos-planetas` ([PR 2](https://github.com/Richvrd/nuestro-espacio/pull/2), incluye lo del PR 1). **No fusionar hasta que ricardo lo pida**: `main` se publica solo en nuestro-espacio.space.
@@ -34,7 +34,18 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, la ba
 - **Pruebas:** la vista previa y el sitio publicado usan la misma base de datos. Fuera de producción (`VERCEL_ENV`, en `entorno.ts`) las señales se guardan con `prueba = true`, el sitio publicado no las muestra y aparecen «Simular respuesta» (no se guarda) y «Recargar ya». Al publicar, confirmar que esos controles no se vean y que `VERCEL_ENV` esté disponible en Vercel.
 - Falta: avisar por correo.
 
+## Cumple mes
+- Elegido por ricardo: galaxia hecha con las fotos del mes y final con faroles. El aniversario será **otro** evento, más desarrollado; por ahora el día 7 de febrero muestra este mismo con «Un año de nosotros».
+- **Antes de pasar a `main`, quitar lo de prueba:** el bloque `cumple-prueba` de `CumpleMesEvento.tsx` y sus estilos, el campo `prueba` y las fotos de ejemplo en `actions.ts`, y la carpeta `public/cumple-mes-prueba/`.
+- Empieza solo en Inicio, del día 7 al 11 de cada mes según la hora de Chile (`fechas.ts`), una vez por persona. Se guarda en `anniversary_events` (`seen_by`) al llegar al mensaje o al salir antes.
+- **Pruebas:** fuera de producción no empieza solo ni escribe en la base de datos; se abre con «Repetir cumple mes». Así no se gasta el evento real.
+- **Fotos:** las subidas durante el mes que se cumple. Si hay menos de 12, se completa con fotos anteriores, y si aún faltan, se repiten en la galaxia.
+- **Cómo se dibuja:** `celebracion.crear` (`modules/cielo/celebracion.ts`) le entrega al cielo la función que crea el evento; mientras existe, el cielo la dibuja en el mismo lienzo. `escena.ts` calcula cada cuadro solo a partir del tiempo, y los tiempos están en `guion.ts`. El reparto usa azar con semilla: girar el teléfono o bajar la resolución no mueve las fotos.
+- Los textos de cada foto y del mensaje son HTML, con su posición en `app/globals.css`; «Feliz cumple mes» y «Y todos los que vienen» son partículas.
+- Con movimiento reducido, sin WebGL o si se pierde el lienzo a mitad de camino se muestra `CumpleMesQuieto`, sin animación.
+
 ## Errores ya resueltos que no hay que repetir
+- **El cumple mes se adelantaba a la noche del 6.** Se comparaba con el día UTC; usar siempre `diaEnChile`.
 - **Nebulosa cortada en bloques rectos en celulares.** La causaba `mod()` con enteros exactos: en algunas GPU `mod(3.0, 3.0)` da 3.0. No usar `mod()` así en los sombreadores; los navegadores de computadora no muestran el error.
 - **La lectura saltaba a la izquierda al cerrarse.** El centrado debe estar en `.lectura`, no en `.lectura[open]`, porque la animación de salida ocurre sin `open`.
 - **Fotos de Galería quietas tras una vuelta completa.** Usar siempre `ESCENAS` como total en `distancia()`.
@@ -43,7 +54,7 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, la ba
 - **Error de React #418 al abrir Inicio.** Un componente de cliente dentro de `Suspense` puede hidratarse cuando `ComposicionContext` ya tiene valor. La primera vez debe dibujar lo mismo que el servidor (ver `montado` en `SenalPlanetas.tsx`).
 
 ## Qué comprobar
-- `npx tsc --noEmit`, `npm run build` y `npx eslint modules/cielo modules/inicio modules/senal` sin errores. `npm run lint` completo ya marca errores anteriores en otros módulos.
+- `npx tsc --noEmit`, `npm run build` y `npx eslint modules/cielo modules/inicio modules/senal modules/cumplemes` sin errores. `npm run lint` completo ya marca errores anteriores en otros módulos.
 - Pantallas de 320×568, 412×638, 412×707, 768×1024, 800×360, 1024×640 y 1440×810.
 - Señal con las dos cuentas a la vez: envío, llegada, lectura, fusión en ambas pantallas, fallo de red y recarga de la página.
 - Falta probar en Safari y iPhone.

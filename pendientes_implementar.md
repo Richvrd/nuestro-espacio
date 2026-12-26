@@ -93,3 +93,13 @@ marcarla como ✅ Completada.
 - Estado: ✅ Completada (2026-12-26, en la base de datos real)
 - Cartas, fotos, álbumes, momentos, cápsulas y el depósito de fotos exigen una de las dos cuentas.
 - Verificado: sin sesión no se ve ninguna fila; con cada cuenta se ven todas.
+
+### 17. Evento de cumple mes
+- Estado: 🔎 Construido en la rama `claude/project-thread-66yta9`; falta que ricardo lo pruebe
+- Reemplaza a `AnniversaryEvent`: las estrellas se juntan, estallan en una galaxia con las fotos del mes, se vuela entre ellas, aparece «Feliz cumple mes» y termina con faroles sobre los dos planetas.
+- **Antes de pasar a `main`:** quitar el botón «Repetir cumple mes» y las fotos de prueba (lista exacta en `docs/cielo-e-inicio.md`).
+- Pendiente: fluidez en celulares reales y Safari.
+
+### 18. Evento de aniversario
+- Estado: ⏳ Pendiente (primer aniversario: 7 de febrero de 2027)
+- Será distinto al cumple mes y más desarrollado. Primero, imágenes de propuesta para que ricardo apruebe.

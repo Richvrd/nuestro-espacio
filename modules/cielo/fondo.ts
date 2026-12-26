@@ -41,8 +41,6 @@ function crearFugaces(cantidad: number) {
 export function crearFondo(renderer: WebGLRenderer, escena: Scene, movil: boolean, quieto: boolean) {
   const uTiempo = { value: 0 };
   const uPixel = { value: 1 };
-  const uBrillo = { value: 0 };
-  const uLluvia = { value: 0 };
   const uDesvio = { value: new Vector2() };
   const uAspecto = { value: new Vector2(1, 1) };
   const uTamano = { value: new Vector2(1, 1) };
@@ -55,17 +53,17 @@ export function crearFondo(renderer: WebGLRenderer, escena: Scene, movil: boolea
   const mapa = hornear(renderer, NEBULOSA_FRAG, lado, lado, { uCeldas: { value: movil ? 3 : 4 } });
   const nebulosa = new Mesh(PLANO(), new ShaderMaterial({
     vertexShader: PANTALLA_VERT, fragmentShader: FONDO_FRAG, blending: NoBlending, depthTest: false, depthWrite: false,
-    uniforms: { uMapa: { value: mapa.texture }, uDesvio, uAspecto, uTamano, uBrillo, uFoco, uFoco2, uFuerza, ...uOnda },
+    uniforms: { uMapa: { value: mapa.texture }, uDesvio, uAspecto, uTamano, uFoco, uFoco2, uFuerza, ...uOnda },
   }));
   const estrellas = new Points(
     crearEstrellas(movil ? 1000 : 2300),
-    luz(ESTRELLAS_VERT, ESTRELLAS_FRAG, { uDesvio, uAspecto, uTiempo, uPixel, uBrillo, uTamano, ...uOnda }),
+    luz(ESTRELLAS_VERT, ESTRELLAS_FRAG, { uDesvio, uAspecto, uTiempo, uPixel, uTamano, ...uOnda }),
   );
   const destellos = new Points(
     geometria({ position: [new Float32Array([0, 1, 2, 3].flatMap(n => [n, 0, 0])), 3] }),
     luz(DESTELLOS_VERT, DESTELLOS_FRAG, { uTiempo, uPixel }),
   );
-  const fugaces = new Mesh(crearFugaces(12), luz(FUGACES_VERT, FUGACES_FRAG, { uTiempo, uLluvia, uTamano }));
+  const fugaces = new Mesh(crearFugaces(2), luz(FUGACES_VERT, FUGACES_FRAG, { uTiempo, uTamano }));
   destellos.visible = fugaces.visible = !quieto;
 
   [nebulosa, estrellas, destellos, fugaces].forEach((objeto, i) => {
@@ -75,7 +73,9 @@ export function crearFondo(renderer: WebGLRenderer, escena: Scene, movil: boolea
   });
 
   return {
-    uTiempo, uPixel, uBrillo, uLluvia, uDesvio, uTamano, uFoco, uFoco2, uFuerza,
+    /** Formas de la nebulosa. */
+    mapa: mapa.texture,
+    uTiempo, uPixel, uDesvio, uTamano, uFoco, uFoco2, uFuerza,
     /** Ondas de los latidos: segundos desde que salió cada una (negativo si no hay). */
     ondular(x: number, y: number, edades: readonly number[]) {
       const { x: ancho, y: alto } = uTamano.value;

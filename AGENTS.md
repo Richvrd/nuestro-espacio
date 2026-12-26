@@ -11,7 +11,7 @@ Before creating, modifying, or adding anything to the system (features, modules,
 **`pendientes_implementar.md` is the PRIORITY list of pending implementations and their status** — it must be reviewed before executing any change to the whole project, and its completed tasks marked as done after each implementation.
 
 ## Leer según lo que se vaya a tocar
-- Cielo 3D, Inicio, Señal o barra superior: `docs/cielo-e-inicio.md` (decisiones de diseño de ricardo, cómo se conecta el 3D con el HTML y errores que no hay que repetir).
+- Cielo 3D, Inicio, Señal, cumple mes o barra superior: `docs/cielo-e-inicio.md` (decisiones de diseño de ricardo, cómo se conecta el 3D con el HTML y errores que no hay que repetir).
 - Al terminar un cambio, actualizar esa guía, este archivo y `pendientes_implementar.md` en el mismo pull request.
 - `main` se publica solo en Vercel. No fusionar un pull request sin que ricardo lo pida.
 
@@ -43,9 +43,10 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 | Module | Status | Key files |
 |--------|--------|-----------|
 | `galeria` | Complete | types.ts, actions.ts (CRUD), useFotos.ts, GaleriaGrid/FotoCard/AlbumCard/FotoModal/AlbumModal/UploadModal/Lightbox |
-| `inicio` | Has components | InicioInfinito (recorrido + escenas), Pareja (nombres y planetas), Contador, ConstelacionMomentos, AnilloFotos, Escena/Fila, Luna, AnniversaryEvent (used in `app/(app)/inicio/page.tsx`) |
+| `inicio` | Has components | InicioInfinito (recorrido + escenas), Pareja (nombres y planetas), Contador, ConstelacionMomentos, AnilloFotos, Escena/Fila, Luna (used in `app/(app)/inicio/page.tsx`) |
 | `cielo` | Complete | escena.ts (three.js, un solo lienzo en el layout), fondo.ts (nebulosa, estrellas, destellos, fugaces), astros.ts (planetas, órbita, rosa, eclipse, polvo), composicion.ts (posiciones compartidas entre 3D y HTML), pareja.ts (nombre encendido, arrastre, encuentro), letras.ts, recorrido.ts (desplazamiento infinito y giro), sombreadores.ts (GLSL), CieloEspacial |
 | `senal` | Complete (sin correos) | types.ts, actions.ts, consulta.ts, entorno.ts (pruebas fuera de producción), useSenal.ts, mensajes.ts, SenalPlanetas (mantener presionado, recarga), CampoMensaje (máximo 400 caracteres), Mensaje («Leer completo»), FusionPlanetas (corazón si ambos envían casi a la vez). Tabla `public.senales` |
+| `cumplemes` | Complete (con botón y fotos de prueba por quitar antes de `main`) | types.ts, actions.ts, fechas.ts (día 7 en hora de Chile), guion.ts (tiempos), escena.ts/reparto.ts/materiales.ts/sombreadores.ts (three.js), CumpleMesEvento, CumpleMesQuieto (sin animación). Tabla `anniversary_events` |
 | `capsula` | Complete | types.ts, actions.ts (CRUD + encryption), useCapsulas.ts, CapsulasApp/CapsulaCard/NuevaCapsulaModal/ConfirmModal/SealedModal/ReaderModal/CosmosModal |
 | `cartas` | Complete | types.ts, actions.ts (CRUD), CartasApp, LetterReaderModal, WriteLetterModal |
 | `timeline` | Complete | types.ts, actions.ts (CRUD), useMoments.ts, TimelineApp/YearFilter/TimelineView/MomentCard/MomentNode/AddBetweenButton/YearSeparator/MomentModal/DeleteConfirmModal |
