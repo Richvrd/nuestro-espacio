@@ -41,17 +41,15 @@ interface SenalPlanetasProps {
   yo: 0 | 1;
   yoId: string;
   iniciales: SenalesIniciales;
-  /** Fuera del sitio publicado: muestra el aviso y los controles de prueba. */
-  prueba: boolean;
 }
 
 /** Mantener presionado el planeta propio lanza una estrella hacia el de la otra persona. */
-export function SenalPlanetas({ yo, yoId, iniciales, prueba }: SenalPlanetasProps) {
+export function SenalPlanetas({ yo, yoId, iniciales }: SenalPlanetasProps) {
   // El servidor no conoce el tamaño de la pantalla. Como esta escena llega después que el
   // resto, la primera vez debe dibujar lo mismo que el servidor, aunque el tamaño ya se sepa.
   const montado = useSyncExternalStore(sinCambios, () => true, () => false);
   const comp = use(ComposicionContext);
-  const { mia, recibida, pendientes, enviadas, ahora, vuelo, encuentro, falta, ...acciones } = useSenal({ yoId, iniciales, prueba });
+  const { mia, recibida, pendientes, enviadas, ahora, vuelo, encuentro, falta, ...acciones } = useSenal({ yoId, iniciales });
   const [mensaje, setMensaje] = useState(() => ({ texto: otroMensaje(), propio: false }));
   const [carga, setCarga] = useState<'' | 'cargando' | 'completa' | 'corta'>('');
   const planetaRef = useRef<HTMLButtonElement>(null);
@@ -126,14 +124,6 @@ export function SenalPlanetas({ yo, yoId, iniciales, prueba }: SenalPlanetasProp
     <div className={`senal${encuentro ? ' senal-fusion' : ''}${recibida ? ' senal-nueva' : ''}`}>
       <div className="senal-todo" inert={!!encuentro}>
         <Titulo firma="en mí?">¿Estás pensando</Titulo>
-
-        {prueba && (
-          <div className="senal-pruebas linea" style={orden(1)}>
-            <p>En pruebas: los correos solo le llegan a Ricardo.</p>
-            <button type="button" disabled={!!vuelo} onClick={() => acciones.simular(otroMensaje(recibida?.mensaje))}>Simular respuesta</button>
-            <button type="button" disabled={!!vuelo || falta <= 0} onClick={acciones.adelantar}>Recargar ya</button>
-          </div>
-        )}
 
         <div className={`senal-lejos tono-${1 - yo}`} style={lugar(comp.senal.suya)}><span>{suNombre}</span></div>
 

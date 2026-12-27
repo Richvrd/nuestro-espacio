@@ -41,8 +41,7 @@ Si se envía desde otra ruta, agregarla a `outputFileTracingIncludes` en `next.c
 
 ## Para activarlos
 1. Verificar `nuestro-espacio.space` en Resend y cambiar el remitente.
-2. Reemplazar `destinoDePruebas()` por la dirección de quien recibe y quitar «[Prueba]» del asunto.
+2. Reemplazar `destinoDePruebas()` por la dirección de quien recibe y quitar `enPrueba()` del asunto de Cartas y Cápsulas. El de Señal ya no lo lleva.
 3. Agregar la clave al entorno Production de Vercel.
 4. Reemplazar el correo programado de las cápsulas por una revisión periódica (por ejemplo, la tarea programada de Vercel, que solo funciona en el sitio publicado).
 5. En las cápsulas «Para mí», quitar la condición de `RECIBE_PRUEBAS` y enviar el aviso a su dueño.
-6. Cambiar el texto «En pruebas: los correos solo le llegan a Ricardo» de Señal.

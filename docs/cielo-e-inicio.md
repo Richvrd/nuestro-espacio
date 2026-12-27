@@ -27,17 +27,17 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, `modu
 ## Señal
 - Mantener presionado el planeta propio envía un mensaje, escrito o al azar (`modules/senal/mensajes.ts`). Máximo `LARGO` = 400 caracteres, con el contador arriba del campo para que no lo tape el teclado.
 - Un mensaje que no cabe se corta y aparece «Leer completo» (`Mensaje.tsx`). Las líneas visibles se definen con `--lineas` en `app/globals.css`.
-- Recarga de 6 horas. Si las dos señales salen con menos de 10 minutos de diferencia, los planetas se funden en un corazón que late y cada latido lanza una onda. Sarai a la izquierda, Ricardo a la derecha.
+- Recarga de 6 horas. Si las dos señales salen con menos de 30 minutos de diferencia, los planetas se funden en un corazón que late y cada latido lanza una onda. Sarai a la izquierda, Ricardo a la derecha.
 - La fusión dura según el largo de los mensajes, con un mínimo de 26 segundos, y se detiene mientras se lee uno completo. Entretanto se ocultan los menús y `recorrido.bloqueado` impide cambiar de escena.
 - **Datos:** tabla `public.senales` en Supabase (`supabase/migrations/`). La base de datos pone la fecha, exige las 6 horas, limita a 400 caracteres y solo admite a las dos cuentas de la pareja. Si cambia una cuenta, hay que actualizar los identificadores de sus políticas.
 - `actions.ts` envía y marca como leída; `useSenal.ts` consulta cada 15 segundos con Inicio a la vista. La luna de Señal brilla si hay un mensaje sin leer.
-- La fusión no se guarda aparte: se deduce de dos señales con menos de 10 minutos de diferencia. Cada persona la ve al entrar a Señal, aunque haya ocurrido antes, y una sola vez.
-- **Pruebas:** la vista previa y el sitio publicado usan la misma base de datos. Fuera de producción (`VERCEL_ENV`, en `entorno.ts`) las señales se guardan con `prueba = true`, el sitio publicado no las muestra y aparecen «Simular respuesta» (no se guarda) y «Recargar ya». Al publicar, confirmar que esos controles no se vean y que `VERCEL_ENV` esté disponible en Vercel.
+- La fusión no se guarda aparte: se deduce de dos señales con menos de 30 minutos de diferencia. Cada persona la ve al entrar a Señal, aunque haya ocurrido antes, y una sola vez.
+- **Sin modo de prueba** (ricardo, 2026-12-27): la sección es igual en la vista previa y en el sitio publicado, que comparten la base de datos. Lo que se envía desde la vista previa es real y se verá al publicar. Las señales antiguas con `prueba = true` no se muestran.
 - **Correos:** al guardar una señal, `enviarSenal` avisa con `modules/senal/correo.ts`. Ver `docs/correos.md`.
 
 ## Cumple mes
 - Elegido por ricardo: galaxia hecha con las fotos de la galería y final con faroles. El aniversario será **otro** evento, más desarrollado; por ahora el día 7 de febrero muestra este mismo con «Un año de nosotros».
-- **Antes de pasar a `main`, quitar lo de prueba:** el bloque `cumple-prueba` de `CumpleMesEvento.tsx` y sus estilos, y el campo `prueba` en `actions.ts` y `types.ts`. Las fotos ya son las reales de la galería, también en las vistas previas.
+- **Antes de pasar a `main`, quitar lo de prueba:** el bloque `cumple-prueba` de `CumpleMesEvento.tsx` y sus estilos, el campo `prueba` en `actions.ts` y `types.ts`, y `entorno.ts`. Las fotos ya son las reales de la galería, también en las vistas previas.
 - **Cómo empieza** (pedido de ricardo): del día 7 al 11 de cada mes según la hora de Chile (`fechas.ts`), al terminar la entrada de Inicio, la órbita se recoge en un anillo que late alrededor de la estrella central. Al tocar la estrella, el anillo se abre en una sola onda y empieza el evento. No empieza solo porque los navegadores exigen un toque para permitir sonido.
   - El HTML avisa con `llamado` (`celebracion.ts`) y `astros.ts` mueve la línea y el polvo (`uRonda` en `sombreadores.ts`). La onda es la misma del latido de Señal (`leerOnda` en `fondo.ts`).
   - El tamaño del anillo es `anillo` en `composicion.ts`. En vertical, «Sarai» se corre un poco para dejarle lugar.

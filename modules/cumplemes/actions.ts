@@ -2,7 +2,7 @@
 
 import { USER_EMAIL_MAP } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/server';
-import { EN_PRUEBAS } from '@/modules/senal/entorno';
+import { EN_PRUEBAS } from './entorno';
 import { cumpleMesDe, frase } from './fechas';
 import type { CumpleMes, FotoMes } from './types';
 

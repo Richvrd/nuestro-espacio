@@ -1487,10 +1487,6 @@ body::before {
 .senal-mensaje { --lineas: 7; }
 .senal-acciones { display: flex; flex-wrap: wrap; gap: 0 1.8rem; }
 .senal-total { min-height: 44px; display: flex; align-items: center; color: var(--suave); }
-.senal-pruebas { position: absolute; left: calc(var(--ox) + 110 * var(--u)); top: calc(var(--oy) + 204 * var(--u)); display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.3rem; }
-.senal-pruebas p { color: #bdb2b4; }
-.senal-pruebas button { min-height: 44px; color: #9fc3c9; text-decoration: underline dotted; text-underline-offset: 0.3em; }
-.senal-pruebas button:disabled { opacity: 0.45; }
 /* La fusión ocupa toda la pantalla: primero la animación y después, los mensajes */
 .barra, .lunas { transition: opacity 0.8s ease, visibility 0.8s; }
 :root:has(.fusion) :is(.barra, .lunas) { opacity: 0; visibility: hidden; }
@@ -1590,7 +1586,6 @@ body::before {
 
   /* Las medidas de Señal se repiten en repartirSenal, en modules/cielo/composicion.ts */
   .senal-todo h2 { position: absolute; left: max(24px, 50vw - 240px); top: var(--titulo); font-size: max(calc(36 * var(--u)), min(8.8vw, 34px)); }
-  .senal-pruebas { left: max(24px, 50vw - 240px); top: calc(var(--titulo) + max(36 * var(--u), min(8.8vw, 34px)) * 1.1 + 0.9em); width: 62%; font-size: 0.95em; line-height: 1.2; gap: 0 1rem; }
   .senal-estado, .senal-mensaje { left: max(24px, 50vw - 240px); right: max(24px, 50vw - 240px); width: auto; top: auto; }
   .senal-estado { font-size: 1.05em; height: 2.6em; bottom: calc(64px + 10em); }
   .senal-mensaje { --lineas: 3; bottom: 64px; height: 9em; }
@@ -1631,7 +1626,6 @@ body::before {
   .senal-mensaje { --lineas: 3; top: calc(var(--oy) + 390 * var(--u)); }
   .senal-mensaje blockquote, .senal-mensaje blockquote.largo { font-size: 1.05em; min-height: 0; }
   .senal-estado { left: calc(var(--ox) + 90 * var(--u)); width: calc(660 * var(--u)); }
-  .senal-pruebas p { display: none; }
   .fusion-titulo p { display: none; }
   .fusion-mensaje { --lineas: 6; }
   .fusion-mensaje blockquote, .fusion-mensaje .largo { font-size: 1.05em; }
