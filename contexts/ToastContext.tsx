@@ -1,75 +1,71 @@
 'use client';
 
-import { createContext, useState, useCallback, useRef, ReactNode } from 'react';
+import { createContext, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 
 export interface Toast {
   id: string;
   type: 'success' | 'error' | 'warning';
   message: string;
-  duration: number;
   exiting: boolean;
+}
+
+interface ToastApi {
+  success: (message: string) => void;
+  error: (message: string) => void;
+  warning: (message: string) => void;
+  dismiss: (id: string) => void;
 }
 
 export interface ToastContextValue {
   toasts: Toast[];
-  toast: {
-    success: (message: string, duration?: number) => void;
-    error: (message: string, duration?: number) => void;
-    warning: (message: string, duration?: number) => void;
-    dismiss: (id: string) => void;
-  };
+  toast: ToastApi;
+  /** Mientras se lee uno, ninguno se va. */
+  pausar: () => void;
+  seguir: () => void;
 }
 
 export const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
-const MAX_TOASTS = 4;
-const EXIT_ANIMATION_MS = 350;
+const MAXIMO = 3;
+/** Lo que tarda en deshacerse. Igual que "aviso-polvo" en app/globals.css. */
+const SALIDA = 900;
+/** Lo que queda después de soltarlo. */
+const GRACIA = 2500;
+
+/** Tiempo para leerlo con calma; los errores se quedan más. */
+const duracion = (tipo: Toast['type'], mensaje: string) => (tipo === 'success' ? 3600 : 6000) + mensaje.length * 45;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
-
-  const startExit = useCallback((id: string) => {
-    setToasts(prev => prev.map(t => t.id === id ? { ...t, exiting: true } : t));
-    const timer = timersRef.current.get(id);
-    if (timer) clearTimeout(timer);
-    timersRef.current.set(id, setTimeout(() => {
-      setToasts(prev => prev.filter(t => t.id !== id));
-      timersRef.current.delete(id);
-    }, EXIT_ANIMATION_MS));
-  }, []);
-
-  const addToast = useCallback((type: Toast['type'], message: string, duration = 4000) => {
-    const id = crypto.randomUUID();
-    setToasts(prev => {
-      const next = [...prev, { id, type, message, duration, exiting: false }];
-      if (next.length > MAX_TOASTS) {
-        const removed = next.shift()!;
-        const timer = timersRef.current.get(removed.id);
-        if (timer) clearTimeout(timer);
-        timersRef.current.delete(removed.id);
-      }
-      return next;
-    });
-    if (duration > 0) {
-      timersRef.current.set(id, setTimeout(() => startExit(id), duration));
-    }
-  }, [startExit]);
+  /** Cuándo se va cada uno. */
+  const relojes = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
   const dismiss = useCallback((id: string) => {
-    startExit(id);
-  }, [startExit]);
+    clearTimeout(relojes.current.get(id));
+    relojes.current.delete(id);
+    setToasts(t => t.map(x => (x.id === id ? { ...x, exiting: true } : x)));
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), SALIDA);
+  }, []);
 
-  const toast = {
-    success: useCallback((message: string, duration?: number) => addToast('success', message, duration), [addToast]),
-    error: useCallback((message: string, duration?: number) => addToast('error', message, duration), [addToast]),
-    warning: useCallback((message: string, duration?: number) => addToast('warning', message, duration), [addToast]),
-    dismiss,
-  };
+  const agregar = useCallback((type: Toast['type'], message: string) => {
+    const id = crypto.randomUUID();
+    // Si el mismo aviso sigue a la vista, el nuevo lo reemplaza.
+    setToasts(t => [...t.filter(x => x.message !== message), { id, type, message, exiting: false }].slice(-MAXIMO));
+    relojes.current.set(id, setTimeout(() => dismiss(id), duracion(type, message)));
+  }, [dismiss]);
 
-  return (
-    <ToastContext.Provider value={{ toasts, toast }}>
-      {children}
-    </ToastContext.Provider>
-  );
+  const toast = useMemo<ToastApi>(() => ({
+    success: m => agregar('success', m), error: m => agregar('error', m), warning: m => agregar('warning', m), dismiss,
+  }), [agregar, dismiss]);
+
+  const pausar = useCallback(() => relojes.current.forEach(reloj => clearTimeout(reloj)), []);
+  const seguir = useCallback(() => {
+    for (const id of relojes.current.keys()) {
+      clearTimeout(relojes.current.get(id));
+      relojes.current.set(id, setTimeout(() => dismiss(id), GRACIA));
+    }
+  }, [dismiss]);
+
+  const valor = useMemo(() => ({ toasts, toast, pausar, seguir }), [toasts, toast, pausar, seguir]);
+  return <ToastContext.Provider value={valor}>{children}</ToastContext.Provider>;
 }

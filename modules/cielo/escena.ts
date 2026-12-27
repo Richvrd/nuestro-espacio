@@ -22,7 +22,7 @@ interface Opciones {
 
 /** Segundos de la animación de entrada. Igual que --entrada en app/globals.css. */
 const ENTRADA = 4.4;
-const SELECTOR_VENTANA = '.modal-backdrop, #lightbox, .musica-vista';
+const SELECTOR_VENTANA = '.musica-vista';
 
 /** Páginas que continúan lo que se ve en una escena de Inicio. */
 const PUENTES: Record<string, number> = { '/linea-de-tiempo': 1, '/galeria': 2, '/cartas': 3, '/capsula': 5 };
@@ -88,6 +88,7 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
   const corrido = new Vector2();
   /** El evento en curso, si hay uno. */
   let fiesta: Celebracion | null = null;
+  let deQuien: typeof celebracion.crear = null;
   let cuadro = 0;
   let ultimo = 0;
   let contador = 0;
@@ -132,13 +133,14 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
 
   function atenderFiesta() {
     const { crear } = celebracion;
-    if (!!crear === !!fiesta) return;
+    if (crear === deQuien) return;
+    // Entre dos páginas puede cambiar sin pasar por null.
+    deQuien = crear;
+    fiesta?.destruir();
+    fiesta = null;
     if (crear) {
       fiesta = crear({ renderer, movil, nebulosa: fondo.mapa, planetas: astros.mapas, rosa: astros.mapaRosa, desdeInicio: puente });
       if (comp) fiesta.ajustar(comp, densidad);
-    } else {
-      fiesta?.destruir();
-      fiesta = null;
     }
   }
 

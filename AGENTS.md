@@ -56,7 +56,7 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 | `timeline` | Rebuilt: read `docs/linea-de-tiempo.md` | datos.ts, mando.ts, gestos.ts, escena.ts, figuras.ts, LineaDeTiempo/Frente/Regla/Lectura/Taller/ListaMomentos |
 | `musica` | Complete | types.ts, datos.ts (Supabase desde el navegador: lista, direcciones temporales, subida con avance, borrado), comprimir.ts + comprimir.worker.ts (MP3 a 128 kbps en el dispositivo, solo las pesadas), useReproductor.ts, Reproductor (botón de la barra y vista), Disco, AgregarCancion. Tabla `public.canciones` y depósito privado `canciones`. `app/(app)/musica/page.tsx` es una página aparte, sin enlaces |
 | `peliculas` | Rebuilt: read `docs/peliculas.md` | datos.ts (Supabase desde el navegador), tmdb.ts (solo servidor), estado.ts, mando.ts, gestos.ts, escena.ts, afiches.ts, sombreadores.ts, Peliculas/Frente/Ficha/Opiniones/Buscar/Sorteo/Historia/Cartelera. Tablas `cine` y `cine_opiniones`; rutas `app/api/cine/` |
-| `juegos` | No module | Solo `app/(app)/juegos/page.tsx` |
+| `tropiezo` | Complete | Errores, reintento y aviso sin internet: conexion.ts, escena.ts, Tropiezo, ModuloFallido, SeccionFallida, Conexion. Ver `docs/errores-y-avisos.md` |
 
 ## Gotchas
 - `estructura.txt` describes the **target** architecture — some listed files (`lib/utils.ts`, `styles/animations.css`, `types/database.types.ts`, `hooks/useTheme.ts`) don't exist yet and need to be built.

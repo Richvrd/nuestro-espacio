@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- La muestra public/sw.js cuando no hay internet, en la misma dirección que se quiso abrir. Repite el diseño de .tropiezo (app/globals.css). -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0b10">
+<title>Nuestro Espacio ✦</title>
+<style>
+  @font-face { font-family: Titulo; src: url(/sin-conexion/cormorant-400.woff2); }
+  @font-face { font-family: Firma; src: url(/sin-conexion/mea-culpa.woff2); }
+  * { box-sizing: border-box; margin: 0; }
+  html { height: 100%; }
+  body {
+    --u: min(100vw / 1440, 100dvh / 810); --ox: calc((100vw - 1440 * var(--u)) / 2); --oy: calc((100dvh - 810 * var(--u)) * 0.45);
+    position: fixed; inset: 0; overflow: hidden;
+    font: 400 max(17px, calc(21 * var(--u)))/1.35 Titulo, Georgia, serif; color: #ddd2cc;
+    background: radial-gradient(60% 45% at 30% 28%, rgba(120,62,72,0.4), transparent), radial-gradient(55% 45% at 74% 34%, rgba(112,82,48,0.32), transparent), radial-gradient(70% 50% at 50% 90%, rgba(58,44,84,0.4), transparent), #0c0b10;
+  }
+  body::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 140px 90px, #ffe3c4, transparent), radial-gradient(1.4px 1.4px at 210px 190px, #fff, transparent), radial-gradient(1px 1px at 70px 220px, #f3c9ba, transparent), radial-gradient(1px 1px at 270px 50px, #cfc4ff, transparent);
+    background-size: 300px 260px; opacity: 0.7;
+  }
+  .planeta { position: absolute; left: calc(var(--ox) + var(--x) * var(--u)); top: calc(var(--oy) + var(--y) * var(--u)); width: calc(var(--r) * 2.78 * var(--u)); aspect-ratio: 1; translate: -50% -50%; background: center / contain no-repeat; animation: flotar 9s ease-in-out infinite alternate; }
+  .rosa { --x: 430; --y: 262; --r: 112; background-image: url(/musica/planeta-0.webp); scale: -1 1; }
+  .oro { --x: 1010; --y: 236; --r: 90; background-image: url(/musica/planeta-3.webp); animation-delay: -4s; }
+  @keyframes flotar { to { transform: translateY(8px); } }
+  svg { position: absolute; left: var(--ox); top: var(--oy); width: calc(1440 * var(--u)); height: calc(810 * var(--u)); fill: none; stroke: #f0cda0; stroke-width: 1.6; stroke-dasharray: 0.37 0.26; filter: drop-shadow(0 0 6px #eebd9c); opacity: 0.75; }
+  .alta { display: none; }
+  main { position: absolute; inset: calc(var(--oy) + 452 * var(--u)) 0 auto; display: grid; justify-items: center; gap: 0.7rem; padding: 0 1.5rem; text-align: center; }
+  h1 { font-size: max(34px, calc(62 * var(--u))); font-weight: 400; line-height: 1; color: #fff4e4; }
+  h1 em { font: 400 1.32em/0.9 Firma, cursive; color: #f1c9b6; }
+  p { max-width: 30rem; font-size: 1.1em; text-wrap: balance; }
+  button { min-height: 48px; margin-top: 0.5rem; padding: 0 1.7rem; border: 0; border-radius: 40px; background: linear-gradient(100deg, #eebd9c, #f7dcb2); box-shadow: 0 0 28px rgba(238,189,156,0.32); font: inherit; font-size: 1.1em; color: #241418; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #c9a96e; outline-offset: 3px; }
+  @media (max-aspect-ratio: 19/20) {
+    body { --u: min(100vw / 412, 100dvh / 860); --ox: calc((100vw - 412 * var(--u)) / 2); --oy: calc((100dvh - 860 * var(--u)) * 0.45); }
+    .rosa { --x: 118; --y: 226; --r: 78; }
+    .oro { --x: 300; --y: 388; --r: 62; }
+    .ancha { display: none; }
+    .alta { display: block; width: calc(412 * var(--u)); height: calc(860 * var(--u)); stroke-width: 1.2; }
+    main { top: calc(var(--oy) + 520 * var(--u)); }
+    h1 { font-size: max(32px, calc(44 * var(--u))); }
+  }
+  @media (prefers-reduced-motion: reduce) { .planeta { animation: none; } }
+</style>
+</head>
+<body>
+  <svg class="ancha" viewBox="0 0 1440 810" aria-hidden="true"><path d="M430 262Q720 420 1010 236" pathLength="1"/></svg>
+  <svg class="alta" viewBox="0 0 412 860" aria-hidden="true"><path d="M118 226Q152 432 300 388" pathLength="1"/></svg>
+  <div class="planeta rosa"></div><div class="planeta oro"></div>
+  <main>
+    <h1>Se cortó <em>la señal</em></h1>
+    <p id="estado" role="status">No hay internet. Cuando vuelva, seguiremos sin que hagan nada.</p>
+    <button type="button" id="probar">Volver a intentar</button>
+  </main>
+  <script>
+    const probar = () => location.reload();
+    addEventListener('online', probar);
+    document.getElementById('probar').onclick = probar;
+    // El navegador no siempre avisa que la conexión volvió.
+    setInterval(() => { if (!document.hidden) fetch('/favicon.ico', { method: 'HEAD', cache: 'no-store' }).then(probar, () => {}); }, 15000);
+  </script>
+</body>
+</html>

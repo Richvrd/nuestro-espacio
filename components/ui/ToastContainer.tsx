@@ -1,26 +1,27 @@
 'use client';
 
-import { useContext, useEffect, useState, startTransition } from 'react';
-import { createPortal } from 'react-dom';
+import { use, useEffect, useRef } from 'react';
 import { ToastContext } from '@/contexts/ToastContext';
 import { ToastItem } from './ToastItem';
 
+/** Los avisos. Van en un popover para que se vean también sobre las ventanas abiertas. */
 export function ToastContainer() {
-  const context = useContext(ToastContext);
-  const [mounted, setMounted] = useState(false);
+  const { toasts, toast, pausar, seguir } = use(ToastContext)!;
+  const ref = useRef<HTMLDivElement>(null);
+  const ultimo = toasts.at(-1)?.id;
 
+  // Al volver a mostrarlo queda encima de lo último que se abrió.
   useEffect(() => {
-    startTransition(() => setMounted(true));
-  }, []);
+    const el = ref.current;
+    if (!el?.showPopover) return;
+    if (el.matches(':popover-open')) el.hidePopover();
+    if (ultimo) el.showPopover();
+  }, [ultimo]);
 
-  if (!mounted || !context) return null;
-
-  return createPortal(
-    <div className="toast-container">
-      {context.toasts.map(t => (
-        <ToastItem key={t.id} toast={t} onDismiss={context.toast.dismiss} />
-      ))}
-    </div>,
-    document.body
+  return (
+    <div ref={ref} className="avisos" popover="manual" aria-live="polite"
+      onPointerEnter={pausar} onPointerLeave={seguir} onFocus={pausar} onBlur={seguir}>
+      {toasts.map(t => <ToastItem key={t.id} toast={t} alCerrar={id => { toast.dismiss(id); seguir(); }} />)}
+    </div>
   );
 }
