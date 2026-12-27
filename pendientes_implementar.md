@@ -111,3 +111,12 @@ marcarla como ✅ Completada.
 - Reemplaza el reproductor que leía `public/audio`. Diseño aprobado por ricardo el 2026-12-26: disco de vinilo con un planeta por canción y un arco de luz que marca el avance.
 - Las canciones se agregan y se quitan desde la página. Las de más de 160 kbps se comprimen a 128 kbps antes de subirlas.
 - Detalle en `docs/musica.md`. Pendiente: probar en Safari y iPhone, y con la pantalla bloqueada en celulares reales.
+
+### 20. Galería de los anillos
+- Estado: 🔎 Construida en la rama `claude/project-thread-94jcng`; falta que ricardo la pruebe
+- Cada mes es un anillo con sus fotos, los álbumes son lunas y hay una segunda vista, «Ver todo», con filtros y búsqueda. Reemplaza la galería anterior.
+- Datos corregidos en Supabase el 2026-12-27: día real de cada foto, autor, miniaturas y portada de álbum. El cumple mes e Inicio usan el día real.
+- Detalle en `docs/galeria.md`. Pendiente: celular real, Safari y iPhone.
+
+### 21. Cartas, línea de tiempo, cápsulas y películas con el estilo de la galería
+- Estado: ⏳ Pendiente; no empezar hasta que ricardo apruebe la galería. Incluye las tareas 12 y 13.

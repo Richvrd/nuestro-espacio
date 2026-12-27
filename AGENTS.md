@@ -12,6 +12,7 @@ Before creating, modifying, or adding anything to the system (features, modules,
 
 ## Leer según lo que se vaya a tocar
 - Cielo 3D, Inicio, Señal, cumple mes o barra superior: `docs/cielo-e-inicio.md` (decisiones de diseño de ricardo, cómo se conecta el 3D con el HTML y errores que no hay que repetir).
+- Galería, álbumes, subida de fotos o los datos de las fotos: `docs/galeria.md`.
 - Al terminar un cambio, actualizar esa guía, este archivo y `pendientes_implementar.md` en el mismo pull request.
 - `main` se publica solo en Vercel. No fusionar un pull request sin que ricardo lo pida.
 
@@ -34,7 +35,7 @@ Private couple's web app (Sarai ♥ Ricardo). All UI text is in Spanish. Feature
 - **Path alias**: `@/*` maps to project root
 - **Dev LAN access**: `allowedDevOrigins: ['192.168.0.12', '*']` in `next.config.ts`
 - **Server action limit**: `bodySizeLimit: '10mb'` (for image uploads)
-- **Image compression**: client-side Canvas API at `lib/compressImage.ts` (WebP, max 1920px, ~200-400KB output). Falls back to original on error.
+- **Imágenes**: `modules/galeria/preparar.ts` crea en el dispositivo la foto (WebP, máximo 1920 px), la miniatura (640 px) y la muestra (24 px). Ordenar y filtrar fotos por `tomada_en`, nunca por `date` ni `created_at`.
 - **Styling**: Custom CSS in `app/globals.css` (CSS custom properties — `--gold`, `--rose`, `--surface`, etc.; `--firma` Mea Culpa, `--serif` Cormorant Garamond, `--body`/`--mono` Lora, all local in `app/fuentes/`). Tailwind is installed but unused in templates.
 
 ## Module architecture (target from `estructura.txt`)
@@ -42,7 +43,7 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 
 | Module | Status | Key files |
 |--------|--------|-----------|
-| `galeria` | Complete | types.ts, actions.ts (CRUD), useFotos.ts, GaleriaGrid/FotoCard/AlbumCard/FotoModal/AlbumModal/UploadModal/Lightbox |
+| `galeria` | Complete | escena.ts/disposicion.ts/sombreadores.ts (anillos en three.js), mando.ts y gestos.ts, muro.ts, lista.ts, imagenes.ts, preparar.ts (fecha real y tamaños), consulta.ts + datos.ts (Supabase desde el navegador), useColeccion/useVentanas, Galeria/CieloGaleria/Muro/Meses/FotoAbierta/AlbumAbierto/Agregar. Vista `public.galeria` y funciones `galeria_*` |
 | `inicio` | Has components | InicioInfinito (recorrido + escenas), Pareja (nombres y planetas), Contador, ConstelacionMomentos, AnilloFotos, Escena/Fila, Luna (used in `app/(app)/inicio/page.tsx`) |
 | `cielo` | Complete | escena.ts (three.js, un solo lienzo en el layout), fondo.ts (nebulosa, estrellas, destellos, fugaces), astros.ts (planetas, órbita, rosa, eclipse, polvo), composicion.ts (posiciones compartidas entre 3D y HTML), pareja.ts (nombre encendido, arrastre, encuentro), letras.ts, recorrido.ts (desplazamiento infinito y giro), sombreadores.ts (GLSL), CieloEspacial |
 | `senal` | Complete (sin correos) | types.ts, actions.ts, consulta.ts, entorno.ts (pruebas fuera de producción), useSenal.ts, mensajes.ts, SenalPlanetas (mantener presionado, recarga), CampoMensaje (máximo 400 caracteres), Mensaje («Leer completo»), FusionPlanetas (corazón si ambos envían casi a la vez). Tabla `public.senales` |

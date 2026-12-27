@@ -50,7 +50,8 @@ export function recorte(real: number, marco: number): [number, number] {
 }
 
 /** La foto reducida por el servidor de imágenes, que también evita problemas de permisos entre dominios. */
-function direccion(url: string, ancho: number) {
+function direccion({ url, miniatura }: FotoMes, ancho: number) {
+  if (miniatura && ancho <= 640) return miniatura;
   const origen = process.env.NEXT_PUBLIC_SUPABASE_URL;
   return origen && url.startsWith(`${origen}/`) ? `/_next/image?url=${encodeURIComponent(url)}&w=${ancho}&q=75` : url;
 }
@@ -60,7 +61,7 @@ export async function cargarFoto(foto: FotoMes, ancho: number): Promise<FotoCarg
   const imagen = new Image();
   imagen.crossOrigin = 'anonymous';
   imagen.decoding = 'async';
-  imagen.src = direccion(foto.url, ancho);
+  imagen.src = direccion(foto, ancho);
   try { await imagen.decode(); } catch { return null; }
   const textura = new Texture(imagen);
   textura.minFilter = LinearMipmapLinearFilter;

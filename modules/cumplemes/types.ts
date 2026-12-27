@@ -1,6 +1,7 @@
 export interface FotoMes {
   id: string;
   url: string;
+  miniatura: string | null;
   texto: string;
   fecha: string;
 }

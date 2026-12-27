@@ -22,6 +22,7 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, `modu
 - «Vertical» es ancho/alto menor que 0,95: `esVertical` en TypeScript y `max-aspect-ratio: 19/20` en CSS deben coincidir.
 - Comunicación del HTML al 3D: objetos `recorrido`, `pareja` y `senal` de `modules/cielo/`, que la escena lee en cada cuadro, sin pasar por React.
 - Inicio tiene 6 escenas en bucle: Nosotros, Momentos, Galería, Cartas, Señal y Cápsulas. El total está en `ESCENAS` (`recorrido.ts`). Al agregar una, actualizar también `FASES` en `InicioInfinito.tsx`, las posiciones en `astros.ts` y la página.
+- La escena Galería de Inicio lleva a `/galeria`: su planeta se acerca y pasa a ser el de los anillos (`desdeAnillos` en `celebracion.ts`). Ver `docs/galeria.md`.
 
 ## Señal
 - Mantener presionado el planeta propio envía un mensaje, escrito o al azar (`modules/senal/mensajes.ts`). Máximo `LARGO` = 400 caracteres, con el contador arriba del campo para que no lo tape el teclado.
@@ -42,7 +43,7 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, `modu
   - El tamaño del anillo es `anillo` en `composicion.ts`. En vertical, «Sarai» se corre un poco para dejarle lugar.
 - Cada persona lo ve una vez. Se guarda en `anniversary_events` (`seen_by`) al llegar al mensaje o al salir antes.
 - **Pruebas:** fuera de producción la estrella invita en cada carga, sin importar la fecha, y no se escribe en la base de datos. Después de verlo, «Repetir cumple mes» vuelve a formar el anillo. Así no se gasta el evento real.
-- **Fotos:** las subidas durante el mes que se cumple. Si hay menos de 12, se completa con fotos anteriores, y si aún faltan, se repiten en la galaxia.
+- **Fotos:** las tomadas durante el mes que se cumple (`tomada_en`, no la fecha de subida). Si hay menos de 12, se completa con fotos anteriores, y si aún faltan, se repiten en la galaxia.
 - **Cómo se dibuja:** `celebracion.crear` (`modules/cielo/celebracion.ts`) le entrega al cielo la función que crea el evento; mientras existe, el cielo la dibuja en el mismo lienzo. `escena.ts` calcula cada cuadro solo a partir del tiempo, y los tiempos están en `guion.ts`. El reparto usa azar con semilla: girar el teléfono o bajar la resolución no mueve las fotos.
 - Los textos de cada foto y del mensaje son HTML, con su posición en `app/globals.css`; «Feliz cumple mes» y «Y todos los que vienen» son partículas.
 - **Sonido** (`sonido.ts`): una sola pista, `public/cumple-mes/evento.mp3` (unos 800 KB), con música y efectos ya mezclados. Se descarga cuando la estrella invita. Los primeros 1,6 segundos (`PREVIA`) son la onda.

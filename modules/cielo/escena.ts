@@ -62,12 +62,15 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
   let comp: Composicion | null = null;
 
   let enInicio = false;
+  /** De Inicio a la galería: los astros siguen a la vista hasta que ella toma su lugar. */
+  let puente = false;
   /** null: Inicio todavía no avisó que está listo. */
   let entrada: number | null = null;
   let desvioRuta = 0;
   let desvioActual = 0;
   let avance = 0;
   const puntero = new Vector2();
+  const corrido = new Vector2();
   /** El evento en curso, si hay uno. */
   let fiesta: Celebracion | null = null;
   let cuadro = 0;
@@ -112,7 +115,7 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
     const { crear } = celebracion;
     if (!!crear === !!fiesta) return;
     if (crear) {
-      fiesta = crear({ renderer, movil, nebulosa: fondo.mapa, planetas: astros.mapas });
+      fiesta = crear({ renderer, movil, nebulosa: fondo.mapa, planetas: astros.mapas, desdeAnillos: puente });
       if (comp) fiesta.ajustar(comp, densidad);
     } else {
       fiesta?.destruir();
@@ -130,9 +133,13 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
 
     const t = (astros.uTiempo.value = fondo.uTiempo.value);
     if (enInicio) avance = recorrido.posicion;
+    else if (fiesta?.avance !== undefined) avance -= distancia(avance, fiesta.avance, ESCENAS) * hacia(2);
+    const [correX, correY] = fiesta?.desvio ?? [0, 0];
+    corrido.x += (correX - corrido.x) * hacia(3);
+    corrido.y += (correY - corrido.y) * hacia(3);
     fondo.uDesvio.value.set(
-      desvioActual + t * 0.0012 - recorrido.giro * 0.06 - x * 0.02 + Math.sin((avance * Math.PI * 2) / ESCENAS) * 0.12,
-      -avance * 0.55 + y * 0.02,
+      desvioActual + corrido.x + t * 0.0012 - recorrido.giro * 0.06 - x * 0.02 + Math.sin((avance * Math.PI * 2) / ESCENAS) * 0.12,
+      corrido.y - avance * 0.55 + y * 0.02,
     );
     iluminar(hacia(3));
     if (comp) {
@@ -141,7 +148,8 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
       else fondo.ondular(corazon.x, corazon.y, leerFusion(ahora, movimientoReducido).ondas);
     }
 
-    astros.grupo.visible = enInicio && entrada !== null && fiesta?.conPlanetas !== false;
+    if (fiesta) puente = false;
+    astros.grupo.visible = (enInicio || puente) && entrada !== null && fiesta?.conPlanetas !== false;
     if (enInicio && entrada !== null) {
       // Si la persona sigue de largo, la entrada termina antes.
       const prisa = Math.abs(distancia(avance, 0, ESCENAS)) > 0.04 ? 5 : 1;
@@ -155,8 +163,8 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
 
   function animar(ahora: number) {
     cuadro = requestAnimationFrame(animar);
-    // Fuera de Inicio basta con 30 cuadros por segundo.
-    if (!enInicio && ahora - ultimo < 31) return;
+    // Donde solo hay cielo basta con 30 cuadros por segundo.
+    if (!enInicio && !fiesta && ahora - ultimo < 31) return;
     const real = ahora - ultimo;
     ultimo = ahora;
     if (++contador % 20 === 0) ventanaAbierta = !!document.querySelector(SELECTOR_VENTANA);
@@ -166,7 +174,7 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
     dibujar(dt);
 
     // Si el equipo no sostiene la fluidez, baja la resolución por pasos.
-    if (enInicio && real < 200) {
+    if ((enInicio || fiesta) && real < 200) {
       costo += (real - costo) * 0.03;
       if (costo > 24 && densidad > 0.8) {
         densidad = Math.max(0.8, densidad - 0.25);
@@ -219,8 +227,9 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
 
   return {
     setRuta(ruta) {
+      puente = enInicio && ruta === '/galeria' && Math.abs(distancia(avance, 2, ESCENAS)) < 0.3;
       enInicio = ruta === '/inicio';
-      if (!enInicio) entrada = null;
+      if (!enInicio && !puente) entrada = null;
       let suma = 0;
       for (const letra of ruta) suma = (suma * 31 + letra.charCodeAt(0)) % 97;
       desvioRuta = enInicio ? 0 : 0.15 + (suma / 97) * 0.5;
