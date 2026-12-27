@@ -159,3 +159,7 @@ marcarla como ✅ Completada.
 - Página de error con los dos planetas separados, avisos como estrella fugaz, página sin internet, ícono propio y línea de carga nueva. En Inicio, si falla una sección, las demás siguen.
 - Se quitaron `/musica`, `/juegos` y los componentes, imágenes y estilos sin uso.
 - Detalle en `docs/errores-y-avisos.md`. Pendiente: celular real, Safari y iPhone.
+
+### 28. Pasar todo a producción
+- Estado: ⏳ Documentado (2026-12-27); falta que ricardo lo pida
+- Pasos, comprobaciones, decisiones pendientes y cómo volver atrás: `docs/pasar-a-produccion.md`.
