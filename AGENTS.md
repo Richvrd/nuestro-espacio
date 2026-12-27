@@ -13,6 +13,7 @@ Before creating, modifying, or adding anything to the system (features, modules,
 ## Leer según lo que se vaya a tocar
 - Cielo 3D, Inicio, Señal, cumple mes o barra superior: `docs/cielo-e-inicio.md` (decisiones de diseño de ricardo, cómo se conecta el 3D con el HTML y errores que no hay que repetir).
 - Galería, álbumes, subida de fotos o los datos de las fotos: `docs/galeria.md`.
+- Cápsulas del tiempo: `docs/capsulas.md`.
 - Al terminar un cambio, actualizar esa guía, este archivo y `pendientes_implementar.md` en el mismo pull request.
 - `main` se publica solo en Vercel. No fusionar un pull request sin que ricardo lo pida.
 
@@ -31,7 +32,7 @@ Private couple's web app (Sarai ♥ Ricardo). All UI text is in Spanish. Feature
 - **Supabase**: `@supabase/ssr` for cookie-based auth; clients at `lib/supabase/client.ts` (browser) and `lib/supabase/server.ts` (server). Auth: login page + OAuth callback. Route protection in `(app)/` layout.
 - **Env**: `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`
 - **Supabase MCP**: this project uses `supabase_espacio` (project `xcrzztzqbatblxwxsqpn`, same as `NEXT_PUBLIC_SUPABASE_URL`); `supabase_falabella` belongs to another project — ignore it. `vercel_mcp` is also available.
-- **Permisos de datos**: cartas, fotos, álbumes, momentos, cápsulas, señales, canciones y los depósitos `photos` y `canciones` solo admiten a las dos cuentas de la pareja (`supabase/migrations/`). Toda tabla nueva debe seguir la misma regla; nunca una política `true` para `public`. Guardar cada migración en esa carpeta con el mismo nombre que en Supabase.
+- **Permisos de datos**: cartas, fotos, álbumes, momentos, cápsulas, señales, canciones y los depósitos `photos`, `canciones` y `capsulas` solo admiten a las dos cuentas de la pareja (`supabase/migrations/`). Toda tabla nueva debe seguir la misma regla; nunca una política `true` para `public`. Guardar cada migración en esa carpeta con el mismo nombre que en Supabase.
 - **Path alias**: `@/*` maps to project root
 - **Dev LAN access**: `allowedDevOrigins: ['192.168.0.12', '*']` in `next.config.ts`
 - **Server action limit**: `bodySizeLimit: '10mb'` (for image uploads)
@@ -48,7 +49,7 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 | `cielo` | Complete | escena.ts (three.js, un solo lienzo en el layout), fondo.ts (nebulosa, estrellas, destellos, fugaces), astros.ts (planetas, órbita, rosa, eclipse, polvo), composicion.ts (posiciones compartidas entre 3D y HTML), pareja.ts (nombre encendido, arrastre, encuentro), letras.ts, recorrido.ts (desplazamiento infinito y giro), sombreadores.ts (GLSL), CieloEspacial |
 | `senal` | Complete (sin correos) | types.ts, actions.ts, consulta.ts, entorno.ts (pruebas fuera de producción), useSenal.ts, mensajes.ts, SenalPlanetas (mantener presionado, recarga), CampoMensaje (máximo 400 caracteres), Mensaje («Leer completo»), FusionPlanetas (corazón si ambos envían casi a la vez). Tabla `public.senales` |
 | `cumplemes` | Complete (con botón y fotos de prueba por quitar antes de `main`) | types.ts, actions.ts, fechas.ts (día 7 en hora de Chile), guion.ts (tiempos), sonido.ts (una pista ajustada a esos tiempos), escena.ts/reparto.ts/materiales.ts/sombreadores.ts (three.js), CumpleMesEvento, CumpleMesQuieto (sin animación). Tabla `anniversary_events` |
-| `capsula` | Complete | types.ts, actions.ts (CRUD + encryption), useCapsulas.ts, CapsulasApp/CapsulaCard/NuevaCapsulaModal/ConfirmModal/SealedModal/ReaderModal/CosmosModal |
+| `capsula` | Rebuilt: read `docs/capsulas.md` | datos.ts (Supabase desde el navegador), estado.ts, mando.ts, gestos.ts, escena.ts, voz.ts (nota de voz en MP3), Capsulas/Frente/BotonAbrir/Lectura/Taller/Grabadora/ListaCapsulas. Tablas `capsulas` y `capsulas_contenido`, depósito privado `capsulas` |
 | `cartas` | Complete | Rosa nebular en el cielo 3D: types.ts, datos.ts, mando.ts, escena.ts, Cartas/Lectura/Escribir/ListaCartas (ver `docs/cartas.md`) |
 | `timeline` | Rebuilt: read `docs/linea-de-tiempo.md` | datos.ts, mando.ts, gestos.ts, escena.ts, figuras.ts, LineaDeTiempo/Frente/Regla/Lectura/Taller/ListaMomentos |
 | `musica` | Complete | types.ts, datos.ts (Supabase desde el navegador: lista, direcciones temporales, subida con avance, borrado), comprimir.ts + comprimir.worker.ts (MP3 a 128 kbps en el dispositivo, solo las pesadas), useReproductor.ts, Reproductor (botón de la barra y vista), Disco, AgregarCancion. Tabla `public.canciones` y depósito privado `canciones`. `app/(app)/musica/page.tsx` es una página aparte, sin enlaces |
@@ -57,6 +58,6 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 
 ## Gotchas
 - `estructura.txt` describes the **target** architecture — some listed files (`lib/utils.ts`, `styles/animations.css`, `types/database.types.ts`, `hooks/useTheme.ts`) don't exist yet and need to be built.
-- Only `capsula`, `peliculas` and `timeline` have a barrel `index.ts` — elsewhere import directly from subpaths.
+- Only `peliculas` and `timeline` have a barrel `index.ts` — elsewhere import directly from subpaths.
 - `middleware.ts` refreshes the Supabase session. No CI, no pre-commit hooks, no tests.
 - **Every visual modification must also be made responsive.** Check and adapt layouts for <768px screens (top bar collapses to a full-screen menu, grids collapse to single column, modals use 96vw width). Add/update CSS in `@media (max-width: 768px)` block in `app/globals.css`.
