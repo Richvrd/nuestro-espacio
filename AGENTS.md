@@ -58,6 +58,6 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 
 ## Gotchas
 - `estructura.txt` describes the **target** architecture — some listed files (`lib/utils.ts`, `styles/animations.css`, `types/database.types.ts`, `hooks/useTheme.ts`) don't exist yet and need to be built.
-- Only `peliculas` and `timeline` have a barrel `index.ts` — elsewhere import directly from subpaths.
+- Only `peliculas` has a barrel `index.ts` — elsewhere import directly from subpaths.
 - `middleware.ts` refreshes the Supabase session. No CI, no pre-commit hooks, no tests.
 - **Every visual modification must also be made responsive.** Check and adapt layouts for <768px screens (top bar collapses to a full-screen menu, grids collapse to single column, modals use 96vw width). Add/update CSS in `@media (max-width: 768px)` block in `app/globals.css`.
