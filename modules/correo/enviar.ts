@@ -11,6 +11,9 @@ const normalizar = (correo: string) => {
 };
 const DE_SARAI = Object.entries(USER_EMAIL_MAP).filter(([, nombre]) => nombre === 'Sarai').map(([correo]) => normalizar(correo));
 
+/** Marca el asunto de las secciones que todavía se prueban. Señal ya no la lleva. */
+export const enPrueba = (asunto: string) => `[Prueba] ${asunto}`;
+
 /** Quien recibe todos los correos mientras sean pruebas. */
 export const RECIBE_PRUEBAS = 'Ricardo';
 
@@ -47,7 +50,7 @@ export async function enviarCorreo(clave: string, asunto: string, contenido: Con
       body: JSON.stringify({
         from: 'Nuestro Espacio <onboarding@resend.dev>',
         to: [destino],
-        subject: `[Prueba] ${asunto}`,
+        subject: asunto,
         html: plantilla(contenido),
         text: sinFormato(contenido),
         scheduled_at: cuando?.toISOString(),

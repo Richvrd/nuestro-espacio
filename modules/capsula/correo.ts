@@ -1,7 +1,7 @@
 import 'server-only';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { USER_EMAIL_MAP } from '@/lib/constants';
-import { enviarCorreo, RECIBE_PRUEBAS } from '@/modules/correo/enviar';
+import { enPrueba, enviarCorreo, RECIBE_PRUEBAS } from '@/modules/correo/enviar';
 import { enlace, reciente } from '@/modules/correo/textos';
 import { adentro, nombreDe } from './estado';
 import { cuando } from './fechas';
@@ -26,7 +26,7 @@ export async function avisarCapsula(supabase: SupabaseClient, autor: User, id: s
   const envios: Promise<boolean>[] = [];
   if (para !== 'mi') {
     const paraQuien = para === 'ambos' ? 'para los dos' : 'para ti';
-    envios.push(enviarCorreo(`capsula/${id}`, `${nombre} preparó una cápsula ${paraQuien}`, {
+    envios.push(enviarCorreo(`capsula/${id}`, enPrueba(`${nombre} preparó una cápsula ${paraQuien}`), {
       imagen: nombre === 'Sarai' ? 'capsula-sarai' : 'capsula-ricardo',
       titulo: `${nombre} preparó una cápsula`,
       resumen: `Guarda ${lleva}.`,
@@ -38,7 +38,7 @@ export async function avisarCapsula(supabase: SupabaseClient, autor: User, id: s
   if (abre_en && Date.parse(abre_en) - Date.now() < PLAZO) {
     const titulo = 'Llegó el día: tu cápsula ya se puede abrir';
     const guardo = para === 'mi' ? 'Lo que guardaste para ti' : `Lo que ${nombre} guardó ${para === 'ambos' ? 'para los dos' : 'para ti'}`;
-    envios.push(enviarCorreo(`capsula-lista/${id}`, titulo, {
+    envios.push(enviarCorreo(`capsula-lista/${id}`, enPrueba(titulo), {
       imagen: 'capsula-lista',
       titulo,
       resumen: `${guardo} ya te espera.`,

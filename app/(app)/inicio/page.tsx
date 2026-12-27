@@ -7,7 +7,6 @@ import { ConstelacionMomentos } from '@/modules/inicio/components/ConstelacionMo
 import { Enlace, Fila, FilaCargando, Titulo, orden } from '@/modules/inicio/components/Escena';
 import { SenalPlanetas } from '@/modules/senal/components/SenalPlanetas';
 import { obtenerSenales } from '@/modules/senal/actions';
-import { EN_PRUEBAS } from '@/modules/senal/entorno';
 import { consultarCapsulas } from '@/modules/capsula/datos';
 import { esPara, llego, ordenar, puedeAbrir, quienes } from '@/modules/capsula/estado';
 import { diaLargo } from '@/modules/capsula/fechas';
@@ -121,7 +120,7 @@ async function Capsulas({ yo }: { yo: Persona }) {
 
 async function Senal({ yoId, nombre }: { yoId: string; nombre?: string }) {
   const iniciales = await obtenerSenales(yoId);
-  return <SenalPlanetas yo={nombre === COUPLE.name1 ? 0 : 1} yoId={yoId} iniciales={iniciales} prueba={EN_PRUEBAS} />;
+  return <SenalPlanetas yo={nombre === COUPLE.name1 ? 0 : 1} yoId={yoId} iniciales={iniciales} />;
 }
 
 const cargando = [2, 3, 4].map(k => <FilaCargando key={k} k={k} />);

@@ -82,12 +82,11 @@ marcarla como ✅ Completada.
 - Pendiente: probar en Safari y que ricardo confirme la nebulosa en su celular.
 
 ### 15. Señal entre planetas («¿Estás pensando en mí?»)
-- Estado: 🔎 Funciona y guarda señales en el PR 2; los correos son la tarea 25
-- Mantener presionado el planeta propio envía una estrella con un mensaje propio o al azar. Recarga de 6 horas que se ve como una luna. Si las dos señales salen con menos de 10 minutos de diferencia, los planetas se funden en un corazón que late, con el mensaje de cada quien a un lado (reemplaza al eclipse, a pedido de ricardo).
+- Estado: ✅ Aprobada por ricardo (2026-12-27), sin nada de prueba a la vista; los correos son la tarea 25
+- Mantener presionado el planeta propio envía una estrella con un mensaje propio o al azar. Recarga de 6 horas que se ve como una luna. Si las dos señales salen con menos de 30 minutos de diferencia, los planetas se funden en un corazón que late, con el mensaje de cada quien a un lado (reemplaza al eclipse, a pedido de ricardo).
 - Mensaje propio de hasta 400 caracteres, con el límite a la vista en el campo. Los largos se leen con «Leer completo».
 - Tabla `public.senales` creada en Supabase el 2026-12-26: recarga de 6 horas validada en la base de datos y acceso solo para las dos cuentas.
-- Pendiente: al publicar, comprobar que no se vean los controles de prueba.
-- **Correos: no enviar ninguno a Sarai mientras sean pruebas.** Si hace falta probar, solo a Ricardo.
+- **Correos: todavía solo a Ricardo.** Los de Sarai se activan cuando la página completa pase a producción.
 
 ### 16. Datos solo para las dos cuentas
 - Estado: ✅ Completada (2026-12-26, en la base de datos real)

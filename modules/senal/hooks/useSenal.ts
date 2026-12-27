@@ -3,20 +3,19 @@ import { useToast } from '@/hooks/useToast';
 import { createClient } from '@/lib/supabase/client';
 import { ESCENAS, SENAL, bloquearRecorrido, distancia, recorrido } from '@/modules/cielo/recorrido';
 import { VUELO, cambiarSenal, senal } from '@/modules/cielo/senal';
-import { enviarSenal, marcarLeida, recargarPrueba } from '../actions';
+import { enviarSenal, marcarLeida } from '../actions';
 import { consultarSenales } from '../consulta';
 import type { Senal, SenalesIniciales } from '../types';
 
 /** Lo que tarda el planeta en volver a cargarse. Lo decide la base de datos (supabase/migrations). */
 export const RECARGA = 6 * 3_600_000;
 /** Si las dos señales salen con menos de este tiempo entre sí, los planetas se funden. */
-const COINCIDENCIA = 10 * 60_000;
+const COINCIDENCIA = 30 * 60_000;
 /** Cada cuánto se busca una señal nueva con Inicio a la vista. */
 const CONSULTA = 15_000;
 /** Alcanza para leer los dos mensajes con calma; también se puede cerrar antes. */
 const duraFusion = (mio: string, suyo: string) => Math.max(26_000, 12_000 + (mio.length + suyo.length) * 85);
 
-const SIMULADA = 'simulada';
 const ms = (fecha: string) => new Date(fecha).getTime();
 const avisar = () => window.dispatchEvent(new Event('inicio:avance'));
 const fundidos = () => !!senal.fusion && !senal.fusion.fin;
@@ -37,11 +36,10 @@ export interface Encuentro { en: number; mio: string; suyo: string }
 interface Opciones {
   yoId: string;
   iniciales: SenalesIniciales;
-  prueba: boolean;
 }
 
 /** Envío, llegada, recarga y fusión de los planetas. */
-export function useSenal({ yoId, iniciales, prueba }: Opciones) {
+export function useSenal({ yoId, iniciales }: Opciones) {
   const toast = useToast();
   const [senales, setSenales] = useState(iniciales.senales);
   const [enviadas, setEnviadas] = useState(iniciales.enviadas);
@@ -51,7 +49,6 @@ export function useSenal({ yoId, iniciales, prueba }: Opciones) {
   const [encuentro, setEncuentro] = useState<Encuentro | null>(null);
 
   const listaRef = useRef(iniciales.senales);
-  const simuladasRef = useRef<Senal[]>([]);
   const leidasRef = useRef(new Set<string>());
   const fundidasRef = useRef(new Set<string>());
   const volandoRef = useRef(false);
@@ -79,10 +76,9 @@ export function useSenal({ yoId, iniciales, prueba }: Opciones) {
   const leer = useCallback((id: string) => {
     leidasRef.current.add(id);
     const leida_en = new Date().toISOString();
-    simuladasRef.current = simuladasRef.current.map(s => (s.id === id ? { ...s, leida_en } : s));
     poner(listaRef.current.map(s => (s.id === id ? { ...s, leida_en } : s)));
     // Si falla, volverá a aparecer la próxima vez que se abra Inicio.
-    if (!id.startsWith(SIMULADA)) marcarLeida(id).catch(() => {});
+    marcarLeida(id).catch(() => {});
   }, [poner]);
 
   const separar = useCallback(() => {
@@ -136,15 +132,14 @@ export function useSenal({ yoId, iniciales, prueba }: Opciones) {
 
   const refrescar = useCallback(async () => {
     const version = versionRef.current;
-    const lista = await consultarSenales(createClient(), prueba).catch(() => null);
+    const lista = await consultarSenales(createClient()).catch(() => null);
     // Con el planeta presionado o algo en camino se espera a la siguiente consulta.
     if (!lista || version !== versionRef.current || senal.carga > 0 || volandoRef.current) return;
     const conocidas = new Set(listaRef.current.map(s => s.id));
     const llega = lista.some(s => s.de !== yoId && !s.leida_en && !conocidas.has(s.id));
     if (llega && enEscena() && !fundidos()) volar(-1);
-    poner([...simuladasRef.current, ...lista.map(s => (leidasRef.current.has(s.id) && !s.leida_en ? { ...s, leida_en: s.creada_en } : s))]
-      .sort((a, b) => ms(b.creada_en) - ms(a.creada_en)));
-  }, [prueba, yoId, poner, volar]);
+    poner(lista.map(s => (leidasRef.current.has(s.id) && !s.leida_en ? { ...s, leida_en: s.creada_en } : s)));
+  }, [yoId, poner, volar]);
 
   useEffect(() => {
     const revisar = () => {
@@ -204,32 +199,6 @@ export function useSenal({ yoId, iniciales, prueba }: Opciones) {
         toast.error('No se pudo enviar tu señal. Inténtalo de nuevo.');
       }
       return false;
-    },
-
-    /** Solo para pruebas: una respuesta que no se guarda. */
-    simular(mensaje: string) {
-      const s = nueva({ id: `${SIMULADA}-${Date.now()}`, de: SIMULADA, mensaje });
-      simuladasRef.current = [s, ...simuladasRef.current];
-      volar(-1);
-      poner([s, ...listaRef.current]);
-    },
-
-    /** Solo para pruebas: llena el planeta en unos segundos. */
-    async adelantar() {
-      versionRef.current++;
-      const listo = await recargarPrueba().catch(() => false);
-      versionRef.current++;
-      if (!listo) { toast.error('No se pudo recargar.'); return; }
-      const desde = senal.recarga;
-      const inicio = performance.now();
-      const paso = () => {
-        const f = Math.min(1, (performance.now() - inicio) / 4500);
-        const recarga_en = new Date(Date.now() + RECARGA * (1 - desde) * (1 - f)).toISOString();
-        const propia = listaRef.current.find(s => s.de === yoId);
-        poner(listaRef.current.map(s => (s === propia ? { ...s, recarga_en } : s)));
-        if (f < 1) luego(60, paso);
-      };
-      paso();
     },
   };
 }
