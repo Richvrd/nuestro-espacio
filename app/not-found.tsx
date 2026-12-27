@@ -1,14 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { StarField } from '@/components/shared/StarField';
 
 export default function NotFound() {
   const router = useRouter();
 
   return (
     <div className="error-page">
-      <StarField />
       <div className="error-ornament error-stagger" style={{ animationDelay: '0s' }}>✦</div>
       <div className="error-eyebrow error-stagger" style={{ animationDelay: '0.1s' }}>404</div>
       <h1 className="error-title error-stagger" style={{ animationDelay: '0.2s' }}>esta página no existe</h1>

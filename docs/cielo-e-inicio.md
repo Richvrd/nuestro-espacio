@@ -17,12 +17,19 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, `modu
 - **Correos: no enviar ninguno a Sarai mientras sean pruebas.** Si hace falta probar, solo a Ricardo.
 
 ## Cómo funciona
-- Un solo lienzo de three.js, sin React Three Fiber, en `app/(app)/layout.tsx`. Se carga después del contenido. Sin WebGL se usa un respaldo en CSS (`.cielo-respaldo`); con movimiento reducido, la imagen queda casi fija.
+- Un solo lienzo de three.js, sin React Three Fiber, en `app/layout.tsx`. Se carga después del contenido. Sin WebGL se usa un respaldo en CSS (`.cielo-respaldo`); con movimiento reducido, la imagen queda casi fija.
 - El HTML y el 3D comparten posiciones: `componer(ancho, alto)` en `modules/cielo/composicion.ts`. El CSS recibe `--u`, `--ox` y `--oy`. Si se mueve algo en un lado, hay que moverlo en el otro.
 - «Vertical» es ancho/alto menor que 0,95: `esVertical` en TypeScript y `max-aspect-ratio: 19/20` en CSS deben coincidir.
 - Comunicación del HTML al 3D: objetos `recorrido`, `pareja` y `senal` de `modules/cielo/`, que la escena lee en cada cuadro, sin pasar por React.
 - Inicio tiene 6 escenas en bucle: Nosotros, Momentos, Galería, Cartas, Señal y Cápsulas. El total está en `ESCENAS` (`recorrido.ts`). Al agregar una, actualizar también `FASES` en `InicioInfinito.tsx`, las posiciones en `astros.ts` y la página.
 - La escena Galería de Inicio lleva a `/galeria`: su planeta se acerca y pasa a ser el de los anillos (`desdeInicio` en `celebracion.ts`). Ver `docs/galeria.md`. Lo mismo ocurre con la rosa de la escena Cartas y `/cartas` (`docs/cartas.md`).
+
+## Inicio de sesión
+- El cielo se ve desde la Tierra: «Volver a la Tierra» trae hasta aquí y entrar es despegar. El horizonte, las estelas y las nubes del viaje están en `modules/cielo/viaje.ts`; el formulario, en `app/(auth)/login/LoginForm.tsx`.
+- El formulario cambia `viaje.activo` (`modules/cielo/despegue.ts`, aparte para que la página no descargue three.js antes de tiempo) y la escena lo lee en cada cuadro. El viaje dura lo que tarde en abrirse Inicio y frena mientras aparecen los planetas.
+- Despega con calma a propósito: si la contraseña no es correcta, apenas se elevó y vuelve a bajar.
+- `loginAction` redirige desde el servidor. No cambiarlo para alargar el viaje: ver el punto 9 de `pendientes_implementar.md`.
+- Con movimiento reducido o sin WebGL no hay viaje, solo el mensaje.
 
 ## Señal
 - Mantener presionado el planeta propio envía un mensaje, escrito o al azar (`modules/senal/mensajes.ts`). Máximo `LARGO` = 400 caracteres, con el contador arriba del campo para que no lo tape el teclado.

@@ -3,9 +3,11 @@ import { COUPLE } from '@/lib/constants';
 import { crearAstros, suave } from './astros';
 import { celebracion, llamado, type Celebracion } from './celebracion';
 import { componer, type Composicion } from './composicion';
+import { viaje } from './despegue';
 import { crearFondo } from './fondo';
 import { ESCENAS, distancia, recorrido } from './recorrido';
 import { leerFusion } from './senal';
+import { crearViaje } from './viaje';
 
 export interface EscenaCielo {
   /** Cambia de página: en Inicio se ven los astros; en el resto, solo el cielo. */
@@ -47,6 +49,12 @@ const NUBES: { ancha: Nubes[]; alta: Nubes[] } = {
   ],
 };
 
+/** Las del inicio de sesión: la segunda queda sobre el amanecer. */
+const NUBES_TIERRA: { ancha: Nubes; alta: Nubes } = {
+  ancha: [0.24, 0.3, 0.34, 0.42, 0.84, 0.36, 0.3, 0.85],
+  alta: [0.3, 0.2, 0.7, 0.26, 0.9, 0.62, 0.3, 0.85],
+};
+
 /** Lanza un error si el navegador no puede crear un contexto WebGL. */
 export function crearEscena(contenedor: HTMLElement, opciones: Opciones): EscenaCielo {
   const { movimientoReducido } = opciones;
@@ -62,9 +70,13 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
   const fondo = crearFondo(renderer, escena, movil, movimientoReducido);
   const astros = crearAstros(renderer, fondo.uTamano, movil, movimientoReducido);
   escena.add(astros.grupo);
+  const partida = crearViaje(renderer, fondo.uTamano, fondo.uTiempo, fondo.mapa, movil);
+  escena.add(partida.grupo);
   let comp: Composicion | null = null;
 
   let enInicio = false;
+  /** En el inicio de sesión: el cielo se mira desde la Tierra. */
+  let enTierra = false;
   /** De Inicio a la página que continúa la escena: los astros siguen a la vista hasta que la página toma su lugar. */
   let puente = false;
   /** null: Inicio todavía no avisó que está listo. */
@@ -105,12 +117,16 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
     const x = lista[((base % ESCENAS) + ESCENAS) % ESCENAS];
     const y = lista[(((base + 1) % ESCENAS) + ESCENAS) % ESCENAS];
     const f = suave(avance - base);
-    const [cx, cy, rx, ry, dx, dy, dr, fuerza] = x.map((v, i) => v + (y[i] - v) * f);
+    const tierra = comp.vertical ? NUBES_TIERRA.alta : NUBES_TIERRA.ancha;
+    const [cx, cy, rx, ry, dx, dy, dr, fuerza] = x.map((v, i) => {
+      const enCielo = v + (y[i] - v) * f;
+      return enCielo + (tierra[i] - enCielo) * partida.tierra;
+    });
     const { ancho, alto } = comp;
     fondo.uFoco.value.set(cx * ancho, cy * alto, rx * ancho, ry * alto);
     fondo.uFoco2.value.set(dx * ancho, dy * alto, dr * Math.max(ancho, alto));
     // En las demás páginas la nebulosa se atenúa para que el texto se lea.
-    const meta = fiesta ? fiesta.fuerza : enInicio ? fuerza * (0.4 + 0.6 * suave(entrada ?? 0, 0.1, 0.8)) : 0.3;
+    const meta = fiesta ? fiesta.fuerza : enInicio ? fuerza * (0.4 + 0.6 * suave(entrada ?? 0, 0.1, 0.8)) : enTierra ? fuerza * (1 - 0.5 * partida.velocidad) : 0.3;
     fondo.uFuerza.value += (meta - fondo.uFuerza.value) * suaviza;
   }
 
@@ -144,6 +160,8 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
       desvioActual + corrido.x + t * 0.0012 - recorrido.giro * 0.06 - x * 0.02 + Math.sin((avance * Math.PI * 2) / ESCENAS) * 0.12,
       corrido.y - avance * 0.55 + y * 0.02,
     );
+    partida.actualizar(dt, enTierra, movimientoReducido);
+    fondo.uViaje.value = partida.velocidad;
     iluminar(hacia(3));
     if (comp) {
       const { corazon } = comp.senal, { orbita } = comp;
@@ -167,7 +185,7 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
   function animar(ahora: number) {
     cuadro = requestAnimationFrame(animar);
     // Donde solo hay cielo basta con 30 cuadros por segundo.
-    if (!enInicio && !fiesta && ahora - ultimo < 31) return;
+    if (!enInicio && !fiesta && !viaje.activo && !partida.velocidad && ahora - ultimo < 31) return;
     const real = ahora - ultimo;
     ultimo = ahora;
     if (++contador % 20 === 0) ventanaAbierta = !!document.querySelector(SELECTOR_VENTANA);
@@ -177,12 +195,13 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
     dibujar(dt);
 
     // Si el equipo no sostiene la fluidez, baja la resolución por pasos.
-    if ((enInicio || fiesta) && real < 200) {
+    if ((enInicio || fiesta || partida.velocidad) && real < 200) {
       costo += (real - costo) * 0.03;
       if (costo > 24 && densidad > 0.8) {
         densidad = Math.max(0.8, densidad - 0.25);
         costo = 16;
         ajustar();
+        dibujar(0); // cambiar el tamaño borra el lienzo
       }
     }
   }
@@ -233,6 +252,7 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
       const escenaDe = PUENTES[ruta];
       puente = enInicio && escenaDe !== undefined && Math.abs(distancia(avance, escenaDe, ESCENAS)) < 0.3;
       enInicio = ruta === '/inicio';
+      enTierra = ruta === '/login';
       if (!enInicio && !puente) entrada = null;
       let suma = 0;
       for (const letra of ruta) suma = (suma * 31 + letra.charCodeAt(0)) % 97;

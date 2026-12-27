@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { StarField } from '@/components/shared/StarField';
 
 export default function GlobalError({
   error,
@@ -25,7 +24,6 @@ export default function GlobalError({
 
   return (
     <div className="error-page">
-      <StarField />
       <div className="error-ornament error-stagger" style={{ animationDelay: '0s' }}>✦</div>
       <div className="error-eyebrow error-stagger" style={{ animationDelay: '0.1s' }}>ups...</div>
       <h1 className="error-title error-stagger" style={{ animationDelay: '0.2s' }}>Algo salió mal</h1>

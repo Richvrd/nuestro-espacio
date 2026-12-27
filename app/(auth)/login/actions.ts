@@ -27,8 +27,8 @@ export async function logAcceso(
 }
 
 function mapError(msg: string): string {
-  if (msg.includes('Invalid login credentials')) return 'Email o contraseña incorrectos';
-  if (msg.includes('Email not confirmed')) return 'Email no confirmado';
+  if (msg.includes('Invalid login credentials')) return 'Correo o contraseña incorrectos';
+  if (msg.includes('Email not confirmed')) return 'Correo no confirmado';
   return 'Algo salió mal, intenta de nuevo';
 }
 

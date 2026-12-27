@@ -2591,251 +2591,49 @@ body::before {
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   LOGIN PAGE
+   INICIO DE SESIÓN: el cielo visto desde la Tierra
+   El horizonte y el viaje se dibujan en modules/cielo/viaje.ts
 ══════════════════════════════════════════════════════════════════ */
 
-.login-page {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  position: relative;
-  z-index: 1;
-}
-.login-page::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 70% 70% at 50% 50%,
-    transparent 20%,
-    rgba(8, 7, 16, 0.65) 100%
-  );
-  pointer-events: none;
-  z-index: 0;
-}
+.acceso { position: relative; z-index: 1; display: flex; height: 100vh; height: 100dvh; padding: 1.5rem 1.6rem 17vh; overflow: hidden auto; font-family: var(--serif); color: #fff4e4; }
+.acceso-panel { width: 100%; max-width: 22rem; margin: auto; text-align: center; transition: opacity 0.6s ease, scale 0.9s cubic-bezier(0.5, 0, 0.8, 0.4), filter 0.6s ease; }
+.acceso-panel > * { animation: aparecer 1.3s ease both; }
+.acceso-panel > :nth-child(2) { animation-delay: 0.25s; }
+.acceso-panel > :nth-child(3) { animation-delay: 0.45s; }
+.acceso h1 { font: 400 clamp(1.9rem, 7vw, 2.4rem)/1 var(--serif); letter-spacing: 0.01em; }
+.acceso h1 span { display: block; margin-top: 0.06em; font: 400 2.55em/1 var(--firma); letter-spacing: 0; color: #f7dcb2; text-shadow: 0 0 34px rgba(238,189,156,0.5); }
+.acceso-lema { text-wrap: balance; margin-top: 1.3rem; font-size: 1.2rem; font-style: italic; font-weight: 500; line-height: 1.35; color: #e2d3cb; text-shadow: 0 0 12px var(--bg); }
 
-.login-card {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 420px;
-  background: var(--card);
-  border: 1px solid var(--border-hi);
-  border-radius: 18px;
-  padding: 3rem 2.5rem 2.5rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
-  box-shadow:
-    0 0 0 1px rgba(201, 169, 110, 0.04),
-    0 32px 64px rgba(8, 7, 16, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  animation: loginCardEnter 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes loginCardEnter {
-  from { opacity: 0; transform: translateY(24px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
+.acceso form { display: grid; gap: 1.3rem; margin-top: 2.2rem; text-align: left; }
+.acceso label { display: block; font-size: 1.08rem; font-weight: 500; color: #e2d3cb; }
+.acceso-clave { position: relative; }
+.acceso input { display: block; width: 100%; min-height: 46px; padding: 0.35rem 0; border: 0; border-bottom: 1px solid rgba(201,169,110,0.6); border-radius: 0; outline: none; background: none; font: 400 1.05rem/1.4 var(--body); color: #fff4e4; caret-color: #f7dcb2; color-scheme: dark; transition: border-color 0.3s, box-shadow 0.3s; }
+.acceso-clave input { padding-right: 48px; }
+.acceso input:focus { border-color: #f7dcb2; box-shadow: 0 1px 0 #f7dcb2, 0 14px 18px -16px rgba(247,220,178,0.8); }
+/* Chrome pinta de otro color lo que completa solo */
+.acceso input:-webkit-autofill { -webkit-text-fill-color: #fff4e4; transition: background-color 99999s 99999s; }
+.acceso-ver { position: absolute; right: -11px; bottom: 1px; display: grid; place-items: center; width: 44px; height: 44px; color: #cbb9ad; }
+.acceso-ver:hover { color: #f7dcb2; }
+.acceso :is(button):focus-visible { outline: 2px solid #f7dcb2; outline-offset: 3px; border-radius: 40px; }
+.acceso-error { font-size: 1.1rem; font-weight: 500; line-height: 1.35; text-align: center; color: #f5b9a8; animation: aparecer 0.5s ease both; }
+.acceso .gal-boton { width: 100%; margin-top: 0.5rem; font-size: 1.25rem; font-weight: 500; color: #241418; }
 
-.login-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 18px;
-  background: radial-gradient(
-    ellipse 60% 40% at 0% 100%,
-    rgba(201, 169, 110, 0.05) 0%,
-    transparent 60%
-  );
-  pointer-events: none;
-}
+.acceso-mensaje { position: fixed; inset: auto 1.5rem 24vh; font-size: clamp(1.35rem, 5vw, 1.7rem); font-style: italic; font-weight: 500; text-align: center; text-shadow: 0 0 18px var(--bg), 0 0 6px var(--bg); pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
 
-.login-card-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-}
+/* Al despegar, el formulario queda atrás. */
+.acceso.viajando { overflow: hidden; }
+.viajando .acceso-panel { opacity: 0; scale: 1.25; filter: blur(5px); }
+.viajando .acceso-mensaje { opacity: 1; transition: opacity 1.2s ease 0.7s; }
 
-.login-ornament {
-  font-size: 1.2rem;
-  color: var(--gold);
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--gold) 40%, transparent));
-  animation: loginCardEnter 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: 0.1s;
+/* Celular acostado: el nombre a un lado y el formulario al otro */
+@media (max-height: 520px) and (min-aspect-ratio: 4/3) {
+  .acceso { padding: 1rem 2rem; }
+  .acceso-panel { display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: 3rem; max-width: 44rem; }
+  .acceso form { gap: 0.8rem; margin-top: 0; }
 }
-
-.login-app-title {
-  font-family: var(--serif);
-  font-size: 1.8rem;
-  font-weight: 400;
-  color: var(--text);
-  animation: loginCardEnter 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: 0.2s;
-}
-.login-app-title em {
-  font-style: italic;
-  color: var(--text);
-}
-
-.login-tagline {
-  font-family: var(--mono);
-  font-size: 0.55rem;
-  letter-spacing: 0.4em;
-  text-transform: uppercase;
-  color: var(--muted);
-  animation: loginCardEnter 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: 0.3s;
-}
-
-.login-form {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.login-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  width: 100%;
-}
-
-.login-label {
-  font-family: var(--mono);
-  font-size: 0.55rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.login-input {
-  width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.75rem 1rem;
-  font-family: var(--body);
-  font-size: 0.9rem;
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
-  caret-color: var(--gold);
-}
-.login-input::placeholder { color: var(--dimmed); font-style: italic; }
-.login-input:focus {
-  border-color: var(--border-hi);
-  box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.08);
-}
-
-.login-input-line {
-  height: 1px;
-  background: linear-gradient(to right, var(--gold-dim), transparent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.35s var(--ease);
-  margin-top: -1px;
-}
-.login-input:focus ~ .login-input-line { transform: scaleX(1); }
-
-.login-eye-btn {
-  position: absolute;
-  right: 0.85rem;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--dimmed);
-  display: flex;
-  align-items: center;
-  transition: color 0.2s;
-  padding: 0.25rem;
-}
-.login-eye-btn:hover { color: var(--muted); }
-
-.login-btn {
-  width: 100%;
-  margin-top: 0.5rem;
-  padding: 0.8rem 1rem;
-  background: var(--gold);
-  color: #080710;
-  border: none;
-  border-radius: var(--radius);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background 0.2s var(--ease), transform 0.15s var(--ease), box-shadow 0.2s;
-  position: relative;
-  overflow: hidden;
-}
-.login-btn:hover {
-  background: #d9b87e;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(201, 169, 110, 0.2);
-}
-.login-btn:active { transform: translateY(0); }
-.login-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.login-spinner {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border: 2px solid rgba(8, 7, 16, 0.2);
-  border-top-color: #080710;
-  border-radius: 50%;
-  animation: loginSpin 0.6s linear infinite;
-}
-@keyframes loginSpin {
-  to { transform: rotate(360deg); }
-}
-
-.login-error {
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  color: var(--rose);
-  text-align: center;
-  letter-spacing: 0.05em;
-  padding: 0.6rem 1rem;
-  background: rgba(184, 112, 112, 0.08);
-  border: 1px solid rgba(184, 112, 112, 0.2);
-  border-radius: var(--radius);
-  animation: loginErrorShake 0.4s var(--ease);
-}
-@keyframes loginErrorShake {
-  0%, 100% { transform: translateX(0); }
-  20%       { transform: translateX(-6px); }
-  40%       { transform: translateX(6px); }
-  60%       { transform: translateX(-4px); }
-  80%       { transform: translateX(4px); }
-}
-
-.login-footer-text {
-  font-family: var(--mono);
-  font-size: 0.5rem;
-  letter-spacing: 0.25em;
-  color: var(--dimmed);
-  text-align: center;
-  margin-top: 0.5rem;
-}
-
-@media (max-width: 480px) {
-  .login-card {
-    padding: 2.5rem 1.5rem 2rem;
-    border-radius: 14px;
-    max-width: 100%;
-  }
-  .login-app-title { font-size: 1.5rem; }
+@media (prefers-reduced-motion: reduce) {
+  .acceso *, .acceso-panel > * { animation: none; transition-duration: 0.01s; transition-delay: 0s; }
+  .viajando .acceso-panel { scale: 1; filter: none; }
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -2941,87 +2739,6 @@ body::before {
 @keyframes toastProgress {
   from { width: 100%; }
   to   { width: 0%; }
-}
-
-/* ── LOADING OVERLAY ──────────────────────────────────── */
-.loading-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(8, 7, 16, 0.75);
-  backdrop-filter: blur(6px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  z-index: 8000;
-  pointer-events: all;
-  animation: loadingFadeIn 0.2s var(--ease) both;
-}
-@keyframes loadingFadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-.loading-orbit {
-  position: relative;
-  width: 48px;
-  height: 48px;
-}
-.loading-orbit-center {
-  position: absolute;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 5px; height: 5px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 10px var(--gold);
-}
-.loading-orbit-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(201, 169, 110, 0.15);
-}
-.loading-orbit-dot {
-  position: absolute;
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  top: 50%; left: 50%;
-  transform-origin: 0 0;
-}
-.loading-orbit-dot--gold {
-  background: var(--gold);
-  box-shadow: 0 0 8px rgba(201, 169, 110, 0.6);
-  animation: orbitGold 1.4s linear infinite;
-  margin: -3.5px 0 0 14px;
-}
-.loading-orbit-dot--rose {
-  background: var(--rose);
-  box-shadow: 0 0 6px rgba(184, 112, 112, 0.5);
-  animation: orbitRose 1.9s linear infinite;
-  margin: -3px 0 0 19px;
-}
-@keyframes orbitGold {
-  from { transform: rotate(0deg) translateX(-14px); }
-  to   { transform: rotate(360deg) translateX(-14px); }
-}
-@keyframes orbitRose {
-  from { transform: rotate(180deg) translateX(-19px); }
-  to   { transform: rotate(540deg) translateX(-19px); }
-}
-
-.loading-message {
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--muted);
-  animation: loadingPulse 1.5s ease-in-out infinite;
-}
-@keyframes loadingPulse {
-  0%, 100% { opacity: 0.5; }
-  50%       { opacity: 1; }
 }
 
 /* ── ERROR PAGE (standalone — global) ─────────────────── */

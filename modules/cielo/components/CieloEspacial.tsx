@@ -7,7 +7,7 @@ import { StarField } from '@/components/shared/StarField';
 import { setEstadoCielo, useEstadoCielo } from '../estado';
 import type { EscenaCielo } from '../escena';
 
-/** Fondo 3D de toda la app. Vive en el layout, así que no se reinicia al navegar. */
+/** Fondo 3D de toda la app. Vive en el layout raíz: no se reinicia al navegar ni al iniciar o cerrar sesión. */
 export function CieloEspacial() {
   const ruta = usePathname();
   const estado = useEstadoCielo();

@@ -147,3 +147,9 @@ marcarla como ✅ Completada.
 - Diseño aprobado por ricardo el 2026-12-26. Una función de envío y una plantilla para todas las secciones: `docs/correos.md`.
 - **Solo se envía a ricardo, y el sitio publicado no envía ninguno.** El envío a Sarai se activa cuando él lo pida, después de verificar el dominio.
 - **Al activarlos en el sitio publicado:** reemplazar los correos programados de las cápsulas por una revisión periódica (`docs/correos.md`), que cubre las fechas a más de 30 días y las cápsulas eliminadas.
+
+### 26. Inicio de sesión: el despegue
+- Estado: 🔎 Construido en la rama `claude/project-thread-u22ai6`; falta que ricardo lo pruebe
+- El cielo se mira desde la Tierra. Al entrar se despega y se viaja entre las estrellas hasta los dos planetas de Inicio. Reemplaza la pantalla de carga anterior (`LoadingOverlay`).
+- El cielo 3D pasó al layout raíz, así que no se reinicia al iniciar ni al cerrar sesión.
+- Detalle en `docs/cielo-e-inicio.md`. Pendiente: celular real, Safari y iPhone.
