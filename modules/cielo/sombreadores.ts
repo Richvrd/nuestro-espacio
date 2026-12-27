@@ -14,7 +14,7 @@ const PALETA = /* glsl */ `
   const vec3 TURQUESA = vec3(0.353, 0.608, 0.647);
 `;
 
-const RUIDO3 = /* glsl */ `
+export const RUIDO3 = /* glsl */ `
   float azar3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
   float ruido3(vec3 p) {
     vec3 i = floor(p), f = fract(p);
@@ -31,7 +31,7 @@ const RUIDO3 = /* glsl */ `
   }
 `;
 
-const A_PANTALLA = /* glsl */ `
+export const A_PANTALLA = /* glsl */ `
   uniform vec2 uTamano;
   vec4 aPantalla(vec2 p) { return vec4(p.x / uTamano.x * 2.0 - 1.0, 1.0 - p.y / uTamano.y * 2.0, 0.0, 1.0); }
 `;
@@ -85,7 +85,7 @@ export const FONDO_FRAG = /* glsl */ `
   uniform vec2 uDesvio, uAspecto, uTamano;
   uniform vec4 uFoco;     // centro y radios de la nube principal
   uniform vec3 uFoco2;    // centro y radio de la segunda
-  uniform float uBrillo, uFuerza;
+  uniform float uFuerza;
   varying vec2 vUv;
   ${AZAR}
   ${PALETA}
@@ -101,7 +101,7 @@ export const FONDO_FRAG = /* glsl */ `
     vec2 d1 = (px - uFoco.xy) / uFoco.zw;
     vec2 d2 = (px - uFoco2.xy) / uFoco2.z;
     float f1 = exp(-dot(d1, d1)), f2 = exp(-dot(d2, d2));
-    float nube = m.r, i = uFuerza * (1.0 + uBrillo * 0.7);
+    float nube = m.r, i = uFuerza;
     vec3 c = NOCHE;
     c += vec3(0.085, 0.055, 0.085) * nube * (0.35 + f1 + 0.6 * f2);
     c += ROSA * nube * nube * (f1 * 0.95 + 0.10) * smoothstep(0.38, 0.66, m.g) * i;
@@ -122,7 +122,7 @@ export const ESTRELLAS_VERT = /* glsl */ `
   attribute vec3 color;
   attribute vec3 rasgos; // magnitud, ritmo del parpadeo, fase
   uniform vec2 uDesvio, uAspecto;
-  uniform float uTiempo, uPixel, uBrillo;
+  uniform float uTiempo, uPixel;
   uniform vec2 uTamano;
   varying vec4 vColor;
   varying float vGrande;
@@ -141,7 +141,7 @@ export const ESTRELLAS_VERT = /* glsl */ `
     float hondo = 0.25 + 0.65 * step(0.72, rasgos.z);
     float m = rasgos.x;
     vGrande = smoothstep(0.55, 0.9, m);
-    float brillo = (0.2 + m * 1.1) * (1.0 - hondo * titileo) * (1.0 + uBrillo + onda * 2.0);
+    float brillo = (0.2 + m * 1.1) * (1.0 - hondo * titileo) * (1.0 + onda * 2.0);
     gl_PointSize = (1.4 + m * 2.8 + vGrande * 22.0) * uPixel;
     vColor = vec4(color, min(brillo, 1.0));
   }
@@ -218,20 +218,19 @@ export const LUCERO_FRAG = /* glsl */ `
 /* Estrellas fugaces: position.x avanza por la estela (0 cola, 1 cabeza),
    position.y es el ancho y position.z el número de la estrella. */
 export const FUGACES_VERT = /* glsl */ `
-  uniform float uTiempo, uLluvia;
+  uniform float uTiempo;
   uniform vec2 uTamano;
   varying vec2 vLugar;
   varying vec3 vVida; // avance, brillo, tono
   ${AZAR}
   void main() {
     float n = position.z;
-    float lluvia = step(1.5, n);
-    float periodo = mix(8.0 + n * 5.3, 1.1 + azar(n) * 0.9, lluvia);
+    float periodo = 8.0 + n * 5.3;
     float t = uTiempo / periodo + azar(n * 3.7);
     float ciclo = floor(t) + n * 57.0;
     float dura = 0.75 + azar(ciclo + 1.0) * 0.7;
     float f = fract(t) * periodo / dura;
-    float activa = step(f, 1.0) * mix(1.0, uLluvia, lluvia);
+    float activa = step(f, 1.0);
     float lado = azar(ciclo + 2.0) < 0.5 ? -1.0 : 1.0;
     float angulo = 0.3 + azar(ciclo + 3.0) * 0.5;
     vec2 dir = vec2(lado * cos(angulo), -sin(angulo));
@@ -552,6 +551,7 @@ const FORMAS = /* glsl */ `
   uniform vec2 uCurva, uSenal; // codo del camino; carga y fusión
   uniform vec3 uFundido; // corazón que forman los planetas
   uniform vec2 uPuntero;
+  uniform vec4 uRonda; // anillo de la estrella: radio, avance, brillo y giro
   ${A_PANTALLA}
   const float VUELTA = 6.2831853;
   vec2 rotar(vec2 p, float a) { return vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a)); }
@@ -559,16 +559,17 @@ const FORMAS = /* glsl */ `
     float s = t * VUELTA, n = sin(s);
     return c.xy + vec2(n * n * n, -(13.0 * cos(s) - 5.0 * cos(2.0 * s) - 2.0 * cos(3.0 * s) - cos(4.0 * s)) / 16.0) * c.z;
   }
-  /* z > 0 pasa por delante de los planetas */
-  vec3 orbita(float t) {
+  /* z > 0 pasa por delante de los planetas. "ronda" destuerce el infinito hasta dejarlo como un anillo. */
+  vec3 orbita(float t, float ronda) {
     float s = t * VUELTA, d = 1.0 + sin(s) * sin(s);
     vec2 p = vec2(cos(s), uOrbita.w * sin(s) * cos(s)) * uOrbita.z / d;
-    float z = p.y / (uOrbita.z * 0.4);
-    p = rotar(p, uGiroOrbita) + uOrbita.xy + uPuntero * z * 14.0 * uU;
+    float z = mix(p.y / (uOrbita.z * 0.4), 1.0, ronda);
+    p = mix(p, vec2(cos(s), sin(s)) * uRonda.x, ronda);
+    p = rotar(p, uGiroOrbita + uRonda.w) + uOrbita.xy + uPuntero * z * 14.0 * uU * (1.0 - ronda);
     return vec3(p, z);
   }
-  vec3 curva(float t) {
-    vec3 o = orbita(t);
+  vec3 curva(float t, float ronda) {
+    vec3 o = orbita(t, ronda);
     vec3 c = vec3(corazon(t + 0.25, vec3(uCor.xy, uCor.z * uLatido)), -1.0);
     return mix(o, c, uCorazon);
   }
@@ -584,9 +585,11 @@ export const POLVO_VERT = /* glsl */ `
 
   vec4 forma(float k) { // xy, profundidad y brillo
     if (k < 0.5) {
-      vec3 c = curva(lugar + uTiempo * 0.006);
+      // Cada estrella llega al anillo a su tiempo.
+      float ronda = smoothstep(suerte.x * 0.22, 0.78 + suerte.x * 0.22, uRonda.y);
+      vec3 c = curva(lugar + uTiempo * 0.006, ronda);
       float ancho = (0.75 + 0.5 * pow(sin(lugar * 19.0), 2.0)) * mix(6.0, 8.0, uCorazon) * uU;
-      return vec4(c.xy + dispersion * ancho, c.z, 1.0);
+      return vec4(c.xy + dispersion * ancho * mix(1.0, 0.75, ronda), c.z, uRonda.z);
     }
     if (k < 1.5) return vec4(corazon(lugar, uConstelacion) + dispersion * 13.0 * uU, 1.0, 0.42);
     if (k < 2.5) {
@@ -668,11 +671,11 @@ export const HILO_VERT = /* glsl */ `
   uniform float uHilo;
   ${FORMAS}
   void main() {
-    vec3 c = curva(position.x);
+    vec3 c = curva(position.x, smoothstep(0.0, 1.0, uRonda.y));
     float cara = step(0.0, c.z) * 2.0 - 1.0;
     gl_Position = aPantalla(c.xy);
     float pulso = pow(0.5 + 0.5 * cos((position.x - uTiempo * 0.05) * VUELTA), 24.0);
-    vLuz = (cara == uCara ? 1.0 : 0.0) * uHilo * step(position.x, smoothstep(0.5, 0.95, uEntrada)) * (mix(0.22, 0.5, step(0.0, c.z)) + pulso * 0.6);
+    vLuz = (cara == uCara ? 1.0 : 0.0) * uHilo * step(position.x, smoothstep(0.5, 0.95, uEntrada)) * (mix(0.22, 0.5, step(0.0, c.z)) + pulso * 0.6) * uRonda.z;
   }
 `;
 export const HILO_FRAG = /* glsl */ `

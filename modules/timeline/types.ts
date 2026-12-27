@@ -1,32 +1,46 @@
-export type MomentIntensity = 'normal' | 'high' | 'vhigh';
-export type MomentCategory  = 'primer-vez' | 'viaje' | 'celebracion' | 'cotidiano' | 'hito';
+export type Categoria = 'primer-vez' | 'viaje' | 'celebracion' | 'cotidiano' | 'hito';
+export type Intensidad = 'normal' | 'high' | 'vhigh';
 
-export interface Moment {
+export interface Momento {
   id: string;
   title: string;
   description: string | null;
   private_note: string | null;
+  /** Día en que ocurrió, como 2026-12-19. */
   date: string;
-  intensity: MomentIntensity;
-  category: MomentCategory;
+  intensity: Intensidad;
+  category: Categoria;
   emoji: string;
-  created_at: string;
+  created_at: string | null;
 }
 
-export function getMomentYear(m: Moment): number {
-  return parseInt(m.date.split('-')[0], 10);
+/** Lo que se completa en el formulario. */
+export interface Borrador {
+  titulo: string;
+  fecha: string;
+  texto: string;
+  nota: string;
+  categoria: Categoria;
+  intensidad: Intensidad;
+  simbolo: string;
 }
 
-export const CATEGORY_META: Record<MomentCategory, { label: string; cssClass: string }> = {
-  'primer-vez':  { label: '💫 primer vez',  cssClass: 'cat-primer-vez'  },
-  'viaje':       { label: '🌊 viaje',       cssClass: 'cat-viaje'       },
-  'celebracion': { label: '✨ celebración', cssClass: 'cat-celebracion' },
-  'cotidiano':   { label: '☁️ cotidiano',   cssClass: 'cat-cotidiano'   },
-  'hito':        { label: '🪐 hito',        cssClass: 'cat-hito'        },
-};
+export type Filtro = 'todos' | 'destacados' | Categoria;
 
-export const INTENSITY_META: Record<MomentIntensity, { badgeLabel: string; badgeCssClass: string }> = {
-  normal: { badgeLabel: '',          badgeCssClass: 'badge-normal' },
-  high:   { badgeLabel: '★ especial', badgeCssClass: 'badge-high'  },
-  vhigh:  { badgeLabel: '✦ hito',    badgeCssClass: 'badge-vhigh' },
-};
+/** "color" tiñe su estrella y su dibujo. "figura" es lo que dibuja en el cielo (ver figuras.ts). */
+export const CATEGORIAS: { valor: Categoria; nombre: string; varios: string; figura: string; color: string }[] = [
+  { valor: 'primer-vez', nombre: 'Primera vez', varios: 'Primeras veces', figura: 'un brote', color: '#f0a596' },
+  { valor: 'viaje', nombre: 'Viaje', varios: 'Viajes', figura: 'un velero', color: '#8cc9d2' },
+  { valor: 'celebracion', nombre: 'Celebración', varios: 'Celebraciones', figura: 'una corona', color: '#f0cb8e' },
+  { valor: 'cotidiano', nombre: 'Cotidiano', varios: 'Cotidianos', figura: 'una casa', color: '#c9b8e0' },
+  { valor: 'hito', nombre: 'Hito', varios: 'Hitos', figura: 'un corazón', color: '#f28f8a' },
+];
+export const categoriaDe = (valor: Categoria) => CATEGORIAS.find(c => c.valor === valor) ?? CATEGORIAS[3];
+
+export const INTENSIDADES: { valor: Intensidad; nombre: string }[] = [
+  { valor: 'normal', nombre: 'Normal' },
+  { valor: 'high', nombre: 'Especial' },
+  { valor: 'vhigh', nombre: 'Muy especial' },
+];
+
+export const SIMBOLOS = ['🌟', '💫', '🌙', '☀️', '🌸', '🌊', '🔥', '🍃', '🎵', '✨'];

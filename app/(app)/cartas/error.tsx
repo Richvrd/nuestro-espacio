@@ -1,18 +1,14 @@
 'use client';
 
-export default function CartasError({
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function CartasError({ unstable_retry }: { error: Error & { digest?: string }; unstable_retry: () => void }) {
   return (
-    <div className="route-error">
-      <div className="error-ornament">✦</div>
-      <h1 className="error-title" style={{ fontSize: '1.4rem' }}>Algo salió mal cargando las cartas</h1>
-      <p className="error-message" style={{ fontSize: '0.85rem' }}>No te preocupes, no perdiste nada.</p>
-      <div className="error-sep" />
-      <button className="btn btn-primary" onClick={() => reset()}>reintentar</button>
+    <div id="page-cartas" className="page active">
+      <div className="escenario galeria cartas">
+        <div className="gal-vacia">
+          <p>No pudimos traer las cartas. Siguen guardadas.</p>
+          <button type="button" className="gal-boton" onClick={() => unstable_retry()}>Volver a intentar</button>
+        </div>
+      </div>
     </div>
   );
 }

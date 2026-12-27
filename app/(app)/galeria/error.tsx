@@ -1,18 +1,14 @@
 'use client';
 
-export default function GaleriaError({
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function GaleriaError({ unstable_retry }: { error: Error & { digest?: string }; unstable_retry: () => void }) {
   return (
-    <div className="route-error">
-      <div className="error-ornament">✦</div>
-      <h1 className="error-title" style={{ fontSize: '1.4rem' }}>Algo salió mal cargando la galería</h1>
-      <p className="error-message" style={{ fontSize: '0.85rem' }}>No te preocupes, no perdiste nada.</p>
-      <div className="error-sep" />
-      <button className="btn btn-primary" onClick={() => reset()}>reintentar</button>
+    <div id="page-galeria" className="page active">
+      <div className="escenario galeria">
+        <div className="gal-vacia">
+          <p>No pudimos reunir tus recuerdos. Siguen guardados.</p>
+          <button type="button" className="gal-boton" onClick={() => unstable_retry()}>Volver a intentar</button>
+        </div>
+      </div>
     </div>
   );
 }

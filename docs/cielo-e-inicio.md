@@ -1,6 +1,6 @@
-# Cielo 3D, Inicio y Señal: guía para quien siga
+# Cielo 3D, Inicio, Señal y cumple mes: guía para quien siga
 
-Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, la barra superior o los estilos de Inicio. El estado de cada tarea está en `pendientes_implementar.md` (11, 14 y 15).
+Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, `modules/cumplemes/`, la barra superior o los estilos de Inicio. El estado de cada tarea está en `pendientes_implementar.md` (11, 14, 15 y 17).
 
 ## Estado
 - Todo vive en la rama `inicio-dos-planetas` ([PR 2](https://github.com/Richvrd/nuestro-espacio/pull/2), incluye lo del PR 1). **No fusionar hasta que ricardo lo pida**: `main` se publica solo en nuestro-espacio.space.
@@ -22,6 +22,7 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, la ba
 - «Vertical» es ancho/alto menor que 0,95: `esVertical` en TypeScript y `max-aspect-ratio: 19/20` en CSS deben coincidir.
 - Comunicación del HTML al 3D: objetos `recorrido`, `pareja` y `senal` de `modules/cielo/`, que la escena lee en cada cuadro, sin pasar por React.
 - Inicio tiene 6 escenas en bucle: Nosotros, Momentos, Galería, Cartas, Señal y Cápsulas. El total está en `ESCENAS` (`recorrido.ts`). Al agregar una, actualizar también `FASES` en `InicioInfinito.tsx`, las posiciones en `astros.ts` y la página.
+- La escena Galería de Inicio lleva a `/galeria`: su planeta se acerca y pasa a ser el de los anillos (`desdeInicio` en `celebracion.ts`). Ver `docs/galeria.md`. Lo mismo ocurre con la rosa de la escena Cartas y `/cartas` (`docs/cartas.md`).
 
 ## Señal
 - Mantener presionado el planeta propio envía un mensaje, escrito o al azar (`modules/senal/mensajes.ts`). Máximo `LARGO` = 400 caracteres, con el contador arriba del campo para que no lo tape el teclado.
@@ -34,7 +35,25 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, la ba
 - **Pruebas:** la vista previa y el sitio publicado usan la misma base de datos. Fuera de producción (`VERCEL_ENV`, en `entorno.ts`) las señales se guardan con `prueba = true`, el sitio publicado no las muestra y aparecen «Simular respuesta» (no se guarda) y «Recargar ya». Al publicar, confirmar que esos controles no se vean y que `VERCEL_ENV` esté disponible en Vercel.
 - **Correos:** al guardar una señal, `enviarSenal` avisa con `modules/senal/correo.ts`. Ver `docs/correos.md`.
 
+## Cumple mes
+- Elegido por ricardo: galaxia hecha con las fotos del mes y final con faroles. El aniversario será **otro** evento, más desarrollado; por ahora el día 7 de febrero muestra este mismo con «Un año de nosotros».
+- **Antes de pasar a `main`, quitar lo de prueba:** el bloque `cumple-prueba` de `CumpleMesEvento.tsx` y sus estilos, el campo `prueba` y las fotos de ejemplo en `actions.ts`, y la carpeta `public/cumple-mes-prueba/`.
+- **Cómo empieza** (pedido de ricardo): del día 7 al 11 de cada mes según la hora de Chile (`fechas.ts`), al terminar la entrada de Inicio, la órbita se recoge en un anillo que late alrededor de la estrella central. Al tocar la estrella, el anillo se abre en una sola onda y empieza el evento. No empieza solo porque los navegadores exigen un toque para permitir sonido.
+  - El HTML avisa con `llamado` (`celebracion.ts`) y `astros.ts` mueve la línea y el polvo (`uRonda` en `sombreadores.ts`). La onda es la misma del latido de Señal (`leerOnda` en `fondo.ts`).
+  - El tamaño del anillo es `anillo` en `composicion.ts`. En vertical, «Sarai» se corre un poco para dejarle lugar.
+- Cada persona lo ve una vez. Se guarda en `anniversary_events` (`seen_by`) al llegar al mensaje o al salir antes.
+- **Pruebas:** fuera de producción la estrella invita en cada carga, sin importar la fecha, y no se escribe en la base de datos. Después de verlo, «Repetir cumple mes» vuelve a formar el anillo. Así no se gasta el evento real.
+- **Fotos:** las tomadas durante el mes que se cumple (`tomada_en`, no la fecha de subida). Si hay menos de 12, se completa con fotos anteriores, y si aún faltan, se repiten en la galaxia.
+- **Cómo se dibuja:** `celebracion.crear` (`modules/cielo/celebracion.ts`) le entrega al cielo la función que crea el evento; mientras existe, el cielo la dibuja en el mismo lienzo. `escena.ts` calcula cada cuadro solo a partir del tiempo, y los tiempos están en `guion.ts`. El reparto usa azar con semilla: girar el teléfono o bajar la resolución no mueve las fotos.
+- Los textos de cada foto y del mensaje son HTML, con su posición en `app/globals.css`; «Feliz cumple mes» y «Y todos los que vienen» son partículas.
+- **Sonido** (`sonido.ts`): una sola pista, `public/cumple-mes/evento.mp3` (unos 800 KB), con música y efectos ya mezclados. Se descarga cuando la estrella invita. Los primeros 1,6 segundos (`PREVIA`) son la onda.
+  - Está ajustada a los tiempos de `guion.ts` con tres fotos destacadas. **Si cambian esos tiempos, hay que volver a crearla** con `componer.py`, guardado en los archivos del proyecto (`cumple-mes/sonido/`), fuera del repositorio. Con menos fotos salta de a 5,6 segundos, que son dos compases exactos.
+  - La animación sigue a la pista, no al revés; así el sonido no se corta en equipos lentos.
+  - La música del sitio se calla durante el evento y vuelve al terminar (`components/layout/musica.ts`; ver `docs/musica.md`).
+- Con movimiento reducido, sin WebGL o si se pierde el lienzo a mitad de camino se muestra `CumpleMesQuieto`, sin animación.
+
 ## Errores ya resueltos que no hay que repetir
+- **El cumple mes se adelantaba a la noche del 6.** Se comparaba con el día UTC; usar siempre `diaEnChile`.
 - **Nebulosa cortada en bloques rectos en celulares.** La causaba `mod()` con enteros exactos: en algunas GPU `mod(3.0, 3.0)` da 3.0. No usar `mod()` así en los sombreadores; los navegadores de computadora no muestran el error.
 - **La lectura saltaba a la izquierda al cerrarse.** El centrado debe estar en `.lectura`, no en `.lectura[open]`, porque la animación de salida ocurre sin `open`.
 - **Fotos de Galería quietas tras una vuelta completa.** Usar siempre `ESCENAS` como total en `distancia()`.
@@ -43,7 +62,7 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, la ba
 - **Error de React #418 al abrir Inicio.** Un componente de cliente dentro de `Suspense` puede hidratarse cuando `ComposicionContext` ya tiene valor. La primera vez debe dibujar lo mismo que el servidor (ver `montado` en `SenalPlanetas.tsx`).
 
 ## Qué comprobar
-- `npx tsc --noEmit`, `npm run build` y `npx eslint modules/cielo modules/inicio modules/senal` sin errores. `npm run lint` completo ya marca errores anteriores en otros módulos.
+- `npx tsc --noEmit`, `npm run build` y `npx eslint modules/cielo modules/inicio modules/senal modules/cumplemes` sin errores. `npm run lint` completo ya marca errores anteriores en otros módulos.
 - Pantallas de 320×568, 412×638, 412×707, 768×1024, 800×360, 1024×640 y 1440×810.
 - Señal con las dos cuentas a la vez: envío, llegada, lectura, fusión en ambas pantallas, fallo de red y recarga de la página.
 - Falta probar en Safari y iPhone.

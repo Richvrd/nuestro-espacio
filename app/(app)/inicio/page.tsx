@@ -8,6 +8,10 @@ import { Enlace, Fila, FilaCargando, Titulo, orden } from '@/modules/inicio/comp
 import { SenalPlanetas } from '@/modules/senal/components/SenalPlanetas';
 import { obtenerSenales } from '@/modules/senal/actions';
 import { EN_PRUEBAS } from '@/modules/senal/entorno';
+import { consultarCapsulas } from '@/modules/capsula/datos';
+import { esPara, llego, ordenar, puedeAbrir, quienes } from '@/modules/capsula/estado';
+import { diaLargo } from '@/modules/capsula/fechas';
+import type { Persona } from '@/modules/capsula/types';
 import { Miniatura } from '@/modules/galeria/components/Miniatura';
 
 /* ── Datos ── */
@@ -15,14 +19,14 @@ import { Miniatura } from '@/modules/galeria/components/Miniatura';
 async function getMomentos() {
   const supabase = await createClient();
   const { data } = await supabase.from('moments').select('id, title, description, date')
-    .order('date', { ascending: false }).limit(3);
+    .order('date', { ascending: false }).order('created_at', { ascending: false }).limit(3);
   return data || [];
 }
 
 async function getFotos() {
   const supabase = await createClient();
-  const { data } = await supabase.from('photos').select('id, url, caption, title')
-    .not('url', 'is', null).order('created_at', { ascending: false }).limit(5);
+  const { data } = await supabase.from('photos').select('id, url, miniatura, caption, title')
+    .not('url', 'is', null).order('tomada_en', { ascending: false }).order('created_at', { ascending: false }).limit(5);
   return data || [];
 }
 
@@ -35,15 +39,17 @@ async function getCartas(para: string) {
   return data || [];
 }
 
-/** La próxima cápsula por abrirse. */
-async function getProximaCapsula() {
-  const supabase = await createClient();
-  const ahora = new Date();
-  const { data } = await supabase.from('capsules').select('id, subject, to_name, open_date')
-    .eq('visible', true).gt('open_date', ahora.toISOString()).order('open_date', { ascending: true }).limit(1);
-  const capsula = data?.[0];
-  if (!capsula) return null;
-  return { ...capsula, dias: Math.ceil((new Date(capsula.open_date).getTime() - ahora.getTime()) / 86_400_000) };
+/** Lo que hay para contar: una que ya puede abrir, la próxima con fecha o cuántas esperan su momento. */
+async function getCapsulas(yoId: string) {
+  const capsulas = await consultarCapsulas(await createClient());
+  const ahora = Date.now();
+  const lista = ordenar(capsulas, yoId, ahora).filter(c => !c.abierta_en);
+  const abrir = lista.find(c => c.abre_en && puedeAbrir(c, yoId, ahora));
+  const proxima = lista.find(c => c.abre_en && !llego(c, ahora));
+  return {
+    abrir, proxima, momentos: lista.filter(c => !c.abre_en && esPara(c, yoId)).length,
+    dias: proxima ? Math.ceil((Date.parse(proxima.abre_en!) - ahora) / 86_400_000) : 0,
+  };
 }
 
 function fecha(valor: string, opciones: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) {
@@ -68,7 +74,7 @@ async function Fotos() {
   if (!fotos.length) return <p className="linea sin-fotos" style={orden(2)}>Suban su primera foto y girará en estos anillos.</p>;
   return (
     <AnilloFotos fotos={fotos.map(f => ({
-      id: f.id, imagen: <Miniatura src={f.url} alt={f.caption || f.title || 'Foto'} sizes="(max-width: 768px) 40vw, 260px" />,
+      id: f.id, imagen: <Miniatura src={f.url} reducida={f.miniatura} alt={f.caption || f.title || 'Foto'} sizes="(max-width: 768px) 40vw, 260px" />,
     }))} />
   );
 }
@@ -81,22 +87,35 @@ async function Cartas({ para }: { para?: string }) {
   ));
 }
 
-async function Capsula() {
-  const capsula = await getProximaCapsula();
-  if (!capsula) {
-    return <div className="capsula-datos linea" style={orden(2)}><p>Ninguna cápsula en espera. Guarden algo para el futuro.</p></div>;
+async function Capsulas({ yo }: { yo: Persona }) {
+  const { abrir, proxima, momentos, dias } = await getCapsulas(yo.id);
+  const guardadas = momentos > 0 && <p>{momentos === 1 ? 'Una más te espera' : `Otras ${momentos} te esperan`} para {momentos === 1 ? 'cuando la necesites' : 'cuando las necesites'}.</p>;
+  if (abrir) {
+    return (
+      <>
+        <p className="eclipse-dias linea" style={orden(1)}><strong>Hoy</strong><span>ya puedes abrirla</span></p>
+        <div className="capsula-datos linea" style={orden(2)}><p>«{abrir.titulo}» llegó a su día.</p>{guardadas}</div>
+      </>
+    );
+  }
+  if (proxima) {
+    return (
+      <>
+        <p className="eclipse-dias linea" style={orden(1)}>
+          <strong>{dias}</strong>
+          <span>{dias === 1 ? 'día' : 'días'} para abrirla</span>
+        </p>
+        <div className="capsula-datos linea" style={orden(2)}>
+          <p>{proxima.titulo}. {quienes(proxima, yo)}.</p>
+          <p>La luz vuelve el {diaLargo(proxima.abre_en!)}.</p>
+        </div>
+      </>
+    );
   }
   return (
-    <>
-      <p className="eclipse-dias linea" style={orden(1)}>
-        <strong>{capsula.dias}</strong>
-        <span>{capsula.dias === 1 ? 'día' : 'días'} para abrirla</span>
-      </p>
-      <div className="capsula-datos linea" style={orden(2)}>
-        <p>{capsula.subject}, para {capsula.to_name}.</p>
-        <p>La luz vuelve el {fecha(capsula.open_date, { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
-      </div>
-    </>
+    <div className="capsula-datos linea" style={orden(2)}>
+      <p>{momentos ? `${momentos === 1 ? 'Una cápsula te espera' : `${momentos} cápsulas te esperan`} para cuando ${momentos === 1 ? 'la' : 'las'} necesites.` : 'Ninguna cápsula en espera. Guarden algo para el futuro.'}</p>
+    </div>
   );
 }
 
@@ -158,7 +177,7 @@ export default async function InicioPage() {
       contenido: (
         <>
           <Titulo firma="después">Para abrir</Titulo>
-          <Suspense fallback={null}><Capsula /></Suspense>
+          <Suspense fallback={null}><Capsulas yo={{ id: user?.id ?? '', nombre: currentUserName ?? COUPLE.name2 }} /></Suspense>
           <Enlace href="/capsula" k={3}>Ver las cápsulas</Enlace>
         </>
       ),
@@ -167,7 +186,7 @@ export default async function InicioPage() {
 
   return (
     <div id="page-home" className="page active">
-      <InicioInfinito escenas={escenas} currentUserName={currentUserName} />
+      <InicioInfinito escenas={escenas} />
     </div>
   );
 }

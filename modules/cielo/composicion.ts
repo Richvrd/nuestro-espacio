@@ -14,6 +14,8 @@ export interface Composicion {
   ox: number;
   oy: number;
   orbita: { x: number; y: number; a: number; ky: number; giro: number };
+  /** Radio del anillo que rodea la estrella central cuando hay un cumple mes por ver. */
+  anillo: number;
   corazon: Circulo;
   planetas: [Circulo, Circulo];
   /** Los planetas cuando se encuentran. */
@@ -90,6 +92,7 @@ export function componer(ancho: number, alto: number): Composicion {
     return {
       ...base,
       orbita: { x: ox + 206 * u, y: oy + 318 * u, a: 268 * u, ky: 1.12, giro: 1 },
+      anillo: 37 * u,
       corazon: c([206, 312, 160]),
       planetas: par([134, 216, 82], [280, 412, 70]),
       juntos: par([142, 286, 64], [268, 286, 58]),
@@ -105,6 +108,7 @@ export function componer(ancho: number, alto: number): Composicion {
   return {
     ...base,
     orbita: { x: ox + 720 * u, y: oy + 300 * u, a: 520 * u, ky: 1.12, giro: -0.07 },
+    anillo: 66 * u,
     corazon: c([720, 278, 212]),
     planetas: par([352, 318, 132], [1078, 278, 112]),
     juntos: par([628, 276, 92], [812, 276, 80]),

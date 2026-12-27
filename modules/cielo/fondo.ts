@@ -8,6 +8,17 @@ import {
 /** Segundos que tarda una onda en cruzar la pantalla. */
 const DURA_ONDA = 3.2;
 
+/** Hasta dónde llega una onda: la esquina más lejana. */
+const alcanceDeOnda = (x: number, y: number, ancho: number, alto: number) =>
+  Math.hypot(Math.max(x, ancho - x), Math.max(y, alto - y)) * 1.15;
+
+/** Radio y fuerza de una onda según los segundos que lleva. */
+export function leerOnda(x: number, y: number, ancho: number, alto: number, edad: number): [number, number] {
+  const f = edad / DURA_ONDA;
+  if (f < 0 || f > 1) return [0, 0];
+  return [alcanceDeOnda(x, y, ancho, alto) * (1 - (1 - f) ** 1.5), Math.min(1, f * 12) * (1 - f) ** 0.8];
+}
+
 /* Marfil, rosa y dorado, con unas pocas estrellas frías como en el cielo real. */
 const TONOS = [0xfff0de, 0xfffaf4, 0xffd6be, 0xffe2b0, 0xfff6ea, 0xd6e8ec].map(rgb);
 
@@ -41,8 +52,6 @@ function crearFugaces(cantidad: number) {
 export function crearFondo(renderer: WebGLRenderer, escena: Scene, movil: boolean, quieto: boolean) {
   const uTiempo = { value: 0 };
   const uPixel = { value: 1 };
-  const uBrillo = { value: 0 };
-  const uLluvia = { value: 0 };
   const uDesvio = { value: new Vector2() };
   const uAspecto = { value: new Vector2(1, 1) };
   const uTamano = { value: new Vector2(1, 1) };
@@ -55,17 +64,17 @@ export function crearFondo(renderer: WebGLRenderer, escena: Scene, movil: boolea
   const mapa = hornear(renderer, NEBULOSA_FRAG, lado, lado, { uCeldas: { value: movil ? 3 : 4 } });
   const nebulosa = new Mesh(PLANO(), new ShaderMaterial({
     vertexShader: PANTALLA_VERT, fragmentShader: FONDO_FRAG, blending: NoBlending, depthTest: false, depthWrite: false,
-    uniforms: { uMapa: { value: mapa.texture }, uDesvio, uAspecto, uTamano, uBrillo, uFoco, uFoco2, uFuerza, ...uOnda },
+    uniforms: { uMapa: { value: mapa.texture }, uDesvio, uAspecto, uTamano, uFoco, uFoco2, uFuerza, ...uOnda },
   }));
   const estrellas = new Points(
     crearEstrellas(movil ? 1000 : 2300),
-    luz(ESTRELLAS_VERT, ESTRELLAS_FRAG, { uDesvio, uAspecto, uTiempo, uPixel, uBrillo, uTamano, ...uOnda }),
+    luz(ESTRELLAS_VERT, ESTRELLAS_FRAG, { uDesvio, uAspecto, uTiempo, uPixel, uTamano, ...uOnda }),
   );
   const destellos = new Points(
     geometria({ position: [new Float32Array([0, 1, 2, 3].flatMap(n => [n, 0, 0])), 3] }),
     luz(DESTELLOS_VERT, DESTELLOS_FRAG, { uTiempo, uPixel }),
   );
-  const fugaces = new Mesh(crearFugaces(12), luz(FUGACES_VERT, FUGACES_FRAG, { uTiempo, uLluvia, uTamano }));
+  const fugaces = new Mesh(crearFugaces(2), luz(FUGACES_VERT, FUGACES_FRAG, { uTiempo, uTamano }));
   destellos.visible = fugaces.visible = !quieto;
 
   [nebulosa, estrellas, destellos, fugaces].forEach((objeto, i) => {
@@ -75,19 +84,15 @@ export function crearFondo(renderer: WebGLRenderer, escena: Scene, movil: boolea
   });
 
   return {
-    uTiempo, uPixel, uBrillo, uLluvia, uDesvio, uTamano, uFoco, uFoco2, uFuerza,
-    /** Ondas de los latidos: segundos desde que salió cada una (negativo si no hay). */
+    /** Formas de la nebulosa. */
+    mapa: mapa.texture,
+    uTiempo, uPixel, uDesvio, uTamano, uFoco, uFoco2, uFuerza,
+    /** Ondas que cruzan el cielo: segundos desde que salió cada una (negativo si no hay). */
     ondular(x: number, y: number, edades: readonly number[]) {
       const { x: ancho, y: alto } = uTamano.value;
-      // Cruza hasta la esquina más lejana.
-      const alcance = Math.hypot(Math.max(x, ancho - x), Math.max(y, alto - y)) * 1.15;
       uOnda.uCentro.value.set(x, y);
-      uOnda.uAnchoOnda.value = Math.max(34, alcance * 0.075);
-      [uOnda.uOnda0, uOnda.uOnda1, uOnda.uOnda2].forEach((onda, i) => {
-        const f = edades[i] / DURA_ONDA;
-        if (f < 0 || f > 1) onda.value.set(0, 0);
-        else onda.value.set(alcance * (1 - (1 - f) ** 1.5), Math.min(1, f * 12) * (1 - f) ** 0.8);
-      });
+      uOnda.uAnchoOnda.value = Math.max(34, alcanceDeOnda(x, y, ancho, alto) * 0.075);
+      [uOnda.uOnda0, uOnda.uOnda1, uOnda.uOnda2].forEach((onda, i) => { onda.value.set(...leerOnda(x, y, ancho, alto, edades[i])); });
     },
     ajustar(ancho: number, alto: number) {
       uTamano.value.set(ancho, alto);

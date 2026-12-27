@@ -3,8 +3,9 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { AudioPlayer } from './AudioPlayer';
 import { createClient } from '@/lib/supabase/client';
+import { Reproductor } from '@/modules/musica/components/Reproductor';
+import { olvidarEnlaces } from '@/modules/musica/datos';
 
 const PAGINAS = [
   { href: '/inicio', nombre: 'Inicio' },
@@ -14,6 +15,9 @@ const PAGINAS = [
   { href: '/capsula', nombre: 'Cápsulas' },
   { href: '/peliculas', nombre: 'Películas' },
 ];
+
+/** Páginas dibujadas en el cielo: la barra va sin fondo. */
+const SOBRE_EL_CIELO = ['/inicio', '/galeria', '/cartas', '/linea-de-tiempo', '/capsula'];
 
 export function BarraSuperior() {
   const ruta = usePathname();
@@ -36,6 +40,7 @@ export function BarraSuperior() {
 
   async function salir() {
     setAbierto(false);
+    olvidarEnlaces();
     await createClient().auth.signOut();
     router.push('/login');
   }
@@ -54,7 +59,7 @@ export function BarraSuperior() {
   });
 
   return (
-    <header className={`barra${ruta === '/inicio' ? ' barra-inicio' : ''}${abierto ? ' abierta' : ''}`}>
+    <header className={`barra${SOBRE_EL_CIELO.includes(ruta) ? ' barra-inicio' : ''}${abierto ? ' abierta' : ''}`}>
       <Link href="/inicio" className="barra-marca" onClick={() => setAbierto(false)}>
         Nuestro Espacio
       </Link>
@@ -62,7 +67,7 @@ export function BarraSuperior() {
       <nav className="barra-paginas" aria-label="Páginas">{enlaces}</nav>
 
       <div className="barra-acciones">
-        <AudioPlayer />
+        <Reproductor />
         <button type="button" className="barra-salir" onClick={salir}>Volver a la Tierra</button>
         <button type="button" className="barra-menu" ref={botonRef} aria-expanded={abierto} aria-controls="menu-paginas"
           aria-label={abierto ? 'Cerrar el menú' : 'Abrir el menú'} onClick={() => setAbierto(a => !a)}>
