@@ -23,7 +23,7 @@ const ENTRADA = 4.4;
 const SELECTOR_VENTANA = '.modal-backdrop, .pelicula-search-overlay, #lightbox, .musica-vista';
 
 /** Páginas que continúan lo que se ve en una escena de Inicio. */
-const PUENTES: Record<string, number> = { '/linea-de-tiempo': 1, '/galeria': 2, '/cartas': 3 };
+const PUENTES: Record<string, number> = { '/linea-de-tiempo': 1, '/galeria': 2, '/cartas': 3, '/capsula': 5 };
 
 /* Nubes de cada escena, en fracciones de pantalla: centro y radios de la
    principal; centro y radio de la segunda (en fracción del lado mayor); fuerza. */

@@ -17,7 +17,7 @@ const PAGINAS = [
 ];
 
 /** Páginas dibujadas en el cielo: la barra va sin fondo. */
-const SOBRE_EL_CIELO = ['/inicio', '/galeria', '/cartas', '/linea-de-tiempo'];
+const SOBRE_EL_CIELO = ['/inicio', '/galeria', '/cartas', '/linea-de-tiempo', '/capsula'];
 
 export function BarraSuperior() {
   const ruta = usePathname();

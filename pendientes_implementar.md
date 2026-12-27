@@ -70,7 +70,7 @@ marcarla como ✅ Completada.
 - Estado: 🔎 Construida en la tarea 23
 
 ### 13. Cápsulas en órbita
-- Estado: ⏳ Pendiente
+- Estado: 🔎 Construida en la tarea 24
 
 ### 14. Inicio de los dos planetas
 - Estado: 🔎 En revisión en el PR 2 (rama `inicio-dos-planetas`); no fusionar hasta que ricardo lo pida
@@ -118,8 +118,8 @@ marcarla como ✅ Completada.
 - Datos corregidos en Supabase el 2026-12-27: día real de cada foto, autor, miniaturas y portada de álbum. El cumple mes e Inicio usan el día real.
 - Detalle en `docs/galeria.md`. Pendiente: celular real, Safari y iPhone.
 
-### 21. Cápsulas y películas con el estilo de la galería
-- Estado: ⏳ Pendiente; ricardo los pide de a uno. Incluye la tarea 13.
+### 21. Películas con el estilo de la galería
+- Estado: ⏳ Pendiente; esperar a que ricardo lo pida. Las cápsulas se hicieron en la tarea 24.
 
 ### 22. Cartas: la rosa nebular
 - Estado: 🔎 Construida en la rama `claude/project-thread-fdwkg7`; falta que ricardo la pruebe
@@ -131,3 +131,9 @@ marcarla como ✅ Completada.
 - Un hilo de estrellas se aleja hacia el pasado y cada momento dibuja la constelación de su categoría. Con «revivir desde el principio», lista con filtros y búsqueda, borradores y fotos del mismo día.
 - También: «Volver a intentar» ahora vuelve a pedir los datos en todas las páginas.
 - Detalle en `docs/linea-de-tiempo.md`. Pendiente: celular real, Safari y iPhone.
+
+### 24. Cápsulas: la órbita de eclipses
+- Estado: 🔎 Construida en la rama `claude/project-thread-0auxgi`; falta que ricardo la pruebe
+- Cada cápsula es un eclipse que guarda carta, fotos, nota de voz y canción. Se abre en una fecha o en un momento («Ábrela cuando…»), una sola vez.
+- Tablas `capsulas` y `capsulas_contenido` y depósito `capsulas` ya creados en Supabase. La tabla anterior, `capsules`, se conserva mientras la use el sitio publicado.
+- Detalle en `docs/capsulas.md`. Pendiente: celular real, Safari y iPhone; decidir con ricardo si se borra `capsules` al fusionar.

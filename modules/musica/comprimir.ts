@@ -4,7 +4,7 @@ const KBPS = 128;
 const PESADA = 160;
 /** Más larga que esto, un celular podría quedarse sin memoria al decodificarla. */
 const LARGA = 15 * 60;
-const FRECUENCIA = 44100;
+export const FRECUENCIA = 44100;
 
 export interface Preparada { datos: Blob; tipo: string; extension: string; segundos: number }
 
@@ -28,21 +28,25 @@ async function sinCaratula(archivo: Blob): Promise<Blob> {
   return largo < archivo.size ? archivo.slice(largo) : archivo;
 }
 
-async function comprimir(archivo: Blob, senal: AbortSignal, alAvanzar: (parte: number) => void): Promise<Blob> {
-  const audio = await new OfflineAudioContext(2, 1, FRECUENCIA).decodeAudioData(await archivo.arrayBuffer());
-  senal.throwIfAborted();
-  const canales = Array.from({ length: Math.min(2, audio.numberOfChannels) }, (_, i) => audio.getChannelData(i).slice());
+/** Convierte sonido sin comprimir en MP3 sin detener la página. */
+export async function codificar(canales: Float32Array<ArrayBuffer>[], kbps: number, senal?: AbortSignal, alAvanzar?: (parte: number) => void): Promise<Blob> {
   const trabajador = new Worker(new URL('./comprimir.worker.ts', import.meta.url), { type: 'module' });
   try {
     return await new Promise<Blob>((listo, falla) => {
-      trabajador.onmessage = ({ data }) => (data.listo ? listo(data.listo) : alAvanzar(data.parte));
+      trabajador.onmessage = ({ data }) => (data.listo ? listo(data.listo) : alAvanzar?.(data.parte));
       trabajador.onerror = () => falla(new Error('No se pudo comprimir'));
-      senal.addEventListener('abort', () => falla(new DOMException('Cancelada', 'AbortError')), { once: true });
-      trabajador.postMessage({ canales, frecuencia: FRECUENCIA, kbps: KBPS }, canales.map(c => c.buffer));
+      senal?.addEventListener('abort', () => falla(new DOMException('Cancelada', 'AbortError')), { once: true });
+      trabajador.postMessage({ canales, frecuencia: FRECUENCIA, kbps }, canales.map(c => c.buffer));
     });
   } finally {
     trabajador.terminate();
   }
+}
+
+async function comprimir(archivo: Blob, senal: AbortSignal, alAvanzar: (parte: number) => void): Promise<Blob> {
+  const audio = await new OfflineAudioContext(2, 1, FRECUENCIA).decodeAudioData(await archivo.arrayBuffer());
+  senal.throwIfAborted();
+  return codificar(Array.from({ length: Math.min(2, audio.numberOfChannels) }, (_, i) => audio.getChannelData(i).slice()), KBPS, senal, alAvanzar);
 }
 
 /** Deja la canción lista para subir. Solo comprime las pesadas; si algo falla, sube la original. */
