@@ -405,3 +405,89 @@ export const REVELAR_FRAG = /* glsl */ `
     gl_FragColor = vec4(c, 1.0);
   }
 `;
+
+/* ── Fotos pequeñas ── todas las que no caben en grande, desde una sola textura. */
+const CELDA = /* glsl */ `
+  uniform float uCeldas;
+  vec2 celda(float numero, vec2 uv) {
+    float n = floor(numero + 0.5), fila = floor((n + 0.5) / uCeldas);
+    return (vec2(n - uCeldas * fila, fila) + clamp(uv, 0.02, 0.98)) / uCeldas;
+  }
+`;
+/* En la galaxia: salen del centro y giran con su brazo, siempre de frente. */
+export const TESELA_VERT = /* glsl */ `
+  attribute vec3 orbita;
+  attribute vec4 rasgos; // casilla, alto, demora y giro
+  uniform float uSale, uAlfa;
+  varying vec2 vP;
+  varying float vN, vAlfa;
+  void main() {
+    float sale = max(0.0, uSale - 0.05 - rasgos.z * 0.9), abre = 1.0 - exp(-sale), a = (1.0 - abre) * 2.2;
+    vec3 p = vec3(cos(a) * orbita.x - sin(a) * orbita.z, orbita.y, cos(a) * orbita.z + sin(a) * orbita.x) * abre;
+    vec4 v = modelViewMatrix * vec4(p, 1.0);
+    vec2 q = vec2(position.x * cos(rasgos.w) - position.y * sin(rasgos.w), position.x * sin(rasgos.w) + position.y * cos(rasgos.w));
+    v.xy += q * rasgos.y * mix(0.25, 1.0, abre);
+    vP = position.xy; vN = rasgos.x;
+    // Las que quedan muy cerca durante el vuelo se desvanecen.
+    vAlfa = uAlfa * smoothstep(0.0, 0.35, sale) * smoothstep(2.2, 4.8, -v.z);
+    gl_Position = projectionMatrix * v;
+  }
+`;
+export const TESELA_FRAG = /* glsl */ `
+  uniform sampler2D uMosaico;
+  uniform float uLuz;
+  varying vec2 vP;
+  varying float vN, vAlfa;
+  ${CELDA}
+  void main() {
+    vec4 foto = texture2D(uMosaico, celda(vN, vec2(vP.x, -vP.y) / 0.88 + 0.5));
+    float d = max(abs(vP.x), abs(vP.y)), e = fwidth(d);
+    vec3 c = mix(foto.rgb, dot(foto.rgb, vec3(0.3, 0.59, 0.11)) * vec3(1.08, 0.96, 0.86), 0.14) * 0.92;
+    c = mix(c, vec3(0.86, 0.79, 0.69), smoothstep(0.44 - e, 0.44 + e, d));
+    float cubre = smoothstep(0.5, 0.5 - e * 1.5, d) * foto.a * vAlfa;
+    gl_FragColor = vec4(c * uLuz, 1.0) * cubre;
+  }
+`;
+/* En el final: un río de faroles que sube desde los planetas, cada uno con su foto. */
+export const FAROLITOS_VERT = /* glsl */ `
+  attribute vec4 rasgos; // casilla, lugar a lo ancho, lugar en el río y tamaño
+  uniform float uPasa, uDespega, uTiempo;
+  uniform vec3 uRio; // alto en pantallas, tamaño y escala del diseño
+  varying vec2 vP;
+  varying float vN, vCerca;
+  ${A_PANTALLA}
+  void main() {
+    float s = 1.0 - pow(1.0 - clamp((uPasa - 0.8) / 11.5, 0.0, 1.0), 1.5);
+    float y = 1.1 + rasgos.z * uRio.x - (uRio.x + 0.22) * s - max(uPasa, 0.0) * 0.004 * rasgos.w - uDespega * (1.3 + rasgos.w * 0.4);
+    float fase = rasgos.x * 2.4;
+    vec2 p = vec2(rasgos.y * uTamano.x + sin(uTiempo * 0.5 + fase) * 7.0 * uRio.z, y * uTamano.y);
+    float ladeo = sin(uTiempo * 0.7 + fase) * 0.06;
+    vec2 q = vec2(position.x, -position.y) * 2.2;
+    q = vec2(q.x * cos(ladeo) - q.y * sin(ladeo), q.x * sin(ladeo) + q.y * cos(ladeo));
+    vP = position.xy * 2.2; vN = rasgos.x; vCerca = rasgos.w;
+    gl_Position = aPantalla(p + q * uRio.y * rasgos.w);
+  }
+`;
+export const FAROLITOS_FRAG = /* glsl */ `
+  uniform sampler2D uMosaico;
+  uniform float uAlfa;
+  varying vec2 vP;
+  varying float vN, vCerca;
+  ${CELDA}
+  void main() {
+    // El papel mide 1 de alto y se abre un poco hacia arriba.
+    float f = vP.y + 0.5;
+    vec2 q = abs(vec2(vP.x / (0.86 + 0.14 * f), vP.y)) - vec2(0.20, 0.32);
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.17, e = max(fwidth(d), 0.001), dentro = smoothstep(e, -e, d);
+    float luz = exp(-max(f, 0.0) * 2.4);
+    vec3 c = mix(vec3(0.90, 0.46, 0.35), vec3(1.0, 0.83, 0.56), pow(luz, 0.75)) * (0.62 + 0.5 * luz);
+    vec2 u = vec2(vP.x, -(vP.y - 0.03)) / 0.58;
+    float m = max(abs(u.x), abs(u.y));
+    vec4 foto = texture2D(uMosaico, celda(vN, u + 0.5));
+    foto.rgb = foto.rgb * (0.78 + 0.5 * luz) * vec3(1.08, 0.96, 0.84) + vec3(1.0, 0.55, 0.22) * 0.10;
+    c = mix(c, foto.rgb, foto.a * smoothstep(0.5, 0.5 - fwidth(m) * 1.5, m));
+    float r = length(vP), boca = length(vP + vec2(0.0, 0.46));
+    vec3 halo = vec3(1.0, 0.48, 0.25) * (pow(max(0.0, 1.0 - r / 1.05), 2.0) * 0.30 + pow(max(0.0, 1.0 - boca * 2.0), 2.0) * 0.5);
+    gl_FragColor = vec4(c * dentro * mix(0.8, 1.0, smoothstep(0.8, 1.2, vCerca)) + halo * (1.0 - dentro * 0.7), dentro) * uAlfa;
+  }
+`;

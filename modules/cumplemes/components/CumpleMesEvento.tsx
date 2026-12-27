@@ -5,10 +5,11 @@ import { celebracion, llamado } from '@/modules/cielo/celebracion';
 import type { Composicion } from '@/modules/cielo/composicion';
 import { useEstadoCielo } from '@/modules/cielo/estado';
 import { bloquearRecorrido } from '@/modules/cielo/recorrido';
-import { marcarCumpleMesVisto, obtenerCumpleMes } from '../actions';
-import { PREVIA, type Etapa } from '../guion';
+import { marcarCumpleMesVisto, obtenerCumpleMes, obtenerFotosCumpleMes } from '../actions';
+import { DESTACADAS, PREVIA, type Etapa } from '../guion';
 import { sonido } from '../sonido';
-import type { CumpleMes } from '../types';
+import { sortear } from '../reparto';
+import type { CumpleMes, FotoMes } from '../types';
 import { CumpleMesQuieto } from './CumpleMesQuieto';
 
 interface CumpleMesEventoProps {
@@ -29,10 +30,21 @@ const VELO = 700;
 /** "onda": ya se tocó la estrella y la onda está cruzando la página. */
 type Modo = 'nada' | 'onda' | 'cielo' | 'quieto' | 'cerrando';
 
+/** Lo que alcanza a leerse mientras la foto está cerca. */
+const LEIBLE = 240;
+/** Las descripciones de la galería admiten hasta 1000 caracteres; las muy largas se cortan entre palabras. */
+function resumir(texto: string) {
+  if (texto.length <= LEIBLE) return texto;
+  return `${texto.slice(0, LEIBLE).replace(/\s+\S*$/, '').replace(/[\s.,;:]+$/, '')}…`;
+}
+
 /** El evento de cumple mes: invita a tocar la estrella central, lo empieza y muestra los textos sobre el cielo 3D. */
 export function CumpleMesEvento({ listo, enNosotros, composicion, alEmpezar, alTerminar }: CumpleMesEventoProps) {
   const estado = useEstadoCielo();
   const [datos, setDatos] = useState<CumpleMes | null>(null);
+  /** En el orden de esta función: las primeras son las que se acercan. */
+  const [fotos, setFotos] = useState<FotoMes[]>([]);
+  const pedidoRef = useRef<Promise<FotoMes[]> | null>(null);
   const [modo, setModo] = useState<Modo>('nada');
   const [etapa, setEtapa] = useState<Etapa>({ nombre: 'cielo' });
   const [suena, setSuena] = useState(false);
@@ -43,6 +55,7 @@ export function CumpleMesEvento({ listo, enNosotros, composicion, alEmpezar, alT
   const empezoRef = useRef(false);
   const esperaRef = useRef(0);
   const repiteRef = useRef(false);
+  const textosRef = useRef<HTMLDivElement>(null);
   const salirRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -76,15 +89,20 @@ export function CumpleMesEvento({ listo, enNosotros, composicion, alEmpezar, alT
     alEmpezar();
     bloquearRecorrido(true);
     // Antes de cualquier espera: los navegadores solo permiten sonido en el mismo toque.
-    sonido.empezar(datos.fotos.length, setSuena);
+    sonido.empezar(setSuena);
+    pedidoRef.current ??= obtenerFotosCumpleMes().catch(() => []);
     const quieto = estado === 'respaldo' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!quieto) { llamado.toque = performance.now(); setModo('onda'); }
-    const [motor] = quieto ? [null] : await Promise.all([
-      import('../escena').catch(() => null),
-      new Promise(seguir => { esperaRef.current = window.setTimeout(seguir, PREVIA * 1000); }),
+    const [todas, motor] = await Promise.all([
+      pedidoRef.current,
+      quieto ? null : import('../escena').catch(() => null),
+      quieto || new Promise(seguir => { esperaRef.current = window.setTimeout(seguir, PREVIA * 1000); }),
     ]);
     // Mientras tanto, la persona pudo haber salido de Inicio.
     if (!empezoRef.current) return;
+    const orden = sortear(todas);
+    setFotos(orden);
+    sonido.ajustar(orden.length);
     setEtapa({ nombre: 'cielo' });
     if (!motor) { sonido.irAlMensaje(); marcarVisto(); setModo('quieto'); return; }
     const alCambiar = (nueva: Etapa) => {
@@ -93,7 +111,9 @@ export function CumpleMesEvento({ listo, enNosotros, composicion, alEmpezar, alT
       setEtapa(nueva);
     };
     const familia = getComputedStyle(document.documentElement).getPropertyValue('--fuente-firma').trim() || 'cursive';
-    celebracion.crear = prestado => motor.crearCumpleMes(prestado, { fotos: datos.fotos, familia, alCambiar, desfase: sonido.desfase });
+    celebracion.crear = prestado => motor.crearCumpleMes(prestado, { fotos: orden, familia, alCambiar, desfase: sonido.desfase,
+      altoTexto: k => (textosRef.current?.children[k] as HTMLElement | undefined)?.offsetHeight ?? 0,
+    });
     setModo('cielo');
   }, [datos, estado, alEmpezar, marcarVisto, terminar]);
 
@@ -106,6 +126,7 @@ export function CumpleMesEvento({ listo, enNosotros, composicion, alEmpezar, alT
       // Se adelanta la descarga para que todo responda al instante.
       sonido.preparar();
       import('../escena').catch(() => {});
+      pedidoRef.current = obtenerFotosCumpleMes().catch(() => { pedidoRef.current = null; return []; });
     }, repiteRef.current ? 0 : ESPERA);
     return () => window.clearTimeout(id);
   }, [puedeInvitar, invita]);
@@ -150,7 +171,6 @@ export function CumpleMesEvento({ listo, enNosotros, composicion, alEmpezar, alT
   if (!datos) return null;
   // Si el equipo pierde el lienzo 3D a mitad de camino, sigue la versión sin animación.
   const visible = modo === 'cielo' && estado === 'respaldo' ? 'quieto' : modo;
-  const foto = etapa.nombre === 'foto' ? datos.fotos[etapa.foto] : null;
 
   return (
     <>
@@ -169,15 +189,21 @@ export function CumpleMesEvento({ listo, enNosotros, composicion, alEmpezar, alT
       )}
       {modo !== 'nada' && (
         <div className="cumple" role="group" aria-label="Cumple mes">
-          {visible === 'quieto' && <CumpleMesQuieto datos={datos} />}
+          {visible === 'quieto' && <CumpleMesQuieto datos={datos} fotos={fotos} />}
           {visible === 'cielo' && (
             <div role="status">
-              {foto && etapa.nombre === 'foto' && (
-                <p key={foto.id} className="cumple-foto" style={{ '--pie': `${etapa.pie}px` } as CSSProperties}>
-                  {foto.texto && <span>{foto.texto}</span>}
-                  <small>{foto.fecha}</small>
-                </p>
-              )}
+              {/* Los tres textos están siempre: la escena mide su alto antes de acercar cada foto. */}
+              <div ref={textosRef}>
+                {fotos.slice(0, DESTACADAS).map((f, k) => {
+                  const texto = resumir(f.texto), aLaVista = etapa.nombre === 'foto' && etapa.foto === k;
+                  return (
+                    <p key={f.id} className={`cumple-foto${texto.length > 120 ? ' larga' : ''}${aLaVista ? ' visible' : ''}`} style={aLaVista ? { '--pie': `${etapa.pie}px` } as CSSProperties : undefined}>
+                      {texto && <span>{texto}</span>}
+                      <small>{f.fecha}</small>
+                    </p>
+                  );
+                })}
+              </div>
               {etapa.nombre === 'mensaje' && (
                 <div className="cumple-mensaje">
                   <h2 className="cumple-oculto">Feliz cumple mes</h2>

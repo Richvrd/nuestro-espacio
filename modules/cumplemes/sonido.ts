@@ -9,7 +9,7 @@ const TOLERANCIA = 0.08;
 const DESVANECE = 600;
 
 let pista: HTMLAudioElement | null = null;
-/** Lo que se salta de la pista cuando hay menos fotos. Cada foto ocupa dos compases, así que la música calza. */
+/** Lo que se salta de la pista cuando hay menos fotos. Cada foto ocupa tres compases, así que la música calza. */
 let salto = 0;
 let soltar: (() => void) | null = null;
 
@@ -27,10 +27,10 @@ export const sonido = {
   preparar() { preparar(); },
 
   /** Hay que llamarla dentro del toque que empieza el evento: si no, el navegador no permite sonido. */
-  empezar(fotos: number, alCambiar: (suena: boolean) => void) {
+  empezar(alCambiar: (suena: boolean) => void) {
     sonido.parar();
     const el = preparar();
-    salto = MENSAJE - PREVIA - crearGuion(fotos).mensaje;
+    salto = 0;
     const avisar = () => alCambiar(!el.paused && !el.muted);
     let oculta = false;
     const alOcultar = () => {
@@ -48,6 +48,9 @@ export const sonido = {
     avisar();
     reproducir();
   },
+
+  /** Cuando ya se sabe cuántas fotos hay. */
+  ajustar(fotos: number) { salto = MENSAJE - PREVIA - crearGuion(fotos).mensaje; },
 
   /** Para la versión sin animación. */
   irAlMensaje() { if (pista) pista.currentTime = MENSAJE; },

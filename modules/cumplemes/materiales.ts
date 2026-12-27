@@ -50,19 +50,27 @@ export function recorte(real: number, marco: number): [number, number] {
 }
 
 /** La foto reducida por el servidor de imágenes, que también evita problemas de permisos entre dominios. */
-function direccion({ url, miniatura }: FotoMes, ancho: number) {
-  if (miniatura && ancho <= 640) return miniatura;
+export function direccion({ url, miniatura }: FotoMes, ancho: number) {
+  if (miniatura && ancho === 640) return miniatura;
+  const fuente = miniatura && ancho < 640 ? miniatura : url;
   const origen = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  return origen && url.startsWith(`${origen}/`) ? `/_next/image?url=${encodeURIComponent(url)}&w=${ancho}&q=75` : url;
+  return origen && fuente.startsWith(`${origen}/`) ? `/_next/image?url=${encodeURIComponent(fuente)}&w=${ancho}&q=75` : fuente;
+}
+
+async function abrirFoto(src: string) {
+  const imagen = new Image();
+  imagen.crossOrigin = 'anonymous';
+  imagen.decoding = 'async';
+  imagen.src = src;
+  try { await imagen.decode(); } catch { return null; }
+  return imagen;
 }
 
 /** Devuelve null si la foto no se puede leer: el evento sigue sin ella. */
 export async function cargarFoto(foto: FotoMes, ancho: number): Promise<FotoCargada | null> {
-  const imagen = new Image();
-  imagen.crossOrigin = 'anonymous';
-  imagen.decoding = 'async';
-  imagen.src = direccion(foto, ancho);
-  try { await imagen.decode(); } catch { return null; }
+  // Si el servidor de imágenes falla o agota su cupo, sirve el archivo guardado.
+  const imagen = await abrirFoto(direccion(foto, ancho)) ?? await abrirFoto(foto.miniatura ?? foto.url);
+  if (!imagen) return null;
   const textura = new Texture(imagen);
   textura.minFilter = LinearMipmapLinearFilter;
   textura.generateMipmaps = true;

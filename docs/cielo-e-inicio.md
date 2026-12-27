@@ -36,18 +36,23 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, `modu
 - **Correos:** al guardar una señal, `enviarSenal` avisa con `modules/senal/correo.ts`. Ver `docs/correos.md`.
 
 ## Cumple mes
-- Elegido por ricardo: galaxia hecha con las fotos del mes y final con faroles. El aniversario será **otro** evento, más desarrollado; por ahora el día 7 de febrero muestra este mismo con «Un año de nosotros».
-- **Antes de pasar a `main`, quitar lo de prueba:** el bloque `cumple-prueba` de `CumpleMesEvento.tsx` y sus estilos, el campo `prueba` y las fotos de ejemplo en `actions.ts`, y la carpeta `public/cumple-mes-prueba/`.
+- Elegido por ricardo: galaxia hecha con las fotos de la galería y final con faroles. El aniversario será **otro** evento, más desarrollado; por ahora el día 7 de febrero muestra este mismo con «Un año de nosotros».
+- **Antes de pasar a `main`, quitar lo de prueba:** el bloque `cumple-prueba` de `CumpleMesEvento.tsx` y sus estilos, y el campo `prueba` en `actions.ts` y `types.ts`. Las fotos ya son las reales de la galería, también en las vistas previas.
 - **Cómo empieza** (pedido de ricardo): del día 7 al 11 de cada mes según la hora de Chile (`fechas.ts`), al terminar la entrada de Inicio, la órbita se recoge en un anillo que late alrededor de la estrella central. Al tocar la estrella, el anillo se abre en una sola onda y empieza el evento. No empieza solo porque los navegadores exigen un toque para permitir sonido.
   - El HTML avisa con `llamado` (`celebracion.ts`) y `astros.ts` mueve la línea y el polvo (`uRonda` en `sombreadores.ts`). La onda es la misma del latido de Señal (`leerOnda` en `fondo.ts`).
   - El tamaño del anillo es `anillo` en `composicion.ts`. En vertical, «Sarai» se corre un poco para dejarle lugar.
 - Cada persona lo ve una vez. Se guarda en `anniversary_events` (`seen_by`) al llegar al mensaje o al salir antes.
 - **Pruebas:** fuera de producción la estrella invita en cada carga, sin importar la fecha, y no se escribe en la base de datos. Después de verlo, «Repetir cumple mes» vuelve a formar el anillo. Así no se gasta el evento real.
-- **Fotos:** las tomadas durante el mes que se cumple (`tomada_en`, no la fecha de subida). Si hay menos de 12, se completa con fotos anteriores, y si aún faltan, se repiten en la galaxia.
+- **Fotos** (pedido de ricardo, 2026-12-27): en la galaxia y en los faroles aparecen **todas** las de la galería. Las tres que se acercan salen al azar entre las del mes (`tomada_en`, no la fecha de subida) y, si no alcanzan, entre las de otras fechas (`sortear` en `reparto.ts`); cambian cada vez que empieza el evento. `obtenerFotosCumpleMes` las pide cuando la estrella invita, no al abrir Inicio.
+  - Hasta 44 (30 en celular) llevan marco propio. Las demás van en `pequenas.ts`: un solo mosaico de textura y dos mallas instanciadas, para que la cantidad de fotos casi no cambie el costo. Empiezan con la `muestra` guardada en la tabla y las primeras 320 (160 en celular) se cambian por una versión de 128 px.
+  - En el final, los faroles pequeños suben como un río: si las fotos no caben a la vez, van pasando.
+  - Con pocas fotos, las que hay se repiten para llenar la galaxia. Con la galería vacía, el evento sigue sin fotos.
+  - **Texto de las tres fotos** (pedido de ricardo, 2026-12-27: se cortaba en el celular y no se alcanzaba a leer): va en Lora, no en la manuscrita, con fondo propio, unos 6 segundos. Es la descripción o, si no hay, el título. `lugarDestacada` en `escena.ts` mide el alto del texto y achica la foto para que quepan los dos. Se muestra completo hasta 240 caracteres (`LEIBLE`); más que eso no alcanza a leerse y se corta con «…».
+  - Si `/_next/image` falla o agota su cupo, las fotos con marco usan el archivo guardado.
 - **Cómo se dibuja:** `celebracion.crear` (`modules/cielo/celebracion.ts`) le entrega al cielo la función que crea el evento; mientras existe, el cielo la dibuja en el mismo lienzo. `escena.ts` calcula cada cuadro solo a partir del tiempo, y los tiempos están en `guion.ts`. El reparto usa azar con semilla: girar el teléfono o bajar la resolución no mueve las fotos.
 - Los textos de cada foto y del mensaje son HTML, con su posición en `app/globals.css`; «Feliz cumple mes» y «Y todos los que vienen» son partículas.
-- **Sonido** (`sonido.ts`): una sola pista, `public/cumple-mes/evento.mp3` (unos 800 KB), con música y efectos ya mezclados. Se descarga cuando la estrella invita. Los primeros 1,6 segundos (`PREVIA`) son la onda.
-  - Está ajustada a los tiempos de `guion.ts` con tres fotos destacadas. **Si cambian esos tiempos, hay que volver a crearla** con `componer.py`, guardado en los archivos del proyecto (`cumple-mes/sonido/`), fuera del repositorio. Con menos fotos salta de a 5,6 segundos, que son dos compases exactos.
+- **Sonido** (`sonido.ts`): una sola pista, `public/cumple-mes/evento.mp3` (unos 930 KB), con música y efectos ya mezclados. Se descarga cuando la estrella invita. Los primeros 1,6 segundos (`PREVIA`) son la onda.
+  - Está ajustada a los tiempos de `guion.ts` con tres fotos destacadas. **Si cambian esos tiempos, hay que volver a crearla** con `componer.py`, guardado en los archivos del proyecto (`cumple-mes/sonido/`), fuera del repositorio. Con menos fotos salta de a 8,4 segundos, que son tres compases exactos.
   - La animación sigue a la pista, no al revés; así el sonido no se corta en equipos lentos.
   - La música del sitio se calla durante el evento y vuelve al terminar (`components/layout/musica.ts`; ver `docs/musica.md`).
 - Con movimiento reducido, sin WebGL o si se pierde el lienzo a mitad de camino se muestra `CumpleMesQuieto`, sin animación.

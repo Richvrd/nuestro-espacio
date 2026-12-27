@@ -1,3 +1,6 @@
+import { DESTACADAS } from './guion';
+import type { FotoMes } from './types';
+
 /** Lugar de una foto o un farol en pantalla: centro y alto en píxeles, y distancia a la cámara. */
 export interface Puesto { x: number; y: number; alto: number; z: number }
 /** Cantidad, alto mínimo y máximo (en fracción de la pantalla), distancia mínima y máxima. */
@@ -40,4 +43,20 @@ export function repartir(capas: readonly Capa[], ancho: number, alto: number, as
     }
   }
   return puestos;
+}
+
+function barajar<T>(lista: readonly T[]) {
+  const mezcla = [...lista];
+  for (let i = mezcla.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [mezcla[i], mezcla[j]] = [mezcla[j], mezcla[i]];
+  }
+  return mezcla;
+}
+
+/** Primero las que se acercan de a una: al azar entre las del mes y, si faltan, de otras fechas. Después, todas las demás. */
+export function sortear(fotos: readonly FotoMes[]) {
+  const mezcla = barajar(fotos);
+  const destacadas = [...mezcla.filter(f => f.delMes), ...mezcla.filter(f => !f.delMes)].slice(0, DESTACADAS);
+  return [...destacadas, ...mezcla.filter(f => !destacadas.includes(f))];
 }
