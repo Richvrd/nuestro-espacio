@@ -3,7 +3,7 @@
 import { USER_EMAIL_MAP } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/server';
 import { EN_PRUEBAS } from '@/modules/senal/entorno';
-import { cumpleMesDe, diaEnChile, frase } from './fechas';
+import { cumpleMesDe, frase } from './fechas';
 import type { CumpleMes, FotoMes } from './types';
 
 /** Fotos que bastan para llenar la pantalla. Si el mes tiene menos, se completa con anteriores. */
@@ -12,7 +12,7 @@ const MAXIMO = 44;
 const FOTOS_DE_PRUEBA = 28;
 const TEXTOS_DE_PRUEBA = ['La duna donde vimos ponerse el sol', 'El día que corrió por toda la playa', 'El cielo de aquel día'];
 
-type Fila = { id: string; url: string; title: string | null; caption: string | null; created_at: string };
+type Fila = { id: string; url: string; title: string | null; caption: string | null; miniatura: string | null; tomada_en: string };
 
 /** El nombre de un archivo no dice nada; en ese caso solo se muestra la fecha. */
 function texto({ title, caption }: Fila) {
@@ -20,14 +20,15 @@ function texto({ title, caption }: Fila) {
   return !/\s/.test(t) && /[\d_]/.test(t) ? '' : t;
 }
 
-const diaYMes = (fecha: Date, timeZone: string) => fecha.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', timeZone });
+const diaYMes = (fecha: Date) => fecha.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 function fotosDePrueba(hasta: Date): FotoMes[] {
   return Array.from({ length: FOTOS_DE_PRUEBA }, (_, i) => ({
     id: `prueba-${i}`,
     url: `/cumple-mes-prueba/${i + 1}.webp`,
+    miniatura: null,
     texto: TEXTOS_DE_PRUEBA[i] ?? '',
-    fecha: diaYMes(new Date(hasta.getTime() - (24 - (i % 24)) * 86_400_000), 'UTC'),
+    fecha: diaYMes(new Date(hasta.getTime() - (24 - (i % 24)) * 86_400_000)),
   }));
 }
 
@@ -51,10 +52,11 @@ export async function obtenerCumpleMes(): Promise<CumpleMes | null> {
     if (!toca) return null;
   }
 
-  const { data } = await supabase.from('photos').select('id, url, title, caption, created_at')
-    .not('url', 'is', null).order('created_at', { ascending: false }).limit(200);
+  const { data } = await supabase.from('photos').select('id, url, title, caption, miniatura, tomada_en')
+    .not('url', 'is', null).order('tomada_en', { ascending: false }).order('created_at', { ascending: false }).limit(200);
   const filas = (data ?? []) as Fila[];
-  const esDelMes = (f: Fila) => { const dia = diaEnChile(new Date(f.created_at)); return dia >= desde && dia <= hasta; };
+  // Cuenta el día en que se tomó la foto, no el día en que se subió.
+  const esDelMes = (f: Fila) => f.tomada_en >= desde && f.tomada_en <= hasta;
   // Las que tienen texto van primero: son las que se acercan.
   const delMes = filas.filter(esDelMes).sort((a, b) => Number(!!texto(b)) - Number(!!texto(a)));
   const elegidas = delMes.length >= SUFICIENTES ? delMes.slice(0, MAXIMO)
@@ -65,7 +67,7 @@ export async function obtenerCumpleMes(): Promise<CumpleMes | null> {
     frase: frase(numero),
     fecha: fecha.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
     fotos: EN_PRUEBAS && !delMes.length ? fotosDePrueba(fecha)
-      : elegidas.map(f => ({ id: f.id, url: f.url, texto: texto(f), fecha: diaYMes(new Date(f.created_at), 'America/Santiago') })),
+      : elegidas.map(f => ({ id: f.id, url: f.url, miniatura: f.miniatura, texto: texto(f), fecha: diaYMes(new Date(f.tomada_en)) })),
   };
 }
 

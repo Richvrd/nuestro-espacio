@@ -9,7 +9,7 @@ export function CumpleMesQuieto({ datos }: { datos: CumpleMes }) {
       <div className="cumple-album-fotos">
         {datos.fotos.slice(0, 12).map((f, i) => (
           <figure key={f.id} style={{ '--n': i } as CSSProperties}>
-            <Miniatura src={f.url} alt={f.texto || `Foto del ${f.fecha}`} sizes="(max-width: 768px) 32vw, 220px" />
+            <Miniatura src={f.url} reducida={f.miniatura} alt={f.texto || `Foto del ${f.fecha}`} sizes="(max-width: 768px) 32vw, 220px" />
           </figure>
         ))}
       </div>

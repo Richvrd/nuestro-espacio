@@ -7,6 +7,8 @@ export interface Prestado {
   movil: boolean;
   /** Formas de la nebulosa: nube, polvo, filamentos y zonas oscuras. */
   nebulosa: Texture;
+  /** Se llega desde la escena Galería de Inicio, con el planeta de los anillos a la vista. */
+  desdeAnillos: boolean;
   /** Superficies del planeta rosa y del dorado. */
   planetas: [Texture, Texture];
 }
@@ -16,6 +18,9 @@ export interface Celebracion {
   fuerza: number;
   /** Si todavía se ven los planetas de Inicio. */
   conPlanetas: boolean;
+  /** Fuera de Inicio: escena cuyas nubes acompañan, y cuánto se corre el cielo. */
+  avance?: number;
+  desvio?: [number, number];
   ajustar(comp: Composicion, densidad: number): void;
   /** "pintarCielo" dibuja el fondo en el destino que esté puesto. */
   dibujar(dt: number, pintarCielo: () => void): void;

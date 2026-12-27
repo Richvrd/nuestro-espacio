@@ -21,8 +21,8 @@ async function getMomentos() {
 
 async function getFotos() {
   const supabase = await createClient();
-  const { data } = await supabase.from('photos').select('id, url, caption, title')
-    .not('url', 'is', null).order('created_at', { ascending: false }).limit(5);
+  const { data } = await supabase.from('photos').select('id, url, miniatura, caption, title')
+    .not('url', 'is', null).order('tomada_en', { ascending: false }).order('created_at', { ascending: false }).limit(5);
   return data || [];
 }
 
@@ -68,7 +68,7 @@ async function Fotos() {
   if (!fotos.length) return <p className="linea sin-fotos" style={orden(2)}>Suban su primera foto y girará en estos anillos.</p>;
   return (
     <AnilloFotos fotos={fotos.map(f => ({
-      id: f.id, imagen: <Miniatura src={f.url} alt={f.caption || f.title || 'Foto'} sizes="(max-width: 768px) 40vw, 260px" />,
+      id: f.id, imagen: <Miniatura src={f.url} reducida={f.miniatura} alt={f.caption || f.title || 'Foto'} sizes="(max-width: 768px) 40vw, 260px" />,
     }))} />
   );
 }
