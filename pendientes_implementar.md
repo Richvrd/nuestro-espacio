@@ -118,5 +118,10 @@ marcarla como ✅ Completada.
 - Datos corregidos en Supabase el 2026-12-27: día real de cada foto, autor, miniaturas y portada de álbum. El cumple mes e Inicio usan el día real.
 - Detalle en `docs/galeria.md`. Pendiente: celular real, Safari y iPhone.
 
-### 21. Cartas, línea de tiempo, cápsulas y películas con el estilo de la galería
-- Estado: ⏳ Pendiente; no empezar hasta que ricardo apruebe la galería. Incluye las tareas 12 y 13.
+### 21. Línea de tiempo, cápsulas y películas con el estilo de la galería
+- Estado: ⏳ Pendiente; ricardo los pide de a uno. Incluye las tareas 12 y 13.
+
+### 22. Cartas: la rosa nebular
+- Estado: 🔎 Construida en la rama `claude/project-thread-fdwkg7`; falta que ricardo la pruebe
+- Cada pétalo es una carta que se abre como una hoja. Con lista, búsqueda, borradores y acuse de lectura correcto.
+- Detalle en `docs/cartas.md`. Pendiente: celular real, Safari y iPhone.

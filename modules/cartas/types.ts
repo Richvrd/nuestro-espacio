@@ -1,4 +1,4 @@
-export interface Letter {
+export interface Carta {
   id: string;
   from_name: string;
   to_name: string;
@@ -9,12 +9,17 @@ export interface Letter {
   created_at: string;
 }
 
-export type Mood = 'amor' | 'nostalgia' | 'gratitud' | 'alegría' | 'melancolía';
+/** Lo que se escribe en la hoja. */
+export interface Borrador { asunto: string; texto: string; animo: string | null }
 
-export const MOODS: { value: Mood; label: string; emoji: string; color: string }[] = [
-  { value: 'amor',       label: 'Amor',       emoji: '💗', color: '#b8756a' },
-  { value: 'nostalgia',  label: 'Nostalgia',  emoji: '🌙', color: '#8a7ab5' },
-  { value: 'gratitud',   label: 'Gratitud',   emoji: '✨', color: '#c9a96e' },
-  { value: 'alegría',    label: 'Alegría',    emoji: '🌸', color: '#7ab58a' },
-  { value: 'melancolía', label: 'Melancolía', emoji: '🌧', color: '#5a9ba5' },
-];
+export type Filtro = 'todas' | 'para' | 'de' | 'nuevas';
+
+export const ANIMOS = [
+  { valor: 'amor', nombre: 'Amor', color: '#b8756a' },
+  { valor: 'nostalgia', nombre: 'Nostalgia', color: '#8a7ab5' },
+  { valor: 'gratitud', nombre: 'Gratitud', color: '#c9a96e' },
+  { valor: 'alegría', nombre: 'Alegría', color: '#7ab58a' },
+  { valor: 'melancolía', nombre: 'Melancolía', color: '#5a9ba5' },
+] as const;
+
+export const animoDe = (valor: string | null) => ANIMOS.find(a => a.valor === valor);
