@@ -159,6 +159,7 @@ export function crearAstros(renderer: WebGLRenderer, uTamano: { value: Vector2 }
   return {
     grupo, uTiempo, uPixel, uPuntero,
     mapas: [mapas[0].texture, mapas[1].texture] as [Texture, Texture],
+    mapaRosa: mapaRosa.texture as Texture,
     ajustar(c: Composicion) {
       comp = c;
       poses = crearPoses(c);

@@ -52,7 +52,7 @@ interface Pieza {
 
 /** La galería dentro del cielo: el planeta de los anillos, las fotos que viajan en ellos y los álbumes. */
 export function crearGaleria() {
-  return ({ renderer, movil, planetas, desdeAnillos }: Prestado): Celebracion => {
+  return ({ renderer, movil, planetas, desdeInicio }: Prestado): Celebracion => {
     const escena = new Scene();
     const camara = new Camera();
     const imagenes = crearImagenes(movil ? 44 : 90);
@@ -306,7 +306,7 @@ export function crearGaleria() {
         if (!posePlaneta) {
           const { anillos: fin } = sitio.planeta, { galeria: g } = c;
           // Desde Inicio, el planeta ya está a la vista y la cámara se acerca; si no, llega desde lejos.
-          posePlaneta = desdeAnillos ? { x: g.x, y: g.y, r: g.r, giro: g.giro, plano: g.inclinacion, brillo: 1, alfa: 1 } : { ...fin, r: fin.r * 0.35, alfa: 0 };
+          posePlaneta = desdeInicio ? { x: g.x, y: g.y, r: g.r, giro: g.giro, plano: g.inclinacion, brillo: 1, alfa: 1 } : { ...fin, r: fin.r * 0.35, alfa: 0 };
         }
       },
       dibujar(dtReal, pintarCielo) {

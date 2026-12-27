@@ -20,7 +20,10 @@ interface Opciones {
 
 /** Segundos de la animación de entrada. Igual que --entrada en app/globals.css. */
 const ENTRADA = 4.4;
-const SELECTOR_VENTANA = '.modal-backdrop, .pelicula-search-overlay, .cartas-composer-overlay, #lightbox, .musica-vista';
+const SELECTOR_VENTANA = '.modal-backdrop, .pelicula-search-overlay, #lightbox, .musica-vista';
+
+/** Páginas que continúan lo que se ve en una escena de Inicio. */
+const PUENTES: Record<string, number> = { '/galeria': 2, '/cartas': 3 };
 
 /* Nubes de cada escena, en fracciones de pantalla: centro y radios de la
    principal; centro y radio de la segunda (en fracción del lado mayor); fuerza. */
@@ -62,7 +65,7 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
   let comp: Composicion | null = null;
 
   let enInicio = false;
-  /** De Inicio a la galería: los astros siguen a la vista hasta que ella toma su lugar. */
+  /** De Inicio a la galería o a las cartas: los astros siguen a la vista hasta que la página toma su lugar. */
   let puente = false;
   /** null: Inicio todavía no avisó que está listo. */
   let entrada: number | null = null;
@@ -115,7 +118,7 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
     const { crear } = celebracion;
     if (!!crear === !!fiesta) return;
     if (crear) {
-      fiesta = crear({ renderer, movil, nebulosa: fondo.mapa, planetas: astros.mapas, desdeAnillos: puente });
+      fiesta = crear({ renderer, movil, nebulosa: fondo.mapa, planetas: astros.mapas, rosa: astros.mapaRosa, desdeInicio: puente });
       if (comp) fiesta.ajustar(comp, densidad);
     } else {
       fiesta?.destruir();
@@ -227,7 +230,8 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
 
   return {
     setRuta(ruta) {
-      puente = enInicio && ruta === '/galeria' && Math.abs(distancia(avance, 2, ESCENAS)) < 0.3;
+      const escenaDe = PUENTES[ruta];
+      puente = enInicio && escenaDe !== undefined && Math.abs(distancia(avance, escenaDe, ESCENAS)) < 0.3;
       enInicio = ruta === '/inicio';
       if (!enInicio && !puente) entrada = null;
       let suma = 0;

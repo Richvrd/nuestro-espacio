@@ -16,6 +16,9 @@ const PAGINAS = [
   { href: '/peliculas', nombre: 'Películas' },
 ];
 
+/** Páginas dibujadas en el cielo: la barra va sin fondo. */
+const SOBRE_EL_CIELO = ['/inicio', '/galeria', '/cartas'];
+
 export function BarraSuperior() {
   const ruta = usePathname();
   const router = useRouter();
@@ -56,7 +59,7 @@ export function BarraSuperior() {
   });
 
   return (
-    <header className={`barra${ruta === '/inicio' || ruta === '/galeria' ? ' barra-inicio' : ''}${abierto ? ' abierta' : ''}`}>
+    <header className={`barra${SOBRE_EL_CIELO.includes(ruta) ? ' barra-inicio' : ''}${abierto ? ' abierta' : ''}`}>
       <Link href="/inicio" className="barra-marca" onClick={() => setAbierto(false)}>
         Nuestro Espacio
       </Link>

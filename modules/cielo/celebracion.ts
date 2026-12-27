@@ -7,10 +7,12 @@ export interface Prestado {
   movil: boolean;
   /** Formas de la nebulosa: nube, polvo, filamentos y zonas oscuras. */
   nebulosa: Texture;
-  /** Se llega desde la escena Galería de Inicio, con el planeta de los anillos a la vista. */
-  desdeAnillos: boolean;
+  /** Se llega desde la escena de Inicio que lleva a la página, con su planeta o su rosa a la vista. */
+  desdeInicio: boolean;
   /** Superficies del planeta rosa y del dorado. */
   planetas: [Texture, Texture];
+  /** La rosa de la escena Cartas. */
+  rosa: Texture;
 }
 
 export interface Celebracion {

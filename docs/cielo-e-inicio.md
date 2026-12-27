@@ -22,7 +22,7 @@ Leer antes de tocar `modules/cielo/`, `modules/inicio/`, `modules/senal/`, `modu
 - «Vertical» es ancho/alto menor que 0,95: `esVertical` en TypeScript y `max-aspect-ratio: 19/20` en CSS deben coincidir.
 - Comunicación del HTML al 3D: objetos `recorrido`, `pareja` y `senal` de `modules/cielo/`, que la escena lee en cada cuadro, sin pasar por React.
 - Inicio tiene 6 escenas en bucle: Nosotros, Momentos, Galería, Cartas, Señal y Cápsulas. El total está en `ESCENAS` (`recorrido.ts`). Al agregar una, actualizar también `FASES` en `InicioInfinito.tsx`, las posiciones en `astros.ts` y la página.
-- La escena Galería de Inicio lleva a `/galeria`: su planeta se acerca y pasa a ser el de los anillos (`desdeAnillos` en `celebracion.ts`). Ver `docs/galeria.md`.
+- La escena Galería de Inicio lleva a `/galeria`: su planeta se acerca y pasa a ser el de los anillos (`desdeInicio` en `celebracion.ts`). Ver `docs/galeria.md`. Lo mismo ocurre con la rosa de la escena Cartas y `/cartas` (`docs/cartas.md`).
 
 ## Señal
 - Mantener presionado el planeta propio envía un mensaje, escrito o al azar (`modules/senal/mensajes.ts`). Máximo `LARGO` = 400 caracteres, con el contador arriba del campo para que no lo tape el teclado.

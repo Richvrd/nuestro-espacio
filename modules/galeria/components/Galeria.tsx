@@ -257,7 +257,7 @@ export function Galeria({ inicial, yo }: { inicial: GaleriaInicial; yo: Persona 
           )} />
         )}
         {!vacia && <Meses meses={meses} activo={mesActivo} alElegir={i => { irAMes(i); if (vistaReal === 'muro') muroRef.current?.irAMes(i); }} />}
-        <button type="button" className="gal-agregar-boton" onClick={() => elegirArchivos()}><i aria-hidden="true">+</i><span>Agregar recuerdos</span></button>
+        <button type="button" className="gal-agregar-boton" aria-label="Agregar recuerdos" onClick={() => elegirArchivos()}><i aria-hidden="true">+</i><span>Agregar recuerdos</span></button>
       </div>
 
       {album && (
