@@ -82,11 +82,11 @@ marcarla como ✅ Completada.
 - Pendiente: probar en Safari y que ricardo confirme la nebulosa en su celular.
 
 ### 15. Señal entre planetas («¿Estás pensando en mí?»)
-- Estado: 🔎 Funciona y guarda señales en el PR 2; faltan los correos
+- Estado: 🔎 Funciona y guarda señales en el PR 2; los correos son la tarea 25
 - Mantener presionado el planeta propio envía una estrella con un mensaje propio o al azar. Recarga de 6 horas que se ve como una luna. Si las dos señales salen con menos de 10 minutos de diferencia, los planetas se funden en un corazón que late, con el mensaje de cada quien a un lado (reemplaza al eclipse, a pedido de ricardo).
 - Mensaje propio de hasta 400 caracteres, con el límite a la vista en el campo. Los largos se leen con «Leer completo».
 - Tabla `public.senales` creada en Supabase el 2026-12-26: recarga de 6 horas validada en la base de datos y acceso solo para las dos cuentas.
-- Pendiente: avisar por correo. Al publicar, comprobar que no se vean los controles de prueba.
+- Pendiente: al publicar, comprobar que no se vean los controles de prueba.
 - **Correos: no enviar ninguno a Sarai mientras sean pruebas.** Si hace falta probar, solo a Ricardo.
 
 ### 16. Datos solo para las dos cuentas
@@ -137,3 +137,9 @@ marcarla como ✅ Completada.
 - Cada cápsula es un eclipse que guarda carta, fotos, nota de voz y canción. Se abre en una fecha o en un momento («Ábrela cuando…»), una sola vez.
 - Tablas `capsulas` y `capsulas_contenido` y depósito `capsulas` ya creados en Supabase. La tabla anterior, `capsules`, se conserva mientras la use el sitio publicado.
 - Detalle en `docs/capsulas.md`. Pendiente: celular real, Safari y iPhone; decidir con ricardo si se borra `capsules` al fusionar.
+
+### 25. Correos
+- Estado: 🔎 Señal aprobada por ricardo (2026-12-26); Cartas y Cápsulas construidas el 2026-12-27, falta que las pruebe. Activarlo para Sarai, cuando él lo pida
+- Diseño aprobado por ricardo el 2026-12-26. Una función de envío y una plantilla para todas las secciones: `docs/correos.md`.
+- **Solo se envía a ricardo, y el sitio publicado no envía ninguno.** El envío a Sarai se activa cuando él lo pida, después de verificar el dominio.
+- **Al activarlos en el sitio publicado:** reemplazar los correos programados de las cápsulas por una revisión periódica (`docs/correos.md`), que cubre las fechas a más de 30 días y las cápsulas eliminadas.

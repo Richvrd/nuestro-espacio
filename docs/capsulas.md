@@ -26,7 +26,7 @@ Leer antes de tocar `modules/capsula/`. Lo común del cielo 3D está en `docs/ci
 - Una nota de voz de un minuto pesa cerca de 0,5 MB (MP3 a 64 kbps, `voz.ts`).
 - Se lee y escribe desde el navegador (`datos.ts`), no con acciones del servidor: estas pierden la entrada del historial que permite cerrar con «atrás».
 - Las fechas se eligen y se muestran en hora de Chile (`fechas.ts`).
-- No se envía ningún correo.
+- **Correos (en pruebas, solo a ricardo):** uno al sellarla y otro cuando llega su fecha (`modules/capsula/correo.ts`). De las cápsulas «Para mí» de Sarai no se envía ninguno mientras los correos lleguen a ricardo. Ver `docs/correos.md`.
 
 ## Cómo funciona
 - `escena.ts` se entrega al cielo por `celebracion.crear`; `mando.ts` es lo que comparten HTML, gestos y escena. Desde la escena Cápsulas de Inicio, su eclipse se vuelve el primero de la órbita.

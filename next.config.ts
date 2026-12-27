@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
       : [],
   },
 
+  // Imágenes que se adjuntan a los correos (modules/correo)
+  outputFileTracingIncludes: {
+    '/inicio': ['./modules/correo/imagenes/*.jpg'],
+    '/api/avisos': ['./modules/correo/imagenes/*.jpg'],
+  },
+
   experimental: {
     serverActions: {
       bodySizeLimit: '10mb',

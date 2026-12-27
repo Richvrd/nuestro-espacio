@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
+import { avisar } from '@/modules/correo/avisar';
 import { PAGINA } from '@/modules/galeria/consulta';
 import type { Elemento } from '@/modules/galeria/types';
 import { enlazar } from '@/modules/musica/datos';
@@ -129,10 +130,10 @@ export async function sellarCapsula(c: PorSellar, senal: AbortSignal, alAvanzar:
     throw e;
   }
   const { data, error } = await supabase.rpc('sellar_capsula', argumentos).select(CAMPOS).maybeSingle();
-  if (data) return data as Capsula;
+  if (data) { avisar('capsula', id); return data as Capsula; }
   // Pudo guardarse aunque la respuesta se perdiera: solo se borran los archivos si se confirma que no existe.
   const { data: guardada, error: sinRespuesta } = await supabase.from('capsulas').select(CAMPOS).eq('id', id).maybeSingle();
-  if (guardada) return guardada as Capsula;
+  if (guardada) { avisar('capsula', id); return guardada as Capsula; }
   if (!sinRespuesta) await limpiar();
   throw error ?? new Error('No se guardó');
 }
