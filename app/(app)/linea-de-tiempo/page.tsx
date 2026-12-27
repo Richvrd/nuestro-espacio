@@ -1,11 +1,12 @@
-import { getMoments } from '@/modules/timeline/actions';
-import { TimelineApp } from '@/modules/timeline/components/TimelineApp';
+import { createClient } from '@/lib/supabase/server';
+import { LineaDeTiempo } from '@/modules/timeline/components/LineaDeTiempo';
+import { consultarMomentos } from '@/modules/timeline/datos';
 
 export default async function LineaDeTiempoPage() {
-  const moments = await getMoments();
+  const momentos = await consultarMomentos(await createClient());
   return (
-    <div className="page active">
-      <TimelineApp initialMoments={moments} />
+    <div id="page-momentos" className="page active">
+      <LineaDeTiempo inicial={momentos} />
     </div>
   );
 }

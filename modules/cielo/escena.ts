@@ -23,7 +23,7 @@ const ENTRADA = 4.4;
 const SELECTOR_VENTANA = '.modal-backdrop, .pelicula-search-overlay, #lightbox, .musica-vista';
 
 /** Páginas que continúan lo que se ve en una escena de Inicio. */
-const PUENTES: Record<string, number> = { '/galeria': 2, '/cartas': 3 };
+const PUENTES: Record<string, number> = { '/linea-de-tiempo': 1, '/galeria': 2, '/cartas': 3 };
 
 /* Nubes de cada escena, en fracciones de pantalla: centro y radios de la
    principal; centro y radio de la segunda (en fracción del lado mayor); fuerza. */
@@ -65,7 +65,7 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
   let comp: Composicion | null = null;
 
   let enInicio = false;
-  /** De Inicio a la galería o a las cartas: los astros siguen a la vista hasta que la página toma su lugar. */
+  /** De Inicio a la página que continúa la escena: los astros siguen a la vista hasta que la página toma su lugar. */
   let puente = false;
   /** null: Inicio todavía no avisó que está listo. */
   let entrada: number | null = null;
