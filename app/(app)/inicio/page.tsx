@@ -15,7 +15,7 @@ import { Miniatura } from '@/modules/galeria/components/Miniatura';
 async function getMomentos() {
   const supabase = await createClient();
   const { data } = await supabase.from('moments').select('id, title, description, date')
-    .order('date', { ascending: false }).limit(3);
+    .order('date', { ascending: false }).order('created_at', { ascending: false }).limit(3);
   return data || [];
 }
 

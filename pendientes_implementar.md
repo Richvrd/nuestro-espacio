@@ -67,7 +67,7 @@ marcarla como ✅ Completada.
 - Respaldo (`StarField` y planetas en CSS) si no hay WebGL; imagen fija con movimiento reducido.
 
 ### 12. Constelación en la línea de tiempo
-- Estado: ⏳ Pendiente
+- Estado: 🔎 Construida en la tarea 23
 
 ### 13. Cápsulas en órbita
 - Estado: ⏳ Pendiente
@@ -118,10 +118,16 @@ marcarla como ✅ Completada.
 - Datos corregidos en Supabase el 2026-12-27: día real de cada foto, autor, miniaturas y portada de álbum. El cumple mes e Inicio usan el día real.
 - Detalle en `docs/galeria.md`. Pendiente: celular real, Safari y iPhone.
 
-### 21. Línea de tiempo, cápsulas y películas con el estilo de la galería
-- Estado: ⏳ Pendiente; ricardo los pide de a uno. Incluye las tareas 12 y 13.
+### 21. Cápsulas y películas con el estilo de la galería
+- Estado: ⏳ Pendiente; ricardo los pide de a uno. Incluye la tarea 13.
 
 ### 22. Cartas: la rosa nebular
 - Estado: 🔎 Construida en la rama `claude/project-thread-fdwkg7`; falta que ricardo la pruebe
 - Cada pétalo es una carta que se abre como una hoja. Con lista, búsqueda, borradores y acuse de lectura correcto.
 - Detalle en `docs/cartas.md`. Pendiente: celular real, Safari y iPhone.
+
+### 23. Línea de tiempo: el hilo de estrellas
+- Estado: 🔎 Construida en la rama `claude/project-thread-tab7p0`; falta que ricardo la pruebe
+- Un hilo de estrellas se aleja hacia el pasado y cada momento dibuja la constelación de su categoría. Con «revivir desde el principio», lista con filtros y búsqueda, borradores y fotos del mismo día.
+- También: «Volver a intentar» ahora vuelve a pedir los datos en todas las páginas.
+- Detalle en `docs/linea-de-tiempo.md`. Pendiente: celular real, Safari y iPhone.

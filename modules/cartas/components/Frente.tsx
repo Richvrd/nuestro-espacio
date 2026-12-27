@@ -1,6 +1,7 @@
 'use client';
 
-import { type CSSProperties, useLayoutEffect, useRef } from 'react';
+import type { CSSProperties } from 'react';
+import { useResumen } from '@/modules/galeria/hooks/useResumen';
 import { fechaLarga } from '../fechas';
 import { claseTitulo } from '../titulo';
 import { type Carta, animoDe } from '../types';
@@ -10,24 +11,8 @@ const RESUMENES = 5;
 
 /** La carta que está al frente de la rosa. Se resume hasta caber entre el título y los filtros. */
 export function Frente({ carta, nueva, alAbrir }: { carta: Carta; nueva: boolean; alAbrir: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useResumen<HTMLDivElement>(RESUMENES, `${carta.subject}${carta.body}${nueva}`);
   const animo = animoDe(carta.mood);
-
-  useLayoutEffect(() => {
-    const caja = ref.current!;
-    const ajustar = () => {
-      for (let i = 0; i <= RESUMENES; i++) {
-        caja.dataset.resumen = String(i);
-        if (caja.scrollHeight <= caja.clientHeight + 1) return;
-      }
-    };
-    ajustar();
-    const observador = new ResizeObserver(ajustar);
-    observador.observe(caja);
-    // Las medidas cambian cuando llega la letra definitiva.
-    document.fonts.addEventListener('loadingdone', ajustar);
-    return () => { observador.disconnect(); document.fonts.removeEventListener('loadingdone', ajustar); };
-  }, [carta, nueva]);
 
   return (
     <div ref={ref} className="car-frente" aria-live="polite">

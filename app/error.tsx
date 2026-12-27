@@ -6,10 +6,10 @@ import { StarField } from '@/components/shared/StarField';
 
 export default function GlobalError({
   error,
-  reset,
+  unstable_retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  unstable_retry: () => void;
 }) {
   const router = useRouter();
 
@@ -33,7 +33,7 @@ export default function GlobalError({
       <div className="error-sep error-stagger" style={{ animationDelay: '0.4s' }} />
       <div className="error-actions error-stagger" style={{ animationDelay: '0.5s' }}>
         <button className="btn btn-primary" onClick={() => router.push('/inicio')}>volver al inicio</button>
-        <button className="btn btn-ghost" onClick={() => reset()}>intentar de nuevo</button>
+        <button className="btn btn-ghost" onClick={() => unstable_retry()}>intentar de nuevo</button>
       </div>
     </div>
   );
