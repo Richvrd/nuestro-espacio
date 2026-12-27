@@ -201,6 +201,7 @@ export function crearEscena(contenedor: HTMLElement, opciones: Opciones): Escena
         densidad = Math.max(0.8, densidad - 0.25);
         costo = 16;
         ajustar();
+        dibujar(0); // cambiar el tamaño borra el lienzo
       }
     }
   }
