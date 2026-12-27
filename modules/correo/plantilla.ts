@@ -1,7 +1,7 @@
 /** Lo único que cambia entre un correo y otro. Sirve para cualquier sección. */
 export interface Contenido {
   /** Imagen de encabezado, de `modules/correo/imagenes/`. */
-  imagen: 'sarai' | 'ricardo';
+  imagen: 'senal-sarai' | 'senal-ricardo' | 'carta-sarai' | 'carta-ricardo' | 'capsula-sarai' | 'capsula-ricardo' | 'capsula-lista';
   /** Lo que dice la imagen, para cuando no se muestra. */
   titulo: string;
   /** Texto que la bandeja de entrada muestra junto al asunto. */

@@ -16,7 +16,7 @@ Leer antes de tocar `modules/cartas/` o las cartas que muestra Inicio. Lo común
 ## Datos
 - Tabla `letters`, sin cambios. `unread` lo apaga solo la persona que recibe la carta (antes también lo apagaba quien la escribió al abrirla). El sitio publicado conserva ese error hasta que se fusione.
 - Se lee y escribe desde el navegador (`datos.ts`), no con acciones del servidor: estas vuelven a dibujar la página y pierden la entrada del historial que permite cerrar con «atrás».
-- **No envía correos.**
+- **Correo (en pruebas, solo a ricardo):** al enviar una carta nueva, `enviarCarta` pide el aviso (`modules/cartas/correo.ts`). Lleva el asunto, nunca el texto. Editar una carta no avisa. Ver `docs/correos.md`.
 
 ## Cómo funciona
 - `escena.ts` se entrega al cielo por `celebracion.crear`; `mando.ts` es lo que comparten HTML, gestos y escena.

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { COUPLE } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/client';
+import { avisar } from '@/modules/correo/avisar';
 import type { Borrador, Carta } from './types';
 
 /* Desde el navegador, sin acciones del servidor: estas vuelven a dibujar la página y
@@ -22,6 +23,7 @@ export async function enviarCarta(yo: string, borrador: Borrador): Promise<Carta
   const { data, error } = await createClient().from('letters')
     .insert({ ...campos(borrador), from_name: yo, to_name: otraPersona(yo), unread: true }).select().single();
   if (error) throw error;
+  avisar('carta', data.id);
   return data;
 }
 

@@ -139,6 +139,7 @@ marcarla como ✅ Completada.
 - Detalle en `docs/capsulas.md`. Pendiente: celular real, Safari y iPhone; decidir con ricardo si se borra `capsules` al fusionar.
 
 ### 25. Correos
-- Estado: 🔎 Prueba real recibida y aprobada por ricardo (2026-12-26); falta activarlo para Sarai, cuando él lo pida
+- Estado: 🔎 Señal aprobada por ricardo (2026-12-26); Cartas y Cápsulas construidas el 2026-12-27, falta que las pruebe. Activarlo para Sarai, cuando él lo pida
 - Diseño aprobado por ricardo el 2026-12-26. Una función de envío y una plantilla para todas las secciones: `docs/correos.md`.
 - **Solo se envía a ricardo, y el sitio publicado no envía ninguno.** El envío a Sarai se activa cuando él lo pida, después de verificar el dominio.
+- **Al activarlos en el sitio publicado:** reemplazar los correos programados de las cápsulas por una revisión periódica (`docs/correos.md`), que cubre las fechas a más de 30 días y las cápsulas eliminadas.
