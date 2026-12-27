@@ -95,11 +95,12 @@ marcarla como ✅ Completada.
 - Verificado: sin sesión no se ve ninguna fila; con cada cuenta se ven todas.
 
 ### 17. Evento de cumple mes
-- Estado: 🔎 Construido en la rama `claude/project-thread-66yta9`; falta que ricardo lo pruebe
-- Reemplaza a `AnniversaryEvent`: las estrellas se juntan, estallan en una galaxia con las fotos del mes, se vuela entre ellas, aparece «Feliz cumple mes» y termina con faroles sobre los dos planetas.
+- Estado: 🔎 Construido en la rama `claude/project-thread-66yta9`; falta que ricardo pruebe el sonido, el inicio con la estrella y las fotos reales
+- Reemplaza a `AnniversaryEvent`: las estrellas se juntan, estallan en una galaxia con las fotos de la galería, se vuela entre ellas, aparece «Feliz cumple mes» y termina con faroles sobre los dos planetas.
 - Se empieza tocando la estrella central, rodeada por la órbita convertida en anillo (2026-12-26).
 - Con música y efectos propios en una sola pista (2026-12-26), a pedido de ricardo tras aprobar la animación.
-- **Antes de pasar a `main`:** quitar el botón «Repetir cumple mes» y las fotos de prueba (lista exacta en `docs/cielo-e-inicio.md`).
+- Usa todas las fotos de la galería en la galaxia y en los faroles, y elige al azar las tres que se acercan (2026-12-27). Ya no hay fotos de ejemplo.
+- **Antes de pasar a `main`:** quitar el botón «Repetir cumple mes» (lista exacta en `docs/cielo-e-inicio.md`).
 - Pendiente: fluidez en celulares reales y Safari.
 
 ### 18. Evento de aniversario

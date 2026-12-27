@@ -9,6 +9,7 @@ import type { Composicion } from '@/modules/cielo/composicion';
 import { LUCERO_FRAG, LUCERO_VERT, PANTALLA_VERT, PLANETA_FRAG, PLANETA_VERT } from '@/modules/cielo/sombreadores';
 import { CADA_FOTO, ESTALLA, GALAXIA, VUELO, ZAMBULLE, crearGuion, type Etapa } from './guion';
 import { cargarFoto, escribir, geometriaFarol, recorte, sumar, type FotoCargada, type Letras } from './materiales';
+import { crearPequenas } from './pequenas';
 import { crearAzar, repartir, type Capa, type Puesto } from './reparto';
 import {
   BRILLO_FRAG, CAUDAL_VERT, CINTAS_FRAG, CINTAS_VERT, DISCO_FRAG, DISCO_VERT, ESTALLIDO_FRAG, FAROL_FRAG, FAROL_VERT, FIRMA_FRAG, FIRMA_VERT,
@@ -129,7 +130,7 @@ export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficie
     geometria({ position: [lugar, 3], rasgos: [rasgos, 4], color: [color, 3] }), sumar(GALAXIA_VERT, PUNTO_FRAG, uGalaxia),
   ), 2, galaxia);
 
-  /* ── Fotos ── con pocas, cada una se repite unas veces; el resto queda para las estrellas. */
+  /* ── Fotos ── con pocas, cada una se repite unas veces; con muchas, las que no caben en grande van en "pequenas". */
   const cantFotos = Math.min(movil ? 30 : 44, fotos.length > 5 ? Infinity : fotos.length * 4);
   const planoFoto = new PlaneGeometry(1, 1);
   const cargadas: (FotoCargada | null)[] = fotos.map(() => null);
@@ -160,6 +161,12 @@ export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficie
       if (cerca > mejor) { mejor = cerca; m.orbita.set(x, campana() * 0.3 + 0.3, z); m.alto = mezclar(0.75, 1.6, r / 12) * azar(1.1, 0.85); }
     }
   }
+
+  const pequenas = crearPequenas({
+    renderer, fotos, movil, uTamano, uTiempo,
+    enGalaxia: i => { const [x, z] = enBrazo(mezclar(1.6, 13, Math.random() ** 0.7), i % 2, campana() * 0.42); return [x, campana() * 0.28 + 0.15, z]; },
+  });
+  pequenas.agregarA(galaxia, frente);
 
   /* ── Textos ── */
   const penumbra = { uTamano, uCaja: { value: [0, 0, 1, 1] }, uAlfa: { value: 0 } };
@@ -260,7 +267,7 @@ export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficie
   const revelar = pase(REVELAR_FRAG, uRevelar);
 
   /* ── Carga de fotos ── de a pocas, mientras caen las estrellas. */
-  const cola = fotos.map((_, i) => i);
+  const cola = [...new Set(marcos.map(m => m.cual))];
   const porSubir: { i: number; foto: FotoCargada }[] = [];
   const cargar = async () => {
     for (let i = cola.shift(); i !== undefined && !destruida; i = cola.shift()) {
@@ -351,6 +358,9 @@ export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficie
     const lugares = repartir(vuelan, ancho, alto, () => 0.68, suerte, vertical ? [0.5, 0.42, 0.42, 0.15] : [0.5, 0.45, 0.29, 0.2]);
     faroles.forEach((f, i) => { f.puesto = lugares[i] ?? { x: -ancho, y: 0, alto: 1, z: 16 }; f.u.uLejos.value = Math.min(1, (f.puesto.z - 5) / 17); });
     uLejanos.uAlto.value.set(alto * 0.94, 0);
+    const conMarco = new Set(marcos.map(m => m.cual)), conFarol = new Set(faroles.flatMap((f, i) => (lugares[i] ? f.cual : [])));
+    const todas = fotos.map((_, i) => i);
+    pequenas.repartir(todas.filter(i => !conMarco.has(i)), todas.filter(i => !conFarol.has(i)), u, ancho, alto);
 
     mensaje.escribir(vertical ? MENSAJE.alta : MENSAJE.ancha, (vertical ? 104 : 178) * u, alto * (vertical ? 0.44 : 0.5));
     despedida.escribir(vertical ? DESPEDIDA.alta : DESPEDIDA.ancha, (vertical ? 64 : 104) * u, alto * (vertical ? 0.17 : 0.215) - (vertical ? 10 * u : 0));
@@ -438,6 +448,14 @@ export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficie
     const enMensaje = t - guion.mensaje, enFaroles = t - guion.faroles;
     const fijo = Array.from({ length: guion.destacadas }, (_, k) => alFrente(k));
     const alguna = Math.max(0, ...fijo);
+    // Las pequeñas quedan en penumbra mientras se mira una foto o se lee el mensaje.
+    pequenas.galaxia.uSale.value = s;
+    pequenas.galaxia.uAlfa.value = suave(s, 0.05, 0.6) * apaga * (1 - 0.35 * suave(enMensaje, 0, 1.5));
+    pequenas.galaxia.uLuz.value = (1 - 0.55 * alguna) * (1 - 0.45 * suave(enMensaje, 0, 1.5));
+    pequenas.farolitos.visible = enFaroles > 0.6;
+    pequenas.faroles.uPasa.value = enFaroles;
+    pequenas.faroles.uDespega.value = suave(t, fin - 4.6, fin - 0.2) ** 1.4;
+    pequenas.faroles.uAlfa.value = suave(enFaroles, 0.6, 1.6);
     marcos.forEach((m, i) => {
       const lista = suave(t, listas[m.cual], listas[m.cual] + 0.8);
       const sale = s - 0.05 - m.demora * 0.5;
@@ -596,7 +614,7 @@ export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficie
     guion,
     /** Para revisar un instante cualquiera. */
     irA(instante: number) { t = instante; },
-    async listo() { await carga; while (subirUna()); listas.fill(-9); },
+    async listo() { await carga; while (subirUna()); await pequenas.listo(); listas.fill(-9); },
     fuerza: 0.72,
     conPlanetas: true as boolean,
     ajustar,
@@ -605,6 +623,7 @@ export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficie
       // La imagen sigue a la música: corregir el sonido dejaría cortes.
       t += dt + Math.min(0.15, Math.max(-dt / 2, (desfase?.(t) ?? 0) * 0.25));
       subirUna();
+      pequenas.subir();
       anunciar();
       // La nebulosa se apaga al caer las estrellas y acompaña el resto sin competir.
       const { faroles: f, fin } = guion;
@@ -630,6 +649,7 @@ export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficie
       });
       geometrias.forEach(g => g.dispose());
       pantalla.geometry.dispose();
+      pequenas.destruir();
       [difuso, revelar].forEach(m => m.dispose());
       [imagen, ...brillos, mapaDisco].forEach(d => d.dispose());
       [...cargadas, ...porSubir.map(p => p.foto)].forEach(f => f?.textura.dispose());
