@@ -100,6 +100,7 @@ marcarla como ✅ Completada.
 - Se empieza tocando la estrella central, rodeada por la órbita convertida en anillo (2026-12-26).
 - Con música y efectos propios en una sola pista (2026-12-26), a pedido de ricardo tras aprobar la animación.
 - Usa todas las fotos de la galería en la galaxia y en los faroles, y elige al azar las tres que se acercan (2026-12-27). Ya no hay fotos de ejemplo.
+- Texto de las tres fotos: letra más legible, completo en celulares y más tiempo en pantalla (2026-12-27).
 - **Antes de pasar a `main`:** quitar el botón «Repetir cumple mes» (lista exacta en `docs/cielo-e-inicio.md`).
 - Pendiente: fluidez en celulares reales y Safari.
 

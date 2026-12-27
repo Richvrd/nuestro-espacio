@@ -6,7 +6,7 @@ import type { Composicion } from '@/modules/cielo/composicion';
 import { useEstadoCielo } from '@/modules/cielo/estado';
 import { bloquearRecorrido } from '@/modules/cielo/recorrido';
 import { marcarCumpleMesVisto, obtenerCumpleMes, obtenerFotosCumpleMes } from '../actions';
-import { PREVIA, type Etapa } from '../guion';
+import { DESTACADAS, PREVIA, type Etapa } from '../guion';
 import { sonido } from '../sonido';
 import { sortear } from '../reparto';
 import type { CumpleMes, FotoMes } from '../types';
@@ -30,6 +30,14 @@ const VELO = 700;
 /** "onda": ya se tocó la estrella y la onda está cruzando la página. */
 type Modo = 'nada' | 'onda' | 'cielo' | 'quieto' | 'cerrando';
 
+/** Lo que alcanza a leerse mientras la foto está cerca. */
+const LEIBLE = 240;
+/** Las descripciones de la galería admiten hasta 1000 caracteres; las muy largas se cortan entre palabras. */
+function resumir(texto: string) {
+  if (texto.length <= LEIBLE) return texto;
+  return `${texto.slice(0, LEIBLE).replace(/\s+\S*$/, '').replace(/[\s.,;:]+$/, '')}…`;
+}
+
 /** El evento de cumple mes: invita a tocar la estrella central, lo empieza y muestra los textos sobre el cielo 3D. */
 export function CumpleMesEvento({ listo, enNosotros, composicion, alEmpezar, alTerminar }: CumpleMesEventoProps) {
   const estado = useEstadoCielo();
@@ -47,6 +55,7 @@ export function CumpleMesEvento({ listo, enNosotros, composicion, alEmpezar, alT
   const empezoRef = useRef(false);
   const esperaRef = useRef(0);
   const repiteRef = useRef(false);
+  const textosRef = useRef<HTMLDivElement>(null);
   const salirRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -102,7 +111,9 @@ export function CumpleMesEvento({ listo, enNosotros, composicion, alEmpezar, alT
       setEtapa(nueva);
     };
     const familia = getComputedStyle(document.documentElement).getPropertyValue('--fuente-firma').trim() || 'cursive';
-    celebracion.crear = prestado => motor.crearCumpleMes(prestado, { fotos: orden, familia, alCambiar, desfase: sonido.desfase });
+    celebracion.crear = prestado => motor.crearCumpleMes(prestado, { fotos: orden, familia, alCambiar, desfase: sonido.desfase,
+      altoTexto: k => (textosRef.current?.children[k] as HTMLElement | undefined)?.offsetHeight ?? 0,
+    });
     setModo('cielo');
   }, [datos, estado, alEmpezar, marcarVisto, terminar]);
 
@@ -160,7 +171,6 @@ export function CumpleMesEvento({ listo, enNosotros, composicion, alEmpezar, alT
   if (!datos) return null;
   // Si el equipo pierde el lienzo 3D a mitad de camino, sigue la versión sin animación.
   const visible = modo === 'cielo' && estado === 'respaldo' ? 'quieto' : modo;
-  const foto = etapa.nombre === 'foto' ? fotos[etapa.foto] : null;
 
   return (
     <>
@@ -182,12 +192,18 @@ export function CumpleMesEvento({ listo, enNosotros, composicion, alEmpezar, alT
           {visible === 'quieto' && <CumpleMesQuieto datos={datos} fotos={fotos} />}
           {visible === 'cielo' && (
             <div role="status">
-              {foto && etapa.nombre === 'foto' && (
-                <p key={foto.id} className="cumple-foto" style={{ '--pie': `${etapa.pie}px` } as CSSProperties}>
-                  {foto.texto && <span>{foto.texto}</span>}
-                  <small>{foto.fecha}</small>
-                </p>
-              )}
+              {/* Los tres textos están siempre: la escena mide su alto antes de acercar cada foto. */}
+              <div ref={textosRef}>
+                {fotos.slice(0, DESTACADAS).map((f, k) => {
+                  const texto = resumir(f.texto), aLaVista = etapa.nombre === 'foto' && etapa.foto === k;
+                  return (
+                    <p key={f.id} className={`cumple-foto${texto.length > 120 ? ' larga' : ''}${aLaVista ? ' visible' : ''}`} style={aLaVista ? { '--pie': `${etapa.pie}px` } as CSSProperties : undefined}>
+                      {texto && <span>{texto}</span>}
+                      <small>{f.fecha}</small>
+                    </p>
+                  );
+                })}
+              </div>
               {etapa.nombre === 'mensaje' && (
                 <div className="cumple-mensaje">
                   <h2 className="cumple-oculto">Feliz cumple mes</h2>

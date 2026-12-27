@@ -20,6 +20,8 @@ import type { FotoMes } from './types';
 /** Giros de los brazos de la galaxia, de radio 10. */
 const ENROSCA = 3.1;
 const CAMPO = 45;
+/** Píxeles entre la foto destacada, su texto y el borde de la pantalla. */
+const SEPARA = 16;
 const TANGENTE = Math.tan((CAMPO * Math.PI) / 360);
 /** Distancias entre las que viajan las fotos durante el vuelo, y a qué velocidad. */
 const LEJOS = 23, CERCA = 1.3, RAPIDEZ = 0.95;
@@ -47,10 +49,12 @@ interface Opciones {
   alCambiar: (etapa: Etapa) => void;
   /** Segundos que la música va adelante (o atrás, en negativo) de la animación. */
   desfase?: (t: number) => number;
+  /** Alto en píxeles del texto de la foto destacada número k, para hacerle lugar debajo. */
+  altoTexto?: (k: number) => number;
 }
 
 /** El evento de cumple mes. Todo depende solo del tiempo "t", así que se puede dibujar cualquier instante. */
-export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficies }: Prestado, { fotos, familia, alCambiar, desfase }: Opciones) {
+export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficies }: Prestado, { fotos, familia, alCambiar, desfase, altoTexto }: Opciones) {
   const guion = crearGuion(fotos.length);
   const escena = new Scene();
   const camara = new PerspectiveCamera(CAMPO, 1, 0.05, 200);
@@ -383,8 +387,9 @@ export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficie
     else if (t >= guion.mensaje + 1.6) nueva = { nombre: 'mensaje' };
     else {
       const k = Math.floor((t - VUELO - 1) / CADA_FOTO), pasa = t - VUELO - 1 - k * CADA_FOTO;
-      if (k >= 0 && k < guion.destacadas && pasa > 1.1 && pasa < CADA_FOTO - 1.4 && cargadas[k] && comp) {
-        nueva = { nombre: 'foto', foto: k, pie: comp.alto * 0.43 + altoDestacada(cargadas[k].aspecto) / 2 };
+      if (k >= 0 && k < guion.destacadas && pasa > 0.8 && pasa < CADA_FOTO - 1.1 && cargadas[k] && comp) {
+        const { y, alto } = lugarDestacada(k, cargadas[k].aspecto);
+        nueva = { nombre: 'foto', foto: k, pie: Math.round(y + alto / 2 + SEPARA) };
       }
     }
     const clave = nueva.nombre + (nueva.nombre === 'foto' ? `${nueva.foto}-${nueva.pie}` : '');
@@ -392,7 +397,13 @@ export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficie
     etapa = clave;
     alCambiar(nueva);
   }
-  const altoDestacada = (aspecto: number) => Math.min(comp!.alto * 0.6, (comp!.ancho * 0.8) / aspecto);
+  /** Centro y alto en píxeles. Si el texto es largo, la foto sube y se achica para que quepan los dos. */
+  function lugarDestacada(k: number, aspecto: number) {
+    const { ancho, alto: total } = comp!, techo = total * 0.1;
+    const piso = total - 2 * SEPARA - (altoTexto?.(k) ?? 0);
+    const alto = Math.max(total * 0.25, Math.min(total * 0.6, (ancho * 0.8) / aspecto, piso - techo));
+    return { y: Math.min(total * 0.43, piso - alto / 2), alto };
+  }
 
   function animar() {
     const c = comp!;
@@ -491,9 +502,10 @@ export function crearCumpleMes({ renderer, movil, nebulosa, planetas: superficie
         borroso += 0.03 * (alguna - mia);
       }
       if (mia > 0) {
-        enPantalla(c.ancho / 2, c.alto * 0.43, 4, meta);
+        const lugar = lugarDestacada(i, m.u.uAspecto.value);
+        enPantalla(c.ancho / 2, lugar.y, 4, meta);
         tmp.lerp(meta, mia);
-        alto = mezclar(alto, aMundo(altoDestacada(m.u.uAspecto.value), 4), mia);
+        alto = mezclar(alto, aMundo(lugar.alto, 4), mia);
         halo = mezclar(halo, 0.85, mia);
         alfa = mezclar(alfa, lista, mia);
         borroso *= 1 - mia;

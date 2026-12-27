@@ -9,7 +9,7 @@ const TOLERANCIA = 0.08;
 const DESVANECE = 600;
 
 let pista: HTMLAudioElement | null = null;
-/** Lo que se salta de la pista cuando hay menos fotos. Cada foto ocupa dos compases, así que la música calza. */
+/** Lo que se salta de la pista cuando hay menos fotos. Cada foto ocupa tres compases, así que la música calza. */
 let salto = 0;
 let soltar: (() => void) | null = null;
 
