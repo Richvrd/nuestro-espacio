@@ -118,8 +118,11 @@ marcarla como ✅ Completada.
 - Datos corregidos en Supabase el 2026-12-27: día real de cada foto, autor, miniaturas y portada de álbum. El cumple mes e Inicio usan el día real.
 - Detalle en `docs/galeria.md`. Pendiente: celular real, Safari y iPhone.
 
-### 21. Películas con el estilo de la galería
-- Estado: ⏳ Pendiente; esperar a que ricardo lo pida. Las cápsulas se hicieron en la tarea 24.
+### 21. Películas y series: los cometas
+- Estado: 🔎 Construida en la rama `claude/project-thread-8pywmq`; falta que ricardo la pruebe
+- Cada título es un cometa con su afiche. Con lista por ver, «¿Qué vemos hoy?», tráiler y plataformas de Chile, opinión de cada uno revelada a la vez, series, cartelera e historia. Sin «noche de película», por decisión de ricardo.
+- Al fusionar: ejecutar `select public.traer_de_movies();` y decidir con ricardo si se borra `movies`.
+- Detalle en `docs/peliculas.md`. Pendiente: celular real, Safari y iPhone.
 
 ### 22. Cartas: la rosa nebular
 - Estado: 🔎 Construida en la rama `claude/project-thread-fdwkg7`; falta que ricardo la pruebe

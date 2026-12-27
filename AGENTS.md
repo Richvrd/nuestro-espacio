@@ -14,6 +14,7 @@ Before creating, modifying, or adding anything to the system (features, modules,
 - Cielo 3D, Inicio, Señal, cumple mes o barra superior: `docs/cielo-e-inicio.md` (decisiones de diseño de ricardo, cómo se conecta el 3D con el HTML y errores que no hay que repetir).
 - Galería, álbumes, subida de fotos o los datos de las fotos: `docs/galeria.md`.
 - Cápsulas del tiempo: `docs/capsulas.md`.
+- Películas y series: `docs/peliculas.md`.
 - Al terminar un cambio, actualizar esa guía, este archivo y `pendientes_implementar.md` en el mismo pull request.
 - `main` se publica solo en Vercel. No fusionar un pull request sin que ricardo lo pida.
 
@@ -32,7 +33,7 @@ Private couple's web app (Sarai ♥ Ricardo). All UI text is in Spanish. Feature
 - **Supabase**: `@supabase/ssr` for cookie-based auth; clients at `lib/supabase/client.ts` (browser) and `lib/supabase/server.ts` (server). Auth: login page + OAuth callback. Route protection in `(app)/` layout.
 - **Env**: `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`
 - **Supabase MCP**: this project uses `supabase_espacio` (project `xcrzztzqbatblxwxsqpn`, same as `NEXT_PUBLIC_SUPABASE_URL`); `supabase_falabella` belongs to another project — ignore it. `vercel_mcp` is also available.
-- **Permisos de datos**: cartas, fotos, álbumes, momentos, cápsulas, señales, canciones y los depósitos `photos`, `canciones` y `capsulas` solo admiten a las dos cuentas de la pareja (`supabase/migrations/`). Toda tabla nueva debe seguir la misma regla; nunca una política `true` para `public`. Guardar cada migración en esa carpeta con el mismo nombre que en Supabase.
+- **Permisos de datos**: cartas, fotos, álbumes, momentos, cápsulas, películas, señales, canciones y los depósitos `photos`, `canciones` y `capsulas` solo admiten a las dos cuentas de la pareja (`supabase/migrations/`). Toda tabla nueva debe seguir la misma regla; nunca una política `true` para `public`. Guardar cada migración en esa carpeta con el mismo nombre que en Supabase.
 - **Path alias**: `@/*` maps to project root
 - **Dev LAN access**: `allowedDevOrigins: ['192.168.0.12', '*']` in `next.config.ts`
 - **Server action limit**: `bodySizeLimit: '10mb'` (for image uploads)
@@ -54,11 +55,11 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 | `cartas` | Complete | Rosa nebular en el cielo 3D: types.ts, datos.ts, mando.ts, escena.ts, Cartas/Lectura/Escribir/ListaCartas (ver `docs/cartas.md`) |
 | `timeline` | Rebuilt: read `docs/linea-de-tiempo.md` | datos.ts, mando.ts, gestos.ts, escena.ts, figuras.ts, LineaDeTiempo/Frente/Regla/Lectura/Taller/ListaMomentos |
 | `musica` | Complete | types.ts, datos.ts (Supabase desde el navegador: lista, direcciones temporales, subida con avance, borrado), comprimir.ts + comprimir.worker.ts (MP3 a 128 kbps en el dispositivo, solo las pesadas), useReproductor.ts, Reproductor (botón de la barra y vista), Disco, AgregarCancion. Tabla `public.canciones` y depósito privado `canciones`. `app/(app)/musica/page.tsx` es una página aparte, sin enlaces |
-| `peliculas` | Has components | types.ts, actions.ts (CRUD), index.ts, PeliculasApp/PeliculasContent/PeliculasSearchOverlay/PeliculaModal/PeliculasSkeleton; búsqueda en `app/api/movies/` |
+| `peliculas` | Rebuilt: read `docs/peliculas.md` | datos.ts (Supabase desde el navegador), tmdb.ts (solo servidor), estado.ts, mando.ts, gestos.ts, escena.ts, afiches.ts, sombreadores.ts, Peliculas/Frente/Ficha/Opiniones/Buscar/Sorteo/Historia/Cartelera. Tablas `cine` y `cine_opiniones`; rutas `app/api/cine/` |
 | `juegos` | No module | Solo `app/(app)/juegos/page.tsx` |
 
 ## Gotchas
 - `estructura.txt` describes the **target** architecture — some listed files (`lib/utils.ts`, `styles/animations.css`, `types/database.types.ts`, `hooks/useTheme.ts`) don't exist yet and need to be built.
-- Only `peliculas` has a barrel `index.ts` — elsewhere import directly from subpaths.
+- No module has a barrel `index.ts` — import directly from subpaths.
 - `middleware.ts` refreshes the Supabase session. No CI, no pre-commit hooks, no tests.
 - **Every visual modification must also be made responsive.** Check and adapt layouts for <768px screens (top bar collapses to a full-screen menu, grids collapse to single column, modals use 96vw width). Add/update CSS in `@media (max-width: 768px)` block in `app/globals.css`.

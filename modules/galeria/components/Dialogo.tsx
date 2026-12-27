@@ -9,6 +9,8 @@ export function Dialogo({ titulo, children, alCerrar }: { titulo: string; childr
     const dialogo = ref.current!;
     const antes = document.activeElement as HTMLElement | null;
     dialogo.showModal();
+    // Un video incrustado recibe el foco y, con él, la tecla Escape: se devuelve al diálogo.
+    if (document.activeElement instanceof HTMLIFrameElement) dialogo.querySelector('button')?.focus();
     return () => { dialogo.close(); antes?.focus({ preventScroll: true }); };
   }, []);
   return (
