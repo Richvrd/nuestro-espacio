@@ -20,7 +20,7 @@ export function leerOnda(x: number, y: number, ancho: number, alto: number, edad
 }
 
 /* Marfil, rosa y dorado, con unas pocas estrellas frías como en el cielo real. */
-const TONOS = [0xfff0de, 0xfffaf4, 0xffd6be, 0xffe2b0, 0xfff6ea, 0xd6e8ec].map(rgb);
+export const TONOS = [0xfff0de, 0xfffaf4, 0xffd6be, 0xffe2b0, 0xfff6ea, 0xd6e8ec].map(rgb);
 
 function crearEstrellas(cantidad: number) {
   const lugar = new Float32Array(cantidad * 3);
@@ -58,6 +58,7 @@ export function crearFondo(renderer: WebGLRenderer, escena: Scene, movil: boolea
   const uFoco = { value: new Vector4(0, 0, 1, 1) };
   const uFoco2 = { value: new Vector3(0, 0, 1) };
   const uFuerza = { value: 0.3 };
+  const uViaje = { value: 0 };
   const uOnda = { uCentro: { value: new Vector2() }, uAnchoOnda: { value: 60 }, uOnda0: { value: new Vector2() }, uOnda1: { value: new Vector2() }, uOnda2: { value: new Vector2() } };
 
   const lado = movil ? 512 : 1024;
@@ -68,7 +69,7 @@ export function crearFondo(renderer: WebGLRenderer, escena: Scene, movil: boolea
   }));
   const estrellas = new Points(
     crearEstrellas(movil ? 1000 : 2300),
-    luz(ESTRELLAS_VERT, ESTRELLAS_FRAG, { uDesvio, uAspecto, uTiempo, uPixel, uTamano, ...uOnda }),
+    luz(ESTRELLAS_VERT, ESTRELLAS_FRAG, { uDesvio, uAspecto, uTiempo, uPixel, uTamano, uViaje, ...uOnda }),
   );
   const destellos = new Points(
     geometria({ position: [new Float32Array([0, 1, 2, 3].flatMap(n => [n, 0, 0])), 3] }),
@@ -87,6 +88,8 @@ export function crearFondo(renderer: WebGLRenderer, escena: Scene, movil: boolea
     /** Formas de la nebulosa. */
     mapa: mapa.texture,
     uTiempo, uPixel, uDesvio, uTamano, uFoco, uFoco2, uFuerza,
+    /** Velocidad del viaje: las estrellas fijas ceden el lugar a las que pasan. */
+    uViaje,
     /** Ondas que cruzan el cielo: segundos desde que salió cada una (negativo si no hay). */
     ondular(x: number, y: number, edades: readonly number[]) {
       const { x: ancho, y: alto } = uTamano.value;

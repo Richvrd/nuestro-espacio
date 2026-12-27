@@ -3,9 +3,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import NextTopLoader from "nextjs-toploader";
 import { ToastProvider } from "@/contexts/ToastContext";
-import { LoadingProvider } from "@/contexts/LoadingContext";
 import { ToastContainer } from "@/components/ui/ToastContainer";
-import { LoadingOverlay } from "@/components/ui/LoadingOverlay";
+import { CieloEspacial } from "@/modules/cielo/components/CieloEspacial";
 
 // Nombres y palabras manuscritas
 const firma = localFont({ src: "./fuentes/mea-culpa.woff2", weight: "400", variable: "--fuente-firma", adjustFontFallback: false });
@@ -54,11 +53,9 @@ export default function RootLayout({
           shadow="0 0 10px rgba(201,169,110,0.4), 0 0 5px rgba(201,169,110,0.2)"
         />
         <ToastProvider>
-          <LoadingProvider>
-            {children}
-            <ToastContainer />
-            <LoadingOverlay />
-          </LoadingProvider>
+          <CieloEspacial />
+          {children}
+          <ToastContainer />
         </ToastProvider>
       </body>
     </html>

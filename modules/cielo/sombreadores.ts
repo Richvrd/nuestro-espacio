@@ -122,7 +122,7 @@ export const ESTRELLAS_VERT = /* glsl */ `
   attribute vec3 color;
   attribute vec3 rasgos; // magnitud, ritmo del parpadeo, fase
   uniform vec2 uDesvio, uAspecto;
-  uniform float uTiempo, uPixel;
+  uniform float uTiempo, uPixel, uViaje;
   uniform vec2 uTamano;
   varying vec4 vColor;
   varying float vGrande;
@@ -141,7 +141,7 @@ export const ESTRELLAS_VERT = /* glsl */ `
     float hondo = 0.25 + 0.65 * step(0.72, rasgos.z);
     float m = rasgos.x;
     vGrande = smoothstep(0.55, 0.9, m);
-    float brillo = (0.2 + m * 1.1) * (1.0 - hondo * titileo) * (1.0 + onda * 2.0);
+    float brillo = (0.2 + m * 1.1) * (1.0 - hondo * titileo) * (1.0 + onda * 2.0) * (1.0 - 0.85 * uViaje);
     gl_PointSize = (1.4 + m * 2.8 + vGrande * 22.0) * uPixel;
     vColor = vec4(color, min(brillo, 1.0));
   }
@@ -681,4 +681,113 @@ export const HILO_VERT = /* glsl */ `
 export const HILO_FRAG = /* glsl */ `
   varying float vLuz;
   void main() { gl_FragColor = vec4(0.94, 0.82, 0.63, vLuz); }
+`;
+
+/* ── Viaje: de la Tierra (inicio de sesión) a Inicio ── */
+
+/* Estelas: cada estrella viene de lejos hacia quien mira. semilla: ángulo, distancia al centro, fondo, brillo. */
+export const ESTELAS_VERT = /* glsl */ `
+  attribute vec3 color;
+  attribute vec4 semilla;
+  uniform float uVelocidad, uAvance;
+  varying vec4 vColor;
+  varying vec2 vLugar;
+  ${A_PANTALLA}
+  void main() {
+    float a = semilla.x * 6.2831853;
+    vec2 dir = vec2(cos(a), sin(a));
+    float cerca = fract(semilla.z + uAvance * (0.7 + 0.6 * semilla.w));
+    float z = 1.0 - cerca * 0.97;
+    float cola = min(z * (1.0 + uVelocidad * 0.42) + uVelocidad * 0.035, 1.1);
+    float radio = mix(0.05, 0.62, sqrt(semilla.y)) * max(uTamano.x, uTamano.y) * 0.5;
+    float r = radio / mix(cola, z, position.x);
+    float ancho = (0.7 + 1.5 * cerca * cerca) * (0.6 + 0.6 * semilla.w);
+    gl_Position = aPantalla(uTamano * vec2(0.5, 0.45) + dir * r + vec2(-dir.y, dir.x) * position.y * ancho);
+    vColor = vec4(color, smoothstep(0.0, 0.3, cerca) * smoothstep(1.0, 0.94, cerca) * (0.35 + 0.65 * semilla.w) * smoothstep(0.0, 0.35, uVelocidad));
+    vLugar = position.xy;
+  }
+`;
+export const ESTELAS_FRAG = /* glsl */ `
+  varying vec4 vColor;
+  varying vec2 vLugar;
+  void main() {
+    float x = vLugar.x;
+    float luz = x * x * (1.0 - vLugar.y * vLugar.y) * smoothstep(1.0, 0.97, x);
+    gl_FragColor = vec4(mix(vColor.rgb, vec3(1.0), x * x * 0.5), luz * vColor.a);
+  }
+`;
+
+/* Las nubes que se atraviesan y, al fondo, los dos planetas como dos luces que se acercan. */
+export const TUNEL_FRAG = /* glsl */ `
+  uniform sampler2D uMapa;
+  uniform vec2 uTamano;
+  uniform float uTiempo, uVelocidad, uAvance;
+  varying vec2 vUv;
+  ${PALETA}
+  float brillo(vec2 p, float r) { float d = length(p) / r; return exp(-d * d * 9.0) + 0.22 * exp(-d * 1.7); }
+  void main() {
+    vec2 p = (vec2(vUv.x, 1.0 - vUv.y) - vec2(0.5, 0.45)) * uTamano / max(uTamano.x, uTamano.y);
+    float r = length(p), a = atan(p.y, p.x) / 6.2831853;
+    float hondo = log(max(r, 0.001)) * 0.16;
+    // El ángulo da vueltas enteras a la textura, así no se nota la unión.
+    vec4 m = texture2D(uMapa, vec2(a + hondo * 0.5, hondo - uAvance * 0.34));
+    vec4 n = texture2D(uMapa, vec2(a * 2.0 - hondo * 0.7, hondo * 1.7 - uAvance * 0.62 + 0.4));
+    float nube = m.r * smoothstep(0.36, 0.72, n.g);
+    vec3 c = ROSA * nube * 0.62 + ORO * m.b * n.r * 0.42 + TURQUESA * smoothstep(0.5, 0.8, n.a) * m.r * 0.34;
+    c *= smoothstep(0.03, 0.42, r) * uVelocidad;
+    float giro = uTiempo * 0.9, llega = uVelocidad * uVelocidad;
+    vec2 par = vec2(cos(giro), sin(giro) * 0.5) * 0.02 * (0.5 + llega);
+    c += vec3(1.0, 0.70, 0.62) * brillo(p - par, 0.022 * (0.4 + llega)) * llega;
+    c += vec3(1.0, 0.86, 0.60) * brillo(p + par, 0.018 * (0.4 + llega)) * llega;
+    c += vec3(0.86, 0.56, 0.44) * exp(-r * 7.0) * 0.26 * llega;
+    gl_FragColor = vec4(c, 1.0);
+  }
+`;
+
+/* El horizonte: amanece detrás de la Tierra y abajo quedan las luces de las ciudades. */
+export const TIERRA_FRAG = /* glsl */ `
+  uniform sampler2D uMapa;
+  uniform vec2 uTamano;
+  uniform float uTiempo, uTierra;
+  varying vec2 vUv;
+  ${AZAR}
+  ${PALETA}
+  float luces(vec2 q, float corte) {
+    vec2 i = floor(q), f = fract(q) - 0.5;
+    f -= (vec2(azar2(i + 3.1), azar2(i + 7.7)) - 0.5) * 0.5;
+    return step(corte, azar2(i + 0.5)) * exp(-dot(f, f) * 26.0);
+  }
+  void main() {
+    vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uTamano;
+    float radio = uTamano.x * 1.05 + 120.0;
+    float cima = uTamano.y * (0.86 + (1.0 - uTierra) * 0.75);
+    vec2 v = px - vec2(uTamano.x * 0.5, cima + radio);
+    float d = length(v) - radio;
+    float alto = clamp(uTamano.y, 420.0, 1000.0);
+    float x = (px.x / uTamano.x - 0.5) * 2.0;
+    float alba = exp(-x * x * 2.6);
+    vec3 cerca = mix(TURQUESA * 0.8, vec3(1.0, 0.80, 0.58), alba);
+    vec3 lejos = mix(TURQUESA * 0.55, ROSA, alba);
+    float fuera = max(d, 0.0);
+    float presente = smoothstep(0.0, 0.25, uTierra);
+    vec3 c = cerca * exp(-fuera / (alto * 0.007)) * (0.30 + 0.75 * alba);
+    c += lejos * exp(-fuera / (alto * 0.045)) * (0.14 + 0.36 * alba);
+    c += lejos * exp(-fuera / (alto * 0.16)) * 0.13 * (0.4 + alba);
+    float cubre = smoothstep(0.8, -0.8, d);
+    if (cubre > 0.0) {
+      vec2 n = v / radio;
+      float z = sqrt(max(0.0, 1.0 - dot(n, n)));
+      vec2 g = vec2(atan(n.x, max(z, 0.001)), asin(clamp(-n.y, -1.0, 1.0)));
+      g.y += uTiempo * 0.0016;
+      vec4 m = texture2D(uMapa, g * vec2(0.55, 0.8) + 0.13);
+      float tierra = smoothstep(0.42, 0.62, m.a);
+      vec3 s = vec3(0.018, 0.018, 0.030) + vec3(0.030, 0.030, 0.042) * m.r;
+      float ciudad = smoothstep(0.44, 0.66, m.g) * tierra;
+      s += vec3(1.0, 0.76, 0.46) * (luces(g * 150.0, 0.80) + 0.6 * luces(g * 290.0 + 11.0, 0.74)) * ciudad * 0.75 * smoothstep(0.0, alto * 0.03, -d);
+      s += cerca * exp(d / (alto * 0.010)) * (0.16 + 0.40 * alba) + lejos * exp(d / (alto * 0.05)) * 0.16 * (0.3 + alba) * (0.5 + m.r);
+      c = mix(c, s, cubre);
+    }
+    c += (azar2(gl_FragCoord.xy * 0.01) - 0.5) / 160.0 * presente;
+    gl_FragColor = vec4(c * presente, cubre * presente);
+  }
 `;

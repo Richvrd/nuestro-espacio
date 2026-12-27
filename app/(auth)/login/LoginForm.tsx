@@ -1,13 +1,12 @@
 'use client';
 
-import { useState, FormEvent, useEffect } from 'react';
-import { useToast } from '@/hooks/useToast';
-import { useLoading as useAppLoading } from '@/hooks/useLoading';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { viaje } from '@/modules/cielo/despegue';
 import { loginAction } from './actions';
 
 function EyeIcon({ open }: { open: boolean }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {open ? (
         <>
           <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
@@ -24,100 +23,73 @@ function EyeIcon({ open }: { open: boolean }) {
   );
 }
 
+/** Inicio de sesión: el cielo visto desde la Tierra. Al entrar, se despega hacia los dos planetas de Inicio. */
 export function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const toast = useToast();
-  const appLoading = useAppLoading();
-  const hideLoading = appLoading.hide;
-  const [loading, setLoading] = useState(false);
+  const [viajando, setViajando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showPwd, setShowPwd] = useState(false);
+  const [verClave, setVerClave] = useState(false);
+  const claveRef = useRef<HTMLInputElement>(null);
 
+  // Esta página se va cuando Inicio ya está listo: ahí termina el viaje.
+  useEffect(() => () => { viaje.activo = false; }, []);
+
+  // El formulario vuelve a estar disponible recién después de dibujarse.
   useEffect(() => {
-    return () => hideLoading();
-  }, [hideLoading]);
+    if (error && !viajando) claveRef.current?.focus();
+  }, [error, viajando]);
 
-  async function handleSubmit(e: FormEvent) {
+  function regresar(mensaje: string) {
+    viaje.activo = false;
+    setError(mensaje);
+    setViajando(false);
+  }
+
+  async function entrar(e: FormEvent) {
     e.preventDefault();
-    setLoading(true);
+    if (viajando) return;
     setError(null);
-    appLoading.show('entrando...');
-
+    setViajando(true);
+    viaje.activo = true;
     try {
-      const msg = await loginAction(email, password);
-      if (msg) {
-        setError(msg);
-        toast.error(msg);
-        setLoading(false);
-        appLoading.hide();
-      }
+      const mensaje = await loginAction(email, password);
+      if (mensaje) regresar(mensaje);
     } catch (err) {
       const digest = (err as { digest?: unknown } | null)?.digest;
-      if (typeof digest === 'string' && digest.startsWith('NEXT_REDIRECT')) {
-        return;
-      }
-      const msg = 'Algo salió mal, intenta de nuevo';
-      setError(msg);
-      toast.error(msg);
-      setLoading(false);
-      appLoading.hide();
+      if (typeof digest === 'string' && digest.startsWith('NEXT_REDIRECT')) return;
+      regresar('Algo salió mal, intenta de nuevo');
     }
   }
 
   return (
-    <form className="login-form" onSubmit={handleSubmit}>
-      <div className="login-field">
-        <label className="login-label" htmlFor="login-email">Email</label>
-        <input
-          id="login-email"
-          className="login-input"
-          type="email"
-          autoComplete="email"
-          placeholder="tu@email.com"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-          required
-        />
-        <div className="login-input-line" />
+    <main className={`acceso${viajando ? ' viajando' : ''}`}>
+      <div className="acceso-panel" inert={viajando}>
+        <header>
+          <h1>Nuestro <span>Espacio</span></h1>
+          <p className="acceso-lema">Un lugar entre las estrellas, solo para dos.</p>
+        </header>
+        <form onSubmit={entrar}>
+          <div>
+            <label htmlFor="acceso-correo">Correo</label>
+            <input id="acceso-correo" type="email" name="email" autoComplete="email" required
+              value={email} onChange={e => setEmail(e.target.value)} />
+          </div>
+          <div className="acceso-clave">
+            <label htmlFor="acceso-clave">Contraseña</label>
+            <input id="acceso-clave" ref={claveRef} type={verClave ? 'text' : 'password'} name="password" autoComplete="current-password" required
+              aria-invalid={!!error} aria-describedby={error ? 'acceso-error' : undefined}
+              value={password} onChange={e => setPassword(e.target.value)} />
+            <button type="button" className="acceso-ver" onClick={() => setVerClave(v => !v)}
+              aria-label={verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+              <EyeIcon open={verClave} />
+            </button>
+          </div>
+          {error && <p id="acceso-error" className="acceso-error" role="alert">{error}</p>}
+          <button type="submit" className="gal-boton">Entrar</button>
+        </form>
       </div>
-
-      <div className="login-field" style={{ position: 'relative' }}>
-        <label className="login-label" htmlFor="login-password">Contraseña</label>
-        <input
-          id="login-password"
-          className="login-input"
-          type={showPwd ? 'text' : 'password'}
-          autoComplete="current-password"
-          placeholder="••••••••"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-          required
-          style={{ paddingRight: '2.5rem' }}
-        />
-        <button
-          type="button"
-          className="login-eye-btn"
-          onClick={() => setShowPwd(!showPwd)}
-          aria-label={showPwd ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-        >
-          <EyeIcon open={showPwd} />
-        </button>
-        <div className="login-input-line" />
-      </div>
-
-      {error && <p className="login-error">{error}</p>}
-
-      <button className="login-btn" type="submit" disabled={loading}>
-        {loading ? (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span className="login-spinner" />
-            entrando...
-          </span>
-        ) : (
-          'entrar'
-        )}
-      </button>
-    </form>
+      <p className="acceso-mensaje" role="status">{viajando && 'Viajando a nuestro espacio…'}</p>
+    </main>
   );
 }
