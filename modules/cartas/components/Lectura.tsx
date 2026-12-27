@@ -4,6 +4,7 @@ import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { COUPLE } from '@/lib/constants';
 import { Dialogo } from '@/modules/galeria/components/Dialogo';
 import { fechaLarga } from '../fechas';
+import { claseTitulo } from '../titulo';
 import { type Carta, animoDe } from '../types';
 
 interface LecturaProps {
@@ -42,7 +43,7 @@ export function Lectura({ carta, yo, nueva, saliendo, oculta, alCerrar, alPasar,
             <p className="car-para">Para <em>{carta.to_name}</em></p>
             <p className="car-dia">{fechaLarga(carta.created_at)}{animo && <span className="car-animo"><i />{animo.nombre}</span>}</p>
           </header>
-          <h2>{carta.subject}</h2>
+          <h2 className={claseTitulo(carta.subject)}>{carta.subject}</h2>
           <div className="car-texto">
             {parrafos.map((p, i) => <p key={i} style={{ '--n': Math.min(i, 9) } as CSSProperties}>{p}</p>)}
           </div>

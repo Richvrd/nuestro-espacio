@@ -23,6 +23,8 @@ Leer antes de tocar `modules/cartas/` o las cartas que muestra Inicio. Lo común
 - La corona tiene 11 lugares (`PETALOS`). Con menos cartas hay principio y fin; con 11 o más da la vuelta y las de atrás se relevan.
 - El lugar -1 es el pétalo que se está escribiendo. Al enviar, la lista corre un lugar y ese pétalo pasa a ser la primera carta.
 - Las medidas de `disponer` en `escena.ts` y las de `app/globals.css` deben coincidir. La duración con que la hoja espera al pétalo es `--espera`.
+- `Frente.tsx` resume la carta del frente hasta que cabe entre el título y los filtros; no fijar alturas a mano, porque el asunto puede ocupar varias líneas.
+- Los asuntos con mayúsculas seguidas usan la letra de los títulos (`titulo.ts`): con la manuscrita no se leían.
 - Sin WebGL o con movimiento reducido solo existe la lista.
 
 ## Qué comprobar

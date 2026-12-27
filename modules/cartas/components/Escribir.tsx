@@ -5,6 +5,7 @@ import { COUPLE } from '@/lib/constants';
 import { useToast } from '@/hooks/useToast';
 import { corregirCarta, enviarCarta, guardarBorrador, leerBorrador, otraPersona } from '../datos';
 import { mando } from '../mando';
+import { claseTitulo } from '../titulo';
 import { ANIMOS, type Borrador, type Carta, animoDe } from '../types';
 
 interface EscribirProps {
@@ -84,7 +85,7 @@ export function Escribir({ yo, carta, saliendo, enviada, alCerrar, alGuardar }: 
       <form className="car-rollo" onSubmit={guardar}>
         <div className={`car-hoja ${yo === COUPLE.name1 ? 'de-rosa' : 'de-oro'}`} style={animo && { '--animo': animo.color } as CSSProperties}>
           <header><p className="car-para">Para <em>{para}</em></p></header>
-          <input ref={asuntoRef} className="car-asunto" aria-label="Asunto" placeholder="Asunto" value={hoja.asunto} maxLength={120} disabled={ocupado} autoComplete="off"
+          <input ref={asuntoRef} className={`car-asunto ${claseTitulo(hoja.asunto)}`} aria-label="Asunto" placeholder="Asunto" value={hoja.asunto} maxLength={120} disabled={ocupado} autoComplete="off"
             onChange={e => cambiar({ asunto: e.target.value })}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); textoRef.current?.focus(); } }} />
           <textarea ref={textoRef} className="car-texto" aria-label="Carta" placeholder="Escribe lo que sientes" rows={7} value={hoja.texto} disabled={ocupado}

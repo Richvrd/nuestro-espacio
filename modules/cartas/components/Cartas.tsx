@@ -6,12 +6,12 @@ import { componer } from '@/modules/cielo/composicion';
 import { useEstadoCielo } from '@/modules/cielo/estado';
 import { useVentanas } from '@/modules/galeria/hooks/useVentanas';
 import { borrarCarta, marcarLeida, otraPersona, traerCartas } from '../datos';
-import { fechaLarga } from '../fechas';
 import { iniciarGestos } from '../gestos';
 import { useSalida } from '../hooks/useSalida';
 import { PETALOS, daLaVuelta, indiceDe, irA, mando, pasar } from '../mando';
-import { type Carta, type Filtro, animoDe } from '../types';
+import type { Carta, Filtro } from '../types';
 import { Escribir } from './Escribir';
+import { Frente } from './Frente';
 import { Lectura } from './Lectura';
 import { ListaCartas } from './ListaCartas';
 
@@ -203,7 +203,6 @@ export function Cartas({ inicial, yo }: { inicial: Carta[]; yo: string }) {
   /* ── Vista ── */
   const carta = cartas[frente];
   const circular = cartas.length >= PETALOS;
-  const animo = animoDe(carta?.mood ?? null);
   const vacio = !cartas.length && (
     <div className="car-vacia" role="status">
       {texto ? <p>Ninguna carta dice eso.</p>
@@ -236,13 +235,7 @@ export function Cartas({ inicial, yo }: { inicial: Carta[]; yo: string }) {
           <>
             <header className="gal-titulo">{titulo}</header>
             {carta ? (
-              <div className="car-frente" key={carta.id} aria-live="polite">
-                <p className="car-frente-linea">De {carta.from_name}, {fechaLarga(carta.created_at)}</p>
-                <h2>{carta.subject}</h2>
-                <p className="car-frente-texto">{esNueva(carta) ? 'Una carta nueva te espera, cerrada en su capullo.' : carta.body}</p>
-                {animo && <p className="car-animo" style={{ '--animo': animo.color } as CSSProperties}><i />{animo.nombre}</p>}
-                <button type="button" className="gal-boton" onClick={() => abrirCarta(frente)}>Abrir la carta</button>
-              </div>
+              <Frente key={carta.id} carta={carta} nueva={esNueva(carta)} alAbrir={() => abrirCarta(frente)} />
             ) : vacio}
             {cartas.length > 1 && (
               <div className="car-cuenta">
