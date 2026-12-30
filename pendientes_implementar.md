@@ -106,6 +106,7 @@ marcarla como ✅ Completada.
 ### 18. Evento de aniversario
 - Estado: ⏳ Pendiente (primer aniversario: 7 de febrero de 2027)
 - Será distinto al cumple mes y más desarrollado. Primero, imágenes de propuesta para que ricardo apruebe.
+- Plan completo del evento y del panel privado: `docs/aniversario.md` (2026-12-30). Nada construido todavía.
 
 ### 19. Música en Supabase
 - Estado: 🔎 Construida en la rama `claude/project-thread-2twlna`; falta que ricardo la pruebe
