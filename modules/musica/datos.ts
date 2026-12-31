@@ -45,13 +45,13 @@ export function olvidarEnlaces() {
 }
 
 /** Sube con XMLHttpRequest porque es la única forma de conocer el avance. */
-export async function subirArchivo(datos: Blob, archivo: string, tipo: string, senal: AbortSignal, alAvanzar: (parte: number) => void) {
+export async function subirArchivo(datos: Blob, archivo: string, tipo: string, senal: AbortSignal, alAvanzar: (parte: number) => void, deposito = DEPOSITO) {
   const { data: { session } } = await createClient().auth.getSession();
   if (!session) throw new Error('Sin sesión');
   senal.throwIfAborted();
   await new Promise<void>((listo, falla) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/${DEPOSITO}/${archivo}`);
+    xhr.open('POST', `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/${deposito}/${archivo}`);
     xhr.setRequestHeader('apikey', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
     xhr.setRequestHeader('Authorization', `Bearer ${session.access_token}`);
     xhr.setRequestHeader('Content-Type', tipo);
@@ -79,4 +79,9 @@ export async function quitar(cancion: Cancion) {
   const { error } = await createClient().from('canciones').delete().eq('id', cancion.id);
   if (error) throw error;
   await borrarArchivo(cancion.archivo);
+}
+
+/** Para el resumen del aniversario. Si no se puede anotar, la música sigue igual. */
+export async function anotarReproduccion(cancion: string) {
+  try { await createClient().from('reproducciones').insert({ cancion_id: cancion }); } catch {}
 }

@@ -9,7 +9,7 @@ import { type EnCurso, MAX_VOZ, grabar, sePuedeGrabar } from '../voz';
 import { NotaDeVoz } from './Sonidos';
 
 /** Graba una nota de voz. Mientras se habla, el eclipse late con el volumen. */
-export function Grabadora({ voz, alCambiar, alOcupar }: { voz: Grabacion | null; alCambiar: (voz: Grabacion | null) => void; alOcupar: (ocupada: boolean) => void }) {
+export function Grabadora({ voz, alCambiar, alOcupar, maximo = MAX_VOZ }: { maximo?: number; voz: Grabacion | null; alCambiar: (voz: Grabacion | null) => void; alOcupar: (ocupada: boolean) => void }) {
   const [estado, setEstado] = useState<'quieta' | 'pidiendo' | 'grabando' | 'guardando'>('quieta');
   const [segundos, setSegundos] = useState(0);
   const [aviso, setAviso] = useState('');
@@ -64,10 +64,10 @@ export function Grabadora({ voz, alCambiar, alOcupar }: { voz: Grabacion | null;
     const id = window.setInterval(() => {
       const van = (performance.now() - inicio) / 1000;
       setSegundos(van);
-      if (van >= MAX_VOZ) void terminarRef.current();
+      if (van >= maximo) void terminarRef.current();
     }, 250);
     return () => { cancelAnimationFrame(cuadro); window.clearInterval(id); mando.voz = 0; musica.volver(); };
-  }, [estado]);
+  }, [estado, maximo]);
 
   return (
     <div className="lt-opciones cap-grabadora">
@@ -80,7 +80,7 @@ export function Grabadora({ voz, alCambiar, alOcupar }: { voz: Grabacion | null;
       ) : (
         <div>
           {estado === 'grabando'
-            ? <button type="button" className="cap-grabando" onClick={() => void terminar()}><i />Terminar <span role="timer">{reloj(segundos)} de {reloj(MAX_VOZ)}</span></button>
+            ? <button type="button" className="cap-grabando" onClick={() => void terminar()}><i />Terminar <span role="timer">{reloj(segundos)} de {reloj(maximo)}</span></button>
             : <button type="button" disabled={estado !== 'quieta'} onClick={() => void empezar()}>{estado === 'pidiendo' ? 'Esperando el micrófono…' : estado === 'guardando' ? 'Preparando tu voz…' : 'Grabar una nota de voz'}</button>}
         </div>
       )}

@@ -22,7 +22,8 @@ interface Opciones {
 
 /** Segundos de la animación de entrada. Igual que --entrada en app/globals.css. */
 const ENTRADA = 4.4;
-const SELECTOR_VENTANA = '.musica-vista';
+/** Tapan el cielo por completo: mientras estén, no se dibuja. */
+const SELECTOR_VENTANA = '.musica-vista, .panel';
 
 /** Páginas que continúan lo que se ve en una escena de Inicio. */
 const PUENTES: Record<string, number> = { '/linea-de-tiempo': 1, '/galeria': 2, '/cartas': 3, '/capsula': 5 };

@@ -15,6 +15,7 @@ Before creating, modifying, or adding anything to the system (features, modules,
 - Galería, álbumes, subida de fotos o los datos de las fotos: `docs/galeria.md`.
 - Cápsulas del tiempo: `docs/capsulas.md`.
 - Películas y series: `docs/peliculas.md`.
+- Evento de aniversario, panel privado o estadísticas del año: `docs/aniversario.md`.
 - Errores, avisos (`useToast`) o página sin internet: `docs/errores-y-avisos.md`.
 - Publicar en `main`: `docs/pasar-a-produccion.md`.
 - Al terminar un cambio, actualizar esa guía, este archivo y `pendientes_implementar.md` en el mismo pull request.
@@ -36,6 +37,7 @@ Private couple's web app (Sarai ♥ Ricardo). All UI text is in Spanish. Feature
 - **Env**: `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`
 - **Supabase MCP**: this project uses `supabase_espacio` (project `xcrzztzqbatblxwxsqpn`, same as `NEXT_PUBLIC_SUPABASE_URL`); `supabase_falabella` belongs to another project — ignore it. `vercel_mcp` is also available.
 - **Permisos de datos**: cartas, fotos, álbumes, momentos, cápsulas, películas, señales, canciones y los depósitos `photos`, `canciones` y `capsulas` solo admiten a las dos cuentas de la pareja (`supabase/migrations/`). Toda tabla nueva debe seguir la misma regla; nunca una política `true` para `public`. Guardar cada migración en esa carpeta con el mismo nombre que en Supabase.
+- **Panel privado** (`/panel`): solo la cuenta de ricardo, comprobado en la página y en la base. Sarai no debe saber que existe ni leer nada de `aniversarios` antes de la fecha. Los mensajes reales del evento nunca van en el código: el repositorio es público.
 - **Path alias**: `@/*` maps to project root
 - **Dev LAN access**: `allowedDevOrigins: ['192.168.0.12', '*']` in `next.config.ts`
 - **Server action limit**: `bodySizeLimit: '10mb'` (for image uploads)
@@ -58,6 +60,9 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 | `timeline` | Rebuilt: read `docs/linea-de-tiempo.md` | datos.ts, mando.ts, gestos.ts, escena.ts, figuras.ts, LineaDeTiempo/Frente/Regla/Lectura/Taller/ListaMomentos |
 | `musica` | Complete | types.ts, datos.ts (Supabase desde el navegador: lista, direcciones temporales, subida con avance, borrado), comprimir.ts + comprimir.worker.ts (MP3 a 128 kbps en el dispositivo, solo las pesadas), useReproductor.ts, Reproductor (botón de la barra y vista), Disco, AgregarCancion. Tabla `public.canciones` y depósito privado `canciones`. |
 | `peliculas` | Rebuilt: read `docs/peliculas.md` | datos.ts (Supabase desde el navegador), tmdb.ts (solo servidor), estado.ts, mando.ts, gestos.ts, escena.ts, afiches.ts, sombreadores.ts, Peliculas/Frente/Ficha/Opiniones/Buscar/Sorteo/Historia/Cartelera. Tablas `cine` y `cine_opiniones`; rutas `app/api/cine/` |
+| `aniversario` | Fase 1 de 5 | guion.ts (tiempos y elección de fotos, puro), types.ts, datos.ts, onda.ts. Tablas `aniversarios` y `aniversario_fotos`, depósito privado `aniversarios`. El evento aún no existe |
+| `panel` | Complete | Panel/Preparar/CancionDelEvento/FotosDelViaje/FotoFinal/Mensajes/VideoYSonido/Resumen/Mantenimiento, useAniversario.ts (guardado automático), datos.ts. Estilos en `app/(app)/panel/panel.css` |
+| `resumen` | Complete | Estadísticas del año: datos.ts, elegir.ts, types.ts. Función `resumen_del_anio`, tabla `reproducciones` |
 | `tropiezo` | Complete | Errores, reintento y aviso sin internet: conexion.ts, escena.ts, Tropiezo, ModuloFallido, SeccionFallida, Conexion. Ver `docs/errores-y-avisos.md` |
 
 ## Gotchas
