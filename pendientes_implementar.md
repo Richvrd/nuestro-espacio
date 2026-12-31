@@ -153,3 +153,13 @@ marcarla como ✅ Completada.
 - El cielo se mira desde la Tierra. Al entrar se despega y se viaja entre las estrellas hasta los dos planetas de Inicio. Reemplaza la pantalla de carga anterior (`LoadingOverlay`).
 - El cielo 3D pasó al layout raíz, así que no se reinicia al iniciar ni al cerrar sesión.
 - Detalle en `docs/cielo-e-inicio.md`. Pendiente: celular real, Safari y iPhone.
+
+### 27. Errores, avisos y restos del diseño anterior
+- Estado: 🔎 Construido en la rama `claude/project-thread-gc40kc`; falta que ricardo lo pruebe
+- Página de error con los dos planetas separados, avisos como estrella fugaz, página sin internet, ícono propio y línea de carga nueva. En Inicio, si falla una sección, las demás siguen.
+- Se quitaron `/musica`, `/juegos` y los componentes, imágenes y estilos sin uso.
+- Detalle en `docs/errores-y-avisos.md`. Pendiente: celular real, Safari y iPhone.
+
+### 28. Pasar todo a producción
+- Estado: ⏳ Documentado (2026-12-27); falta que ricardo lo pida
+- Pasos, comprobaciones, decisiones pendientes y cómo volver atrás: `docs/pasar-a-produccion.md`.

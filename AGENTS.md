@@ -15,6 +15,8 @@ Before creating, modifying, or adding anything to the system (features, modules,
 - Galería, álbumes, subida de fotos o los datos de las fotos: `docs/galeria.md`.
 - Cápsulas del tiempo: `docs/capsulas.md`.
 - Películas y series: `docs/peliculas.md`.
+- Errores, avisos (`useToast`) o página sin internet: `docs/errores-y-avisos.md`.
+- Publicar en `main`: `docs/pasar-a-produccion.md`.
 - Al terminar un cambio, actualizar esa guía, este archivo y `pendientes_implementar.md` en el mismo pull request.
 - `main` se publica solo en Vercel. No fusionar un pull request sin que ricardo lo pida.
 
@@ -54,9 +56,9 @@ Each feature lives in `modules/<name>/` with `components/`, `hooks/`, `actions.t
 | `capsula` | Rebuilt: read `docs/capsulas.md` | datos.ts (Supabase desde el navegador), estado.ts, mando.ts, gestos.ts, escena.ts, voz.ts (nota de voz en MP3), Capsulas/Frente/BotonAbrir/Lectura/Taller/Grabadora/ListaCapsulas. Tablas `capsulas` y `capsulas_contenido`, depósito privado `capsulas` |
 | `cartas` | Complete | Rosa nebular en el cielo 3D: types.ts, datos.ts, mando.ts, escena.ts, Cartas/Lectura/Escribir/ListaCartas (ver `docs/cartas.md`) |
 | `timeline` | Rebuilt: read `docs/linea-de-tiempo.md` | datos.ts, mando.ts, gestos.ts, escena.ts, figuras.ts, LineaDeTiempo/Frente/Regla/Lectura/Taller/ListaMomentos |
-| `musica` | Complete | types.ts, datos.ts (Supabase desde el navegador: lista, direcciones temporales, subida con avance, borrado), comprimir.ts + comprimir.worker.ts (MP3 a 128 kbps en el dispositivo, solo las pesadas), useReproductor.ts, Reproductor (botón de la barra y vista), Disco, AgregarCancion. Tabla `public.canciones` y depósito privado `canciones`. `app/(app)/musica/page.tsx` es una página aparte, sin enlaces |
+| `musica` | Complete | types.ts, datos.ts (Supabase desde el navegador: lista, direcciones temporales, subida con avance, borrado), comprimir.ts + comprimir.worker.ts (MP3 a 128 kbps en el dispositivo, solo las pesadas), useReproductor.ts, Reproductor (botón de la barra y vista), Disco, AgregarCancion. Tabla `public.canciones` y depósito privado `canciones`. |
 | `peliculas` | Rebuilt: read `docs/peliculas.md` | datos.ts (Supabase desde el navegador), tmdb.ts (solo servidor), estado.ts, mando.ts, gestos.ts, escena.ts, afiches.ts, sombreadores.ts, Peliculas/Frente/Ficha/Opiniones/Buscar/Sorteo/Historia/Cartelera. Tablas `cine` y `cine_opiniones`; rutas `app/api/cine/` |
-| `juegos` | No module | Solo `app/(app)/juegos/page.tsx` |
+| `tropiezo` | Complete | Errores, reintento y aviso sin internet: conexion.ts, escena.ts, Tropiezo, ModuloFallido, SeccionFallida, Conexion. Ver `docs/errores-y-avisos.md` |
 
 ## Gotchas
 - `estructura.txt` describes the **target** architecture — some listed files (`lib/utils.ts`, `styles/animations.css`, `types/database.types.ts`, `hooks/useTheme.ts`) don't exist yet and need to be built.

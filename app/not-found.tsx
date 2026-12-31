@@ -1,20 +1,14 @@
-'use client';
+import Link from 'next/link';
+import { Separados } from '@/modules/tropiezo/components/Tropiezo';
 
-import { useRouter } from 'next/navigation';
-
-export default function NotFound() {
-  const router = useRouter();
-
+export default function NoExiste() {
   return (
-    <div className="error-page">
-      <div className="error-ornament error-stagger" style={{ animationDelay: '0s' }}>✦</div>
-      <div className="error-eyebrow error-stagger" style={{ animationDelay: '0.1s' }}>404</div>
-      <h1 className="error-title error-stagger" style={{ animationDelay: '0.2s' }}>esta página no existe</h1>
-      <p className="error-message error-stagger" style={{ animationDelay: '0.3s' }}>El rincón que buscas no está aquí. Quizás nunca existió, o quizás ya no está.</p>
-      <div className="error-sep error-stagger" style={{ animationDelay: '0.4s' }} />
-      <div className="error-actions error-stagger" style={{ animationDelay: '0.5s' }}>
-        <button className="btn btn-primary" onClick={() => router.push('/inicio')}>volver al inicio</button>
+    <Separados>
+      <h1>Aquí solo hay <em>estrellas</em></h1>
+      <p>La página que buscas no existe o cambió de lugar.</p>
+      <div className="tropiezo-acciones">
+        <Link href="/inicio" className="gal-boton">Volver a Inicio</Link>
       </div>
-    </div>
+    </Separados>
   );
 }

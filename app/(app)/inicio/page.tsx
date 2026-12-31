@@ -1,4 +1,5 @@
-import { Suspense } from 'react';
+import { type ReactNode, Suspense } from 'react';
+import { unstable_rethrow } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { COUPLE, USER_EMAIL_MAP } from '@/lib/constants';
 import { InicioInfinito, type EscenaInicio } from '@/modules/inicio/components/InicioInfinito';
@@ -12,30 +13,34 @@ import { esPara, llego, ordenar, puedeAbrir, quienes } from '@/modules/capsula/e
 import { diaLargo } from '@/modules/capsula/fechas';
 import type { Persona } from '@/modules/capsula/types';
 import { Miniatura } from '@/modules/galeria/components/Miniatura';
+import { SeccionFallida } from '@/modules/tropiezo/components/SeccionFallida';
 
 /* ── Datos ── */
 
 async function getMomentos() {
   const supabase = await createClient();
-  const { data } = await supabase.from('moments').select('id, title, description, date')
+  const { data, error } = await supabase.from('moments').select('id, title, description, date')
     .order('date', { ascending: false }).order('created_at', { ascending: false }).limit(3);
-  return data || [];
+  if (error) throw error;
+  return data;
 }
 
 async function getFotos() {
   const supabase = await createClient();
-  const { data } = await supabase.from('photos').select('id, url, miniatura, caption, title')
+  const { data, error } = await supabase.from('photos').select('id, url, miniatura, caption, title')
     .not('url', 'is', null).order('tomada_en', { ascending: false }).order('created_at', { ascending: false }).limit(5);
-  return data || [];
+  if (error) throw error;
+  return data;
 }
 
 /** Las últimas cartas dedicadas a quien inició sesión. */
 async function getCartas(para: string) {
   const supabase = await createClient();
-  const { data } = await supabase.from('letters').select('id, subject, from_name, created_at')
+  const { data, error } = await supabase.from('letters').select('id, subject, from_name, created_at')
     .eq('to_name', para)
     .order('created_at', { ascending: false }).limit(3);
-  return data || [];
+  if (error) throw error;
+  return data;
 }
 
 /** Lo que hay para contar: una que ya puede abrir, la próxima con fecha o cuántas esperan su momento. */
@@ -59,16 +64,29 @@ function fecha(valor: string, opciones: Intl.DateTimeFormatOptions = { day: 'num
 
 /* ── Contenido de cada escena ── */
 
-async function Momentos() {
+/** Si no llegan los datos de una escena, lo dice ahí mismo y el resto de Inicio sigue. */
+function conAviso<P>(Contenido: (p: P) => Promise<ReactNode>, aviso: string) {
+  return async function ConAviso(p: P) {
+    try {
+      return await Contenido(p);
+    } catch (error) {
+      unstable_rethrow(error);
+      console.error(error);
+      return <SeccionFallida>{aviso}</SeccionFallida>;
+    }
+  };
+}
+
+const Momentos = conAviso(async () => {
   const momentos = await getMomentos();
   return (
     <ConstelacionMomentos momentos={momentos.map(m => ({
       id: m.id, titulo: m.title, detalle: m.description || '', fecha: fecha(m.date),
     }))} />
   );
-}
+}, 'No pudimos traer sus momentos. Siguen guardados.');
 
-async function Fotos() {
+const Fotos = conAviso(async () => {
   const fotos = await getFotos();
   if (!fotos.length) return <p className="linea sin-fotos" style={orden(2)}>Suban su primera foto y girará en estos anillos.</p>;
   return (
@@ -76,17 +94,21 @@ async function Fotos() {
       id: f.id, imagen: <Miniatura src={f.url} reducida={f.miniatura} alt={f.caption || f.title || 'Foto'} sizes="(max-width: 768px) 40vw, 260px" />,
     }))} />
   );
-}
+}, 'No pudimos traer sus fotos. Siguen guardadas.');
 
-async function Cartas({ para }: { para?: string }) {
+const Cartas = conAviso(async ({ para }: { para?: string }) => {
   const cartas = para ? await getCartas(para) : [];
-  if (!cartas.length) return <Fila k={2} principal="Todavía no hay cartas para ti" detalle="Aquí aparecerán cuando te escriban" />;
-  return cartas.map((c, i) => (
-    <Fila key={c.id} k={2 + i} principal={c.subject} detalle={`De ${c.from_name}`} lateral={fecha(c.created_at)} />
-  ));
-}
+  if (!cartas.length) return <ul><Fila k={2} principal="Todavía no hay cartas para ti" detalle="Aquí aparecerán cuando te escriban" /></ul>;
+  return (
+    <ul>
+      {cartas.map((c, i) => (
+        <Fila key={c.id} k={2 + i} principal={c.subject} detalle={`De ${c.from_name}`} lateral={fecha(c.created_at)} />
+      ))}
+    </ul>
+  );
+}, 'No pudimos traer las cartas. Siguen guardadas.');
 
-async function Capsulas({ yo }: { yo: Persona }) {
+const Capsulas = conAviso(async ({ yo }: { yo: Persona }) => {
   const { abrir, proxima, momentos, dias } = await getCapsulas(yo.id);
   const guardadas = momentos > 0 && <p>{momentos === 1 ? 'Una más te espera' : `Otras ${momentos} te esperan`} para {momentos === 1 ? 'cuando la necesites' : 'cuando las necesites'}.</p>;
   if (abrir) {
@@ -116,7 +138,7 @@ async function Capsulas({ yo }: { yo: Persona }) {
       <p>{momentos ? `${momentos === 1 ? 'Una cápsula te espera' : `${momentos} cápsulas te esperan`} para cuando ${momentos === 1 ? 'la' : 'las'} necesites.` : 'Ninguna cápsula en espera. Guarden algo para el futuro.'}</p>
     </div>
   );
-}
+}, 'No pudimos traer las cápsulas. Siguen guardadas.');
 
 async function Senal({ yoId, nombre }: { yoId: string; nombre?: string }) {
   const iniciales = await obtenerSenales(yoId);
@@ -165,7 +187,7 @@ export default async function InicioPage() {
         <div className="escena-texto">
           <Titulo firma="para ti">Escrito</Titulo>
           <p className="linea entradilla" style={orden(1)}>Una nebulosa que se abre como una rosa. Cada pétalo guarda una carta.</p>
-          <ul><Suspense fallback={cargando}><Cartas para={currentUserName} /></Suspense></ul>
+          <Suspense fallback={<ul>{cargando}</ul>}><Cartas para={currentUserName} /></Suspense>
           <Enlace href="/cartas" k={5}>Leer las cartas</Enlace>
         </div>
       ),
