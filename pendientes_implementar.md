@@ -104,9 +104,14 @@ marcarla como ✅ Completada.
 - Pendiente: fluidez en celulares reales y Safari.
 
 ### 18. Evento de aniversario
-- Estado: ⏳ Pendiente (primer aniversario: 7 de febrero de 2027)
+- Estado: 🔄 En curso, fase 1 de 5 completada (primer aniversario: 7 de febrero de 2027)
 - Será distinto al cumple mes y más desarrollado. Primero, imágenes de propuesta para que ricardo apruebe.
-- Plan completo del evento y del panel privado: `docs/aniversario.md` (2026-12-30). Nada construido todavía.
+- Plan completo del evento y del panel privado: `docs/aniversario.md` (2026-12-31).
+- [x] Fase 1: registro de canciones, estadísticas del año y panel privado `/panel` (2026-12-31)
+- [ ] Fase 2: evento de principio a fin en versión sencilla y «Ver ensayo»
+- [ ] Fase 3: constelación, lluvia de estrellas, momentos importantes y datos del año
+- [ ] Fase 4: efectos de sonido, video y datos del año completos
+- [ ] Fase 5: ensayo final en ambos celulares
 
 ### 19. Música en Supabase
 - Estado: 🔎 Construida en la rama `claude/project-thread-2twlna`; falta que ricardo la pruebe

@@ -19,9 +19,9 @@ Conviene hacerlo **antes del 7 de enero de 2027**, para que se vea el nuevo cump
 
 | Qué | Estado comprobado el 2026-12-27 |
 |---|---|
-| Código | El [PR 13](https://github.com/Richvrd/nuestro-espacio/pull/13) (rama `claude/project-thread-gc40kc`) contiene los PR 1 a 12 y todo `main`. Sin conflictos |
+| Código | El [PR 13](https://github.com/Richvrd/nuestro-espacio/pull/13) (rama `claude/project-thread-gc40kc`) contiene los PR 1 a 12 y todo `main`. Sin conflictos. El panel privado y el registro de canciones están en un pull request aparte, apoyado en este: fusionarlo en el 13 antes de publicar, si se quieren incluir |
 | Sitio publicado | `main`, commit `8af117f`, del 2026-08-29. Es la versión antigua |
-| Base de datos | Las seis migraciones de `supabase/migrations/` ya están aplicadas. **No hay que crear nada** |
+| Base de datos | Todas las migraciones de `supabase/migrations/` ya están aplicadas. **No hay que crear nada** |
 | Datos | El sitio publicado y la vista previa usan la misma base: fotos, cartas y momentos ya están |
 | Vista previa | https://nuestro-espacio-git-claude-project-thr-97f97a-richvrds-projects.vercel.app |
 

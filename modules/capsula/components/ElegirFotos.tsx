@@ -9,7 +9,7 @@ import { nombreDe } from '@/modules/galeria/fechas';
 import type { Elemento } from '@/modules/galeria/types';
 import { traerFotos } from '../datos';
 
-/** Fotos que ya están en la galería: guardarlas en una cápsula no ocupa espacio. */
+/** Fotos que ya están en la galería: usarlas no ocupa espacio. Si solo cabe una, la nueva reemplaza a la anterior. */
 export function ElegirFotos({ elegidas, caben, alCerrar, alElegir }: { elegidas: Elemento[]; caben: number; alCerrar: () => void; alElegir: (fotos: Elemento[]) => void }) {
   const [fotos, setFotos] = useState<Elemento[]>([]);
   const [marcadas, setMarcadas] = useState(elegidas);
@@ -25,8 +25,8 @@ export function ElegirFotos({ elegidas, caben, alCerrar, alElegir }: { elegidas:
     <Dialogo titulo="Fotos de la galería" alCerrar={alCerrar}>
       <div className="cap-elegir">
         {fotos.map(f => (
-          <button key={f.id} type="button" aria-pressed={marcada(f)} aria-label={nombreDe(f)} disabled={!marcada(f) && marcadas.length >= caben}
-            onClick={() => setMarcadas(m => (marcada(f) ? m.filter(x => x.id !== f.id) : [...m, f]))}>
+          <button key={f.id} type="button" aria-pressed={marcada(f)} aria-label={nombreDe(f)} disabled={caben > 1 && !marcada(f) && marcadas.length >= caben}
+            onClick={() => setMarcadas(m => (marcada(f) ? m.filter(x => x.id !== f.id) : caben === 1 ? [f] : [...m, f]))}>
             <Imagen src={direccionChica(f)} muestra={f.muestra} alt="" />
           </button>
         ))}
@@ -35,7 +35,7 @@ export function ElegirFotos({ elegidas, caben, alCerrar, alElegir }: { elegidas:
       {estado === 'fin' && !fotos.length && <p>La galería todavía no tiene fotos.</p>}
       {(estado === 'mas' || estado === 'fallo') && <button type="button" className="enlace-inicio" onClick={() => { setEstado('trayendo'); void traer(fotos.length); }}>{estado === 'mas' ? 'Ver más' : 'No se pudieron traer. Volver a intentar'}</button>}
       <div className="gal-botones">
-        <button type="button" className="gal-boton" onClick={() => alElegir(marcadas)}>{marcadas.length ? `Guardar ${marcadas.length === 1 ? 'una foto' : `${marcadas.length} fotos`}` : 'Listo'}</button>
+        <button type="button" className="gal-boton" disabled={caben === 1 && !marcadas.length} onClick={() => alElegir(marcadas)}>{caben === 1 ? 'Usar esta foto' : marcadas.length ? `Guardar ${marcadas.length === 1 ? 'una foto' : `${marcadas.length} fotos`}` : 'Listo'}</button>
         <button type="button" className="enlace-inicio" onClick={alCerrar}>Cancelar</button>
       </div>
     </Dialogo>

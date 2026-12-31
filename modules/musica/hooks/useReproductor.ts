@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { musica } from '@/components/layout/musica';
-import { enlazar, listar, quitar as quitarDatos } from '../datos';
+import { anotarReproduccion, enlazar, listar, quitar as quitarDatos } from '../datos';
+import { crearEscucha } from '../escucha';
 import type { Cancion } from '../types';
 
 export const planetaDe = (i: number) => `/musica/planeta-${((i % 8) + 8) % 8}.webp`;
@@ -18,6 +19,7 @@ export function useReproductor() {
   const [sonando, setSonando] = useState(false);
   const [tiempo, setTiempo] = useState(0);
   const [error, setError] = useState('');
+  const [escuchar] = useState(() => crearEscucha(anotarReproduccion));
   const actual = canciones?.[indice] ?? null;
 
   const cargar = useCallback(async () => {
@@ -155,7 +157,12 @@ export function useReproductor() {
     preload: 'auto' as const,
     onPlay: () => setSonando(true),
     onPause: () => setSonando(false),
-    onTimeUpdate: (e: React.SyntheticEvent<HTMLAudioElement>) => { if (e.currentTarget.dataset.id) setTiempo(e.currentTarget.currentTime); },
+    onTimeUpdate: (e: React.SyntheticEvent<HTMLAudioElement>) => {
+      const { dataset: { id }, currentTime, duration } = e.currentTarget;
+      if (!id) return;
+      setTiempo(currentTime);
+      escuchar(id, currentTime, duration);
+    },
     onEnded: siguiente,
     onError: alFallar,
   };

@@ -1,7 +1,7 @@
 # El evento de aniversario
 
-Plan escrito y actualizado el 30 de diciembre de 2026. Todavía no hay nada construido.
-**Primer aniversario: domingo 7 de febrero de 2027**, dentro de 39 días. Según la fecha de inicio que usa la página, el año se cumple a las 16:45, hora de Chile.
+Plan escrito el 30 de diciembre de 2026 y actualizado el 31. **Fase 1 completada** (base de datos y panel privado); el evento todavía no está construido. Ver [las fases](#10-calendario-y-fases).
+**Primer aniversario: domingo 7 de febrero de 2027**, a las 16:45, hora de Chile.
 
 Contenido:
 
@@ -14,7 +14,7 @@ Contenido:
 7. [Mejoras e ideas](#7-mejoras-e-ideas)
 8. [Riesgos y consejos](#8-riesgos-y-consejos)
 9. [Decisiones tuyas](#9-decisiones-tuyas)
-10. [Calendario y etapas](#10-calendario-y-etapas)
+10. [Calendario y fases](#10-calendario-y-fases)
 11. [Notas técnicas](#11-notas-técnicas)
 
 ---
@@ -66,7 +66,7 @@ Ejemplo con una canción de 3:39, la duración de una de las que ya subieron:
 | Al abrir Inicio | **El llamado** | Los planetas se acercan, giran uno alrededor del otro y se funden en un corazón que late y lanza ondas por toda la pantalla. El contador se aparta y aparece «Toca el corazón» |
 | Al tocarlo, unos 4 s | **La entrada** | Un latido profundo, una onda grande y silencio. Dos latidos más, cada vez más cerca, mientras el corazón crece hasta llenar la pantalla. La canción empieza justo al atravesarlo |
 | 0:00 a 0:14 | **1. Dentro del corazón** | Polvo rosa y luz que se abren como un amanecer. Aparece tu mensaje de apertura y se enciende el camino en el 7 de febrero de 2026 |
-| 0:14 a 2:55 | **2. El viaje** | En primera persona, por el camino, con las fotos en orden de fecha |
+| 0:14 a 2:55 | **2. El viaje** | En primera persona, por el camino, con las fotos en orden de fecha y, entre ellas, tres escenas y los datos del año |
 | 2:55 a 3:07 | **3. El corazón entero** | Se sale del camino, la vista sube y se descubre su forma. El polvo de todo el recorrido se junta y forma el planeta corazón rosa, que late cada vez más fuerte |
 | 3:07 a 3:13 | **La explosión** | En el momento más alto de la canción: un instante de quietud, el estallido y una onda de polvo rosa y dorado que cubre la pantalla |
 | 3:13 a 3:39 | **4. Feliz aniversario** | El polvo dibuja la foto final y aparecen «Feliz aniversario», tu mensaje y las explosiones espaciales |
@@ -79,9 +79,43 @@ Ejemplo con una canción de 3:39, la duración de una de las que ya subieron:
 - La velocidad cambia con la intención: se avanza ligero entre recuerdos y **se frena casi por completo ante cada foto protagonista**, para poder mirarla y leer su texto.
 - Se puede mirar alrededor arrastrando el dedo o con el mouse. Al soltar, la vista vuelve sola al camino, así que nadie se pierde.
 - Cada mes tiene su propia luz y se cruza como un portal con su nombre.
-- El corazón tiene una hendidura arriba. El camino pasa por ella **justo a la mitad del viaje**: es un buen lugar para una pausa con el año en números, antes de bajar por el otro lado.
+- El corazón tiene una hendidura arriba. El camino pasa por ella **justo a la mitad del viaje**: ahí van [los datos del año](#los-datos-del-año-tipo-wrapped), antes de bajar por el otro lado.
 - Durante el viaje no se nota la forma completa. Así la vista desde arriba sigue siendo una sorpresa para Sarai.
 - Para no marear: curvas amplias, sin giros sobre el eje y con el horizonte estable.
+
+### Las tres escenas del viaje
+
+Aprobadas por ricardo el 31 de diciembre. Cortan la sucesión de fotos para que el viaje no sea solo mirar imágenes:
+
+| Escena | Dura | Qué pasa |
+|---|---|---|
+| **La constelación** | 14 s | Unas estrellas esperan a los lados del camino. Sarai las toca y se unen hasta formar un dibujo. Si no las toca, se unen solas y el evento sigue |
+| **La lluvia de estrellas** | 14 s, o lo que dure tu voz más 3 s | Estrellas fugaces cruzan y cada una enciende una frase de sus cartas. De fondo, una nota de voz tuya de hasta 30 segundos |
+| **Los momentos importantes** | 12 s | Hasta tres momentos de la línea de tiempo aparecen como planetas y se atraviesan |
+
+Entran en ese orden mientras sumen como máximo un tercio del viaje. La lluvia y los momentos solo aparecen si los preparas en el panel. Mientras suena tu voz, la canción baja.
+
+### Los datos del año, tipo wrapped
+
+Aprobado por ricardo el 31 de diciembre. Tiene dos partes:
+
+1. **Dentro del evento, corto.** En la mitad del viaje, hasta 4 datos de 4 segundos, cada uno con su propia animación: las cartas se abren en un ramo, las fotos del mes con más recuerdos se juntan, la canción más escuchada gira como un disco y los dos planetas se acercan por cada señal.
+2. **Después del evento, completo.** Sarai lo recorre a su ritmo, tocando para pasar: quién escribió más, la carta más larga, la película mejor calificada y los demás datos. Termina en una tarjeta que se puede guardar como imagen.
+
+| Dato | De dónde sale | Mínimo para el evento |
+|---|---|---|
+| Cartas escritas y la más larga | Ya se guarda | 3 cartas |
+| Canción más escuchada | **Se empezó a registrar el 31 de diciembre de 2026** | 5 veces |
+| Veces que pensaron en el otro, y casi a la vez | Ya se guarda. No cuenta las de prueba | 5 señales |
+| Mes con más recuerdos | Ya se guarda | 3 fotos |
+| Momentos guardados | Ya se guarda | 3 |
+| Películas y series, y la favorita de ambos | Ya se guarda | 3 |
+| Cápsulas selladas | Ya se guarda | 2 |
+
+- Un dato con menos que su mínimo no entra en el evento, para que ninguno se vea pobre. Si no hay al menos dos, esa parte se omite y su tiempo vuelve a las fotos.
+- **Las canciones solo se cuentan en la página nueva.** Cuenta como una vez cuando se escuchan 30 segundos de verdad. Mientras no se publique, solo cuentan las que suenen en la vista previa. Como empezó con el año avanzado, el texto dirá «la más escuchada desde diciembre».
+- No se usa el registro de accesos: es poco confiable y sería un seguimiento.
+- Nunca lee la nota privada de un momento ni lo que hay dentro de una cápsula.
 
 **La foto final, sin bordes.** Ocupa toda la pantalla y sus orillas se deshacen en nebulosa, sin marco ni rectángulo. Se forma con el polvo de la explosión. Como una foto horizontal no se ve igual en un celular, en el panel eliges el encuadre dos veces: celular y computadora.
 
@@ -112,21 +146,21 @@ Con 3:39 (219 s) quedan **161 s de viaje**. Los 4 segundos de la entrada no cuen
 
 ### La cantidad justa de fotos
 
-En primera persona conviene mostrar menos fotos y verlas mejor. Hay dos clases:
-- **Protagonistas**, el 65 % del viaje: se frena ante cada una durante unos 6 segundos.
+Del viaje se restan las escenas y los datos del año. Lo que queda se reparte en dos clases:
+- **Protagonistas**, el 65 % del tiempo: se frena ante cada una durante unos 6 segundos.
 - **De paso**, el 35 %: quedan a los costados mientras se avanza, algo menos de una por segundo. Cada una se ve unos segundos, porque aparece desde lejos.
 
-| Canción | Viaje | Protagonistas | De paso | Cantidad justa |
+| Canción | Viaje | Escenas | Fotos sin datos del año | Fotos con 4 datos |
 |---|---|---|---|---|
-| 2:30 | 1:32 | 9 | 30 | 39 |
-| 3:00 | 2:02 | 13 | 35 | 48 |
-| **3:39** | **2:41** | **17** | **47** | **64** |
-| 4:30 | 3:32 | 22 | 64 | 86 |
-| 5:00 | 4:02 | 26 | 69 | 95 |
+| 2:30 | 1:32 | 2 | 28 | 19 |
+| 3:00 | 2:02 | 3 | 35 | 26 |
+| **3:39** | **2:41** | **3** | **47** (13 y 34) | **42** (11 y 31) |
+| 4:30 | 3:32 | 3 | 69 | 64 |
+| 5:00 | 4:02 | 3 | 82 | 73 |
 
-El panel hace la cuenta al elegir la canción y te dice, por ejemplo: «Para esta canción se usarán 64 fotos. Hay 120 del año». Si hay más de las necesarias, se eligen con las reglas de abajo.
+El panel hace la cuenta al elegir la canción y dice cuántas se usarán, cuántas hay y cuántas serían las ideales. La canción más corta posible es de 1:28.
 
-Son valores de partida: se ajustarán al verlo en movimiento y en tu celular.
+Son valores de partida: se ajustarán al verlo en movimiento y en tu celular. Están en `modules/aniversario/guion.ts`.
 
 ### El momento de la explosión
 
@@ -145,21 +179,20 @@ Si la marcas en 2:50 en una canción de 3:39, el viaje dura 2:24 y el final se a
 
 ### Si hay pocas fotos
 
-Hoy hay **4 fotos en la galería**, y con una canción de 3:39 no alcanzan. Para esa duración, las reglas serían:
-- **64 o más:** la cantidad justa.
-- **De 30 a 64:** funciona bien, con menos fotos de paso.
-- **De 18 a 30:** se alarga cada protagonista hasta 9 segundos y se agregan momentos de la línea de tiempo y frases de cartas.
-- **Menos de 18:** el panel recomienda subir más fotos o usar una parte más corta de la canción.
+Hoy hay **4 fotos en la galería**, y con una canción de 3:39 no alcanzan. Cuando faltan, el evento se adapta solo:
+- Hay menos fotos de paso y más protagonistas.
+- Si aun así no alcanza, se frena ante cada una hasta 9 segundos.
+- Con menos de unas 12 fotos para 3:39 quedarían tramos vacíos: el panel lo avisa y recomienda subir más o usar una parte más corta de la canción.
 
 **La meta es tener al menos 40 fotos del año, e idealmente 6 o más por mes.** Es lo que más influye en el resultado y depende de ustedes, no del código.
 
 ## 5. El panel privado
 
-Dirección propuesta: `/panel`. Se entra desde el menú y la opción solo aparece en tu cuenta. Son tres pestañas, con las mismas letras y colores del sitio, sin 3D.
+**Construido el 31 de diciembre de 2026.** Está en `/panel`. Se entra desde el menú y la opción solo aparece en tu cuenta. Todo se guarda solo. Son tres pestañas, con las mismas letras y colores del sitio, sin 3D.
 
 ### Aniversarios
 
-Una lista por año, cada uno con su estado: **sin empezar**, **en preparación**, **listo** o **celebrado**. Al abrir uno:
+Se abre en el próximo aniversario, con su estado: **en preparación** o **listo**. Desde 2028 también se pueden abrir los anteriores.
 
 | Sección | Qué haces | ¿Obligatorio? |
 |---|---|---|
@@ -167,22 +200,25 @@ Una lista por año, cada uno con su estado: **sin empezar**, **en preparación**
 | **Fotos del viaje** | Ver la selección automática, marcar imprescindibles o no mostrar, y escribir un texto en las protagonistas | No, la automática basta |
 | **Foto final** | Elegirla de la galería o subir una nueva, y encuadrarla para celular y computadora | Sí |
 | **Mensajes** | Apertura, antes de la explosión, junto a «Feliz aniversario», firma y despedida. Con límite de caracteres visible | El principal, sí |
-| **Video** | Subirlo, ver cómo queda y quitarlo | No |
+| **Lluvia de estrellas** | Hasta 4 frases, escritas o tomadas de las cartas, y una nota de voz de hasta 30 segundos | No |
+| **Momentos importantes** | Elegir hasta tres de la línea de tiempo | No |
+| **Video** | Subirlo (hasta 50 MB), ver cómo queda y quitarlo | No |
 | **Sonido** | Volumen de la canción y de los efectos | No |
 
-Al final de la página:
+Además:
 - **Lista de comprobación:** qué falta y cuántos días quedan.
-- **«Ver ensayo»:** reproduce el evento completo con lo que hayas puesto. No marca nada como visto y Sarai no se entera.
+- **«Ver ensayo»** (llega con la fase 2, cuando exista el evento): reproduce el evento completo con lo que hayas puesto. No marca nada como visto y Sarai no se entera.
 - **«Marcar como listo»:** solo se activa si está lo obligatorio. Puedes seguir editando hasta el día.
 
-**Si llega la fecha y no está listo,** propongo mostrar el evento mensual con «Un año de nosotros», que ya funciona, en lugar de un aniversario a medias. El panel te avisaría desde 30 días antes.
+**Si llega la fecha y no está listo,** propongo mostrar el evento mensual con «Un año de nosotros», que ya funciona, en lugar de un aniversario a medias. 
 
 ### Resumen
 
-- **Almacenamiento:** usado y disponible, separado en fotos, canciones, cápsulas y aniversarios, con aviso al 70 % y al 90 %.
+- **Almacenamiento:** usado y disponible, separado en fotos, canciones, cápsulas y aniversarios, con aviso al 70 % y al 90 %, y cuánto usa cada parte.
 - **Base de datos:** tamaño y límite.
-- **Contenido:** cantidad de fotos, cartas, momentos, cápsulas, películas y canciones, y lo agregado cada mes.
+- **Contenido:** cantidad de fotos, cartas, momentos, cápsulas, películas y canciones.
 - **Fotos por mes del año en curso:** muestra qué meses están vacíos antes del aniversario. Es el indicador más útil para el evento.
+- **El año en datos:** las cifras del año hasta hoy y cuántas se verían en el evento.
 - **Próximas fechas:** cumple mes, aniversario y cápsulas por abrirse, sin mostrar su contenido.
 
 Hoy se vería así:
@@ -196,16 +232,16 @@ Hoy se vería así:
 | Momentos | 11 | |
 | Canciones | 5 | |
 
-Las **descargas del mes** (límite de 5 GB) no se pueden leer desde la base de datos. Pondría un enlace directo a esa página de Supabase.
+Las **descargas del mes** (límite de 5 GB) no se pueden leer desde la base de datos. El panel enlaza a esa página de Supabase.
 
 ### Mantenimiento
 
 - **Archivos sin uso:** encontrar y borrar los que ya no pertenecen a nada, siempre con confirmación.
-- **Registro de accesos:** ya tiene 5.955 filas desde el 29 de agosto y 5.897 son simples visitas a la pantalla de inicio de sesión. Conviene borrar lo antiguo cada cierto tiempo.
+- **Registro de accesos:** ya tiene 5.955 filas desde el 29 de agosto y 5.897 son simples visitas a la pantalla de inicio de sesión. El panel borra las visitas de más de 30 días y conserva los intentos de entrar.
 - **Intentos fallidos de entrar:** 12 hasta ahora. Es un buen indicador de seguridad.
-- **Copia de seguridad:** descargar los datos en un archivo. El plan gratuito de Supabase no hace respaldos.
+- **Copia de seguridad:** descargar los textos y datos en un archivo. No incluye fotos, sonidos ni cápsulas selladas. El plan gratuito de Supabase no hace respaldos.
 
-**Un consejo:** mostraría cifras generales y no un seguimiento de Sarai, como sus horas de entrada o su ubicación. El panel debería servir para cuidar la página, y ese detalle podría incomodar si se llega a saber.
+**Una decisión:** muestra cifras generales y no un seguimiento de Sarai, como sus horas de entrada o su ubicación. El panel debería servir para cuidar la página, y ese detalle podría incomodar si se llega a saber.
 
 ## 6. Privacidad y sorpresa
 
@@ -218,7 +254,7 @@ Las **descargas del mes** (límite de 5 GB) no se pueden leer desde la base de d
 
 **El repositorio de GitHub es público.** Los mensajes y archivos no estarían ahí, pero el código de la animación sí. Este documento también está ahí, con tu permiso, porque Sarai no lo vería. Los mensajes del evento nunca deben escribirse en el código. Hacerlo privado sigue siendo recomendable, comprobando antes que Vercel siga publicando.
 
-**Al construir el panel,** revisar también que los datos de administración que ya existen solo los pueda leer tu cuenta.
+El registro de accesos, que guarda direcciones IP, ahora solo lo puede leer tu cuenta. Antes lo podían leer las dos.
 
 ## 7. Mejoras e ideas
 
@@ -229,8 +265,8 @@ Las **descargas del mes** (límite de 5 GB) no se pueden leer desde la base de d
 4. **Poder revivirlo.** El cumple mes se ve una vez, pero el aniversario debería quedar guardado en un «Museo de aniversarios», con un planeta corazón por año.
 
 ### Las que más suman
-5. **Una nota de voz tuya** al entrar en el corazón o antes de la explosión. La página ya sabe grabar voz, por las cápsulas, y emociona más que un texto.
-6. **El año en números**, en la mitad del viaje: «365 días, 64 fotos, 11 momentos, 4 cartas, una vuelta al Sol». Con datos reales.
+5. **Una nota de voz tuya** durante la lluvia de estrellas (aprobada). La página ya sabe grabar voz, por las cápsulas, y emociona más que un texto.
+6. **Los datos del año**, en la mitad del viaje y completos al terminar (aprobados, ver la sección 3).
 7. **La respuesta de Sarai.** Al terminar puede escribirte unas palabras, que quedan selladas hasta el siguiente aniversario y abren ese evento. Une cada año con el próximo.
 8. **El minuto exacto.** A las 16:45, cuando se cumple el año, el corazón de Inicio lanza una onda distinta a todas las demás.
 
@@ -250,7 +286,7 @@ Las **descargas del mes** (límite de 5 GB) no se pueden leer desde la base de d
 |---|---|
 | **Pocas fotos.** Es el mayor | Subirlas desde ahora, con su fecha real y algo escrito en las más importantes |
 | **La página nueva no está publicada.** El evento se apoya en ella | Publicarla antes. Lo ideal es antes del 7 de enero, por el cumple mes 11 |
-| **Videos pesados.** El plan gratuito acepta hasta 50 MB por archivo | Un video de 1 a 3 minutos. El panel intentaría reducirlo antes de subirlo; eso hay que probarlo en tu equipo. A 2 Mbps, 3 minutos ocupan unos 45 MB |
+| **Videos pesados.** El plan gratuito acepta hasta 50 MB por archivo | Un video de 1 a 3 minutos. Por ahora el panel no lo reduce: si pesa más, avisa y hay que reducirlo antes. A 2 Mbps, 3 minutos ocupan unos 45 MB |
 | **El sonido del video.** Algunos navegadores bloquean un video con sonido que empieza solo | Si ocurre, aparece «Toca para verlo» |
 | **Conexión lenta ese día** | Descargar todo mientras los planetas se acercan. El corazón se puede tocar cuando todo está listo |
 | **El celular se calienta** en un evento de 4 minutos | Bajar la calidad de forma automática, como ya hace el sitio, y probarlo en ambos celulares |
@@ -264,7 +300,7 @@ Las **descargas del mes** (límite de 5 GB) no se pueden leer desde la base de d
 
 ## 9. Decisiones tuyas
 
-Ya decidido el 30 de diciembre: el inicio con los planetas que se funden, el viaje en primera persona, el camino en forma de corazón y la cantidad de fotos según la canción.
+Ya decidido: el inicio con los planetas que se funden, el viaje en primera persona, el camino en forma de corazón, la cantidad de fotos según la canción, las tres escenas, los datos del año y construirlo por fases.
 
 Lo que sigue tiene una respuesta propuesta, que usaré si no dices otra cosa.
 
@@ -279,30 +315,47 @@ Lo que sigue tiene una respuesta propuesta, que usaré si no dices otra cosa.
 | ¿Qué mejoras de la sección 7 entran este año? | De la 1 a la 6. La 7 y la 8, si hay tiempo |
 | ¿Recordatorios por correo, solo a ti? | No por ahora; basta con el aviso del panel |
 
-## 10. Calendario y etapas
+## 10. Calendario y fases
 
-Fechas límite propuestas hacia atrás desde el 7 de febrero:
+Aprobado por ricardo el 31 de diciembre. Meta: todo construido el 24 de enero.
 
-| Hasta | Tú | Yo |
+| Fase | Qué incluye | Estado |
 |---|---|---|
-| **3 de enero** | Revisar este plan o pedir cambios | Ajustarlo |
-| **6 de enero** | Decidir si se publica la página nueva | Preparar las imágenes de propuesta |
-| **10 de enero** | Aprobar las imágenes | Construir el panel, para que cargues contenido cuanto antes |
-| **24 de enero** | Subir fotos, canción, video y mensajes | Construir el evento con tu contenido real |
-| **31 de enero** | Ver el ensayo en tu celular y pedir ajustes | Corregir |
-| **5 de febrero** | Marcarlo como listo | Última revisión, sin cambios nuevos después |
-| **7 de febrero** | Celebrar | |
+| **1. Base y panel** | Registro de canciones, estadísticas del año y panel privado | ✅ Completada el 31 de diciembre de 2026 |
+| **2. El evento de principio a fin** | El corazón en Inicio, la entrada, el viaje, la explosión y «Feliz aniversario», en versión sencilla, y «Ver ensayo» | ⏳ Sigue |
+| **3. Las escenas especiales** | Constelación, lluvia de estrellas, momentos importantes y datos del año dentro del viaje | ⏳ |
+| **4. El cierre** | Efectos de sonido, video y datos del año completos, con la tarjeta para guardar | ⏳ |
+| **5. El ensayo final** | Pruebas en ambos celulares, ajustes y nada nuevo después | ⏳ |
 
-Orden de construcción:
-1. **Imágenes de propuesta:** los planetas fundidos en Inicio, la entrada, el viaje en primera persona, el corazón visto desde arriba, el planeta, la explosión, la foto final y el panel, en celular y computadora.
-2. **El panel**, con el apartado de aniversarios y el resumen.
-3. **El evento**, acto por acto, empezando por el llamado y la entrada.
-4. **Efectos de sonido y video.**
-5. **Las mejoras elegidas** y el museo.
+**Lo que se hizo en la fase 1**
+- Cada canción que se escucha de verdad queda registrada.
+- La base calcula los datos del año: `resumen_del_anio`.
+- Panel en `/panel` con Aniversarios, Resumen y Mantenimiento, para computadora y celular.
+- Solo entra ricardo. Para Sarai la página no existe, y la base no le entrega nada del aniversario hasta que esté listo y llegue el día.
+- El registro de accesos quedó visible solo para ricardo.
+- Quedó para después: «Ver ensayo» (fase 2) y reducir videos pesados (fase 4, si hace falta).
+
+| Hasta | Tú |
+|---|---|
+| **6 de enero** | Decidir si se publica la página nueva. Conviene antes del cumple mes 11 y para empezar a contar las canciones de los dos |
+| **24 de enero** | Cargar en el panel la canción, la foto final, los mensajes y lo opcional. Tener al menos 40 fotos en la galería |
+| **31 de enero** | Ver el ensayo en tu celular y pedir ajustes |
+| **5 de febrero** | Marcarlo como listo |
+| **7 de febrero** | Celebrar |
 
 ## 11. Notas técnicas
 
 Para quien lo construya.
+
+**Lo que ya existe (fase 1)**
+- `modules/aniversario/`: `guion.ts` (tiempos, cantidad y elección de fotos: funciones puras que deben usar el panel y el evento), `types.ts` (fila y límites), `datos.ts` (lectura, guardado, archivos), `onda.ts`.
+- `modules/resumen/`: `datos.ts` (`obtenerResumen`, `periodoDe`) y `elegir.ts` (`datosDe` para la versión completa, `paraElEvento` para la corta).
+- `modules/musica/escucha.ts`: decide cuándo cuenta una reproducción.
+- `modules/panel/` y `app/(app)/panel/`: el panel. Sin `loading.tsx`, porque delataría que la página existe. `useAniversario` guarda en fila, 0,7 s después del último cambio. Un archivo anterior se borra solo cuando ya se guardó el nuevo.
+- El evento debe colocar la foto final como el panel: `object-fit: cover`, `object-position` y `transform-origin` en `x% y%`, y `scale` con `zoom`.
+- `frases` puede traer textos vacíos y `momentos` identificadores que ya no existen: ignorarlos.
+- Migraciones `resumen_del_anio` y `panel_de_aniversarios`, aplicadas en la base real. Probadas antes en una base local con las dos cuentas y sin sesión.
+- Los avisos de Supabase sobre `SECURITY DEFINER` en las tres funciones del panel son esperados: cada una comprueba que la cuenta sea la de ricardo.
 
 **Base del código.** Partir de la rama `claude/project-thread-gc40kc` (PR 13), que reúne todo lo anterior. Leer antes `docs/cielo-e-inicio.md` y `docs/musica.md`. Corresponde al punto 18 de `pendientes_implementar.md`.
 
@@ -322,13 +375,7 @@ Para quien lo construya.
 
 **Fechas.** `cumpleMesDe` debe ceder los múltiplos de 12 cuando haya un aniversario listo. Usar siempre `diaEnChile`.
 
-**Datos nuevos**
-- `aniversarios`: una fila por año, con estado, canción, recorte, momento de la explosión, foto final y sus dos encuadres, mensajes, nota de voz, video, volúmenes y quién lo vio.
-- `aniversario_fotos`: solo las excepciones (imprescindible o no mostrar) y el texto propio de cada foto.
-- Depósito privado `aniversarios`, con límite de 50 MB por archivo.
-- Función `resumen_del_panel()` para los tamaños, que solo responda a la cuenta de ricardo.
-
-**Permisos.** Ricardo lee y escribe. La otra cuenta solo lee si el estado es «listo» y la fecha en `America/Santiago` ya llegó; la misma regla vale para el depósito. No puede escribir en `aniversarios`: «visto» se marca con una función propia. En `/panel`, usar `notFound()` y repetir la comprobación en cada acción del servidor.
+**Permisos.** Ricardo lee y escribe. La otra cuenta solo lee si el estado es «listo» y la fecha en `America/Santiago` ya llegó; la misma regla vale para el depósito. No puede escribir en `aniversarios`: «visto» se debe marcar con una función propia (falta, fase 2).
 
 **Vistas previas.** Comparten la base real, así que el ensayo no debe escribir nada.
 
